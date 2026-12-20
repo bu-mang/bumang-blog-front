@@ -6,7 +6,7 @@ import {
   UploadExternalImageDto,
   UploadExternalImageResponseDto,
 } from "@/types/dto/blog/edit";
-import axios, { isAxiosError } from "axios";
+import axios from "axios";
 
 // 본문(직렬화된 에디터 콘텐츠)이 클 수 있고, access token 만료 시 갱신 왕복까지
 // 끼므로 기본 5초 timeout으로는 부족하다. 이 두 요청만 넉넉하게 늘린다.
@@ -52,25 +52,10 @@ export const postCreatePreSignedUrl = async (
 };
 
 export const postUploadS3 = async (url: string, file: File) => {
-  try {
-    const res = await axios.put(url, file, {
-      headers: {
-        "Content-Type": file.type,
-      },
-    });
-
-    console.log("업로드 성공:", res.status);
-    return res;
-  } catch (error) {
-    if (isAxiosError(error)) {
-      console.error("업로드 실패:", error);
-      if (error.response) {
-        console.error("응답 상태:", error.response.status);
-        console.error("응답 데이터:", error.response.data);
-      }
-      throw error;
-    }
-  }
+  return axios.put(url, file, {
+    headers: { "Content-Type": file.type },
+    timeout: 120000,
+  });
 };
 
 export const postUploadExternalImage = async (
@@ -89,6 +74,7 @@ export const postUploadExternalImage = async (
     dto,
     {
       withCredentials: true,
+      timeout: 60000,
     },
   );
 

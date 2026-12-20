@@ -1,3 +1,4 @@
+import serverFetch from "@/services/lib/serverFetch";
 import { NextRequest, NextResponse } from "next/server";
 import { lookup } from "node:dns/promises";
 import net from "node:net";
@@ -185,9 +186,7 @@ export async function POST(request: NextRequest) {
       DOWNLOAD_TIMEOUT,
     );
 
-    console.log(
-      `✅ Downloaded: ${blob.size} bytes, type: ${contentType}`,
-    );
+    console.log(`✅ Downloaded: ${blob.size} bytes, type: ${contentType}`);
 
     // 5. 파일명 생성
     const urlParts = imageUrl.split("/");
@@ -201,10 +200,13 @@ export async function POST(request: NextRequest) {
 
     // 6. 백엔드에서 Presigned URL 요청
     console.log("📝 Requesting presigned URL from backend");
-    const presignedResponse = await fetch(
+    const presignedData = await serverFetch<CreatePreSignedUrlResponseDto>(
       `${API_BASE_URL}${END_POINTS.POST_IMAGE_PRESIGNED_URL}`,
       {
         method: "POST",
+        skipAuth: true, // 아래에서 accessToken만 전달한다.
+        cache: "no-store",
+        redirect: "error",
         headers: {
           "Content-Type": "application/json",
           Cookie: `accessToken=${accessToken.value}`,
@@ -216,16 +218,6 @@ export async function POST(request: NextRequest) {
       },
     );
 
-    if (!presignedResponse.ok) {
-      const errorText = await presignedResponse.text();
-      console.error("❌ Presigned URL request failed:", errorText);
-      throw new Error(
-        `Backend error: ${presignedResponse.status} ${errorText}`,
-      );
-    }
-
-    const presignedData: CreatePreSignedUrlResponseDto =
-      await presignedResponse.json();
     const { url: uploadUrl, publicUrl, key } = presignedData;
 
     // 7. S3에 업로드
@@ -254,7 +246,12 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(response, { status: 200 });
   } catch (error: any) {
-    console.error("❌ Upload external image error:", error);
+    if (typeof error.status === "number") {
+      const status = [401, 403, 429].includes(error.status)
+        ? error.status
+        : 502;
+      return NextResponse.json({ error: "Image signing failed" }, { status });
+    }
 
     // 타임아웃 에러
     if (error.name === "AbortError") {
@@ -290,7 +287,7 @@ export async function POST(request: NextRequest) {
 
     // 기타 에러
     return NextResponse.json(
-      { error: error.message || "Internal server error" },
+      { error: "External image upload failed" },
       { status: 500 },
     );
   }

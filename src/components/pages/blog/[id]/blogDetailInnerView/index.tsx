@@ -225,6 +225,7 @@ export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
       post.id,
       {
         title: post.title,
+        thumbnailUrl: post.thumbnailUrl,
         content: blockNoteContent,
         selectedGroup: post.group,
         selectedCategory: post.category,

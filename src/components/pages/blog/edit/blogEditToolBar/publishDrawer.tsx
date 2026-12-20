@@ -30,6 +30,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEditStore } from "@/store/edit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { thumbnailSelection } from "@/utils/thumbnailSelection";
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { CreatePostDto } from "@/types/dto/blog/edit";
@@ -65,12 +66,20 @@ export function PublishDrawer() {
       ? editDraft.readPermission
       : null,
   );
-  const [thumbnails, setThumbnails] = useState<string[]>([]);
+  const editId = useEditStore((state) => state.id);
+  const savedThumbnail =
+    queryId && String(editId) === queryId ? editDraft?.thumbnailUrl : undefined;
+  const [{ candidates, selected: selectedKey }, setSelection] = useState(() =>
+    thumbnailSelection(savedThumbnail, []),
+  );
+  const thumbnails = [...candidates.keys()];
+  const thumbnailUrl = selectedKey ? candidates.get(selectedKey) : undefined;
+  const thumbnailIndex = selectedKey ? thumbnails.indexOf(selectedKey) : -1;
   const [previewText, setPreviewText] = useState("");
 
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [thumbnailIndex, setThumbnailIndex] = useState(0);
+  const [processingImages, setProcessingImages] = useState(false);
 
   const router = useRouter();
 
@@ -109,7 +118,11 @@ export function PublishDrawer() {
         toast.error(
           "응답이 지연되고 있어요. 변경사항이 저장됐을 수 있으니 블로그에서 확인해 주세요.",
         );
-        console.error("No response (timeout/network):", error.code, error.message);
+        console.error(
+          "No response (timeout/network):",
+          error.code,
+          error.message,
+        );
         return;
       }
 
@@ -153,11 +166,8 @@ export function PublishDrawer() {
   });
 
   const handleChangeThumbnailIndex = (value: -1 | 1) => {
-    setThumbnailIndex((prev) =>
-      value === -1
-        ? Math.max(prev + value, 0)
-        : Math.min(prev + value, thumbnails.length - 1),
-    );
+    const selected = thumbnails[thumbnailIndex + value];
+    if (selected) setSelection({ candidates, selected });
   };
 
   // BlockNote content의 앞뒤 빈 블록 제거
@@ -205,7 +215,6 @@ export function PublishDrawer() {
       : undefined;
     const categoryId = selectedCategory?.id;
     const tagIds = selectedTags.map((item) => item.id);
-    const thumbnailUrl = thumbnails[thumbnailIndex];
 
     // 전후 공백 제거
     const trimmedTitle = title.trim();
@@ -366,23 +375,48 @@ export function PublishDrawer() {
   }, [editor]);
 
   useEffect(() => {
+    let active = true;
     const processImages = async () => {
       if (open) {
         // 1. 외부 이미지를 S3로 업로드하고 에디터 업데이트
         await uploadExternalImagesAndUpdateEditor();
 
         // 2. 썸네일과 미리보기 텍스트 설정
-        setThumbnails(getImages());
+        if (!active) return;
+        const images = getImages();
+        setSelection((prev) =>
+          thumbnailSelection(savedThumbnail, images, prev.selected),
+        );
         setPreviewText(getPreviewText().slice(0, 200));
       }
     };
 
-    processImages();
-  }, [open, getImages, getPreviewText, uploadExternalImagesAndUpdateEditor]);
+    if (!open) return;
+    setProcessingImages(true);
+    processImages()
+      .catch(() => {
+        if (active) toast.error("이미지를 처리하지 못했습니다.");
+      })
+      .finally(() => {
+        if (active) setProcessingImages(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [
+    open,
+    savedThumbnail,
+    getImages,
+    getPreviewText,
+    uploadExternalImagesAndUpdateEditor,
+  ]);
 
   // 로딩 상태 확인
   const isActionLoading =
-    isLoading || postMutation.isPending || updateMutation.isPending;
+    processingImages ||
+    isLoading ||
+    postMutation.isPending ||
+    updateMutation.isPending;
 
   return (
     <Drawer
@@ -422,7 +456,7 @@ export function PublishDrawer() {
               {thumbnails.length > 0 || selectedGroup ? (
                 <Image
                   src={
-                    thumbnails?.[thumbnailIndex] ??
+                    thumbnailUrl ??
                     getThumbnailByGroup(selectedGroup?.slug, "blogItem")
                   } // thumbnails
                   alt="thumbnail Image"
@@ -443,7 +477,7 @@ export function PublishDrawer() {
                   size="icon"
                   className="absolute left-4 h-8 w-8 shrink-0 rounded-full"
                   onClick={() => handleChangeThumbnailIndex(-1)}
-                  disabled={false}
+                  disabled={thumbnailIndex <= 0}
                 >
                   <ArrowLeft />
                   <span className="sr-only">Decrease</span>
@@ -456,7 +490,7 @@ export function PublishDrawer() {
                   size="icon"
                   className="absolute right-4 h-8 w-8 shrink-0 rounded-full"
                   onClick={() => handleChangeThumbnailIndex(1)}
-                  disabled={false}
+                  disabled={thumbnailIndex >= thumbnails.length - 1}
                 >
                   <ArrowRight />
                   <span className="sr-only">Increase</span>
@@ -532,6 +566,7 @@ export function PublishDrawer() {
           </div>
           <DrawerFooter>
             <Button
+              disabled={isActionLoading}
               onClick={handlePublish}
               isLoading={isActionLoading}
               loadingText={queryId ? "Updating..." : "Publishing..."}

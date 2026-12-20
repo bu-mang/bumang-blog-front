@@ -5,6 +5,7 @@ import { RoleType } from "@/types/user";
 
 interface EditDraftType {
   title: string;
+  thumbnailUrl?: string | null;
   content: PartialBlock[] | undefined;
   selectedGroup: { id: number; label: string } | null;
   selectedCategory: { id: number; label: string } | null;

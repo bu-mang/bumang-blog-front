@@ -11,6 +11,8 @@ import {
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
+import { toast } from "react-toastify";
+import { isAxiosError } from "axios";
 import { useTheme } from "next-themes";
 import {
   blogBlockNoteSchema,
@@ -264,14 +266,15 @@ export default function BlogEditInner({
 
       return defaultPasteHandler();
     },
-    uploadFile: async (file: File) => {
+    uploadFile: async (file: File, blockId?: string): Promise<string> => {
+      let stage = "이미지 준비";
       try {
         // 외부 URL 이미지인 경우 (클립보드로 붙여넣은 경우)
         const isExternalUrl =
           file.name.startsWith("http://") || file.name.startsWith("https://");
 
         if (isExternalUrl) {
-          console.log("🔗 External URL detected, using proxy:", file.name);
+          stage = "외부 이미지 가져오기";
           const response = await postUploadExternalImage(file.name);
           return response.publicUrl;
         }
@@ -284,17 +287,41 @@ export default function BlogEditInner({
         // S3는 올린 그대로 저장하고 본문은 그 원본을 직접 불러오므로 올리기 전에 줄인다.
         const uploadTarget = await compressImageFile(file);
 
+        stage = "업로드 URL 발급";
         const preSignedUrl = await postCreatePreSignedUrl(
           uploadTarget.name,
           uploadTarget.type,
         );
         const { url, publicUrl } = preSignedUrl;
 
+        stage = "S3 전송";
         await postUploadS3(url, uploadTarget);
 
         return publicUrl;
       } catch (error) {
-        console.error("File upload failed:", error);
+        const status = isAxiosError(error) ? error.response?.status : undefined;
+        const reason =
+          status === 413 || file.size > 10 * 1024 * 1024
+            ? "10MB 이하의 파일을 선택해 주세요."
+            : status === 401
+              ? "로그인을 확인해 주세요."
+              : status
+                ? `HTTP ${status}`
+                : "파일과 네트워크를 확인한 뒤 다시 시도해 주세요.";
+        toast.error(`${stage} 실패 · ${reason}`);
+        // BlockNote의 빈 이미지 블록은 실패해도 Loading... 상태에 머문다.
+        // 기존 이미지나 캡션, 사용자가 바꾼 블록은 유지한다.
+        if (blockId) {
+          const block = editor.getBlock(blockId);
+          if (
+            block?.type === "image" &&
+            !block.props.url &&
+            !block.props.caption &&
+            !block.children.length
+          ) {
+            editor.updateBlock(blockId, { type: "paragraph", content: [] });
+          }
+        }
         throw error;
       }
     },
