@@ -12,8 +12,6 @@ import AudienceMarkerLayer, {
 } from "@/components/editor/blockAudience/audienceMarkerLayer";
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
 
-import "@blocknote/mantine/style.css";
-
 interface ArticleBodyProps {
   blockNoteContent: PartialBlock[];
   maskedBlockIds: string[];
@@ -80,11 +78,7 @@ export default function ArticleBody({
   }, [maskedBlockIds, isAnon, router]);
 
   return (
-    <div
-      className={`read-view max-sm:[&_.bn-editor]:px-0 lg:-mx-[46px] ${
-        isOwner ? "is-owner" : ""
-      }`}
-    >
+    <div className={`read-view ${isOwner ? "is-owner" : ""}`}>
       <BlockNoteView
         editor={editor}
         theme={resolvedTheme === "dark" ? "dark" : "light"}

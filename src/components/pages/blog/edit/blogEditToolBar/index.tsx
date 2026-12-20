@@ -17,7 +17,7 @@ import { GroupType, CategoryType } from "@/types";
 import DraftController from "./draftController";
 import { PublishDrawer } from "@/components/pages/blog/edit/blogEditToolBar/publishDrawer";
 import { useTranslations } from "next-intl";
-import { PATHNAME } from "@/constants/routes/pathnameRoutes";
+import { editorReturnPath } from "@/hooks/usePageLeavePrevent";
 import { useTheme } from "next-themes";
 import { useBlogEditorContext } from "@/contexts/BlogEditorContext";
 
@@ -84,7 +84,9 @@ const BlogEditorToolBar = () => {
    */
   const router = useRouter();
   const handleGoBack = () => {
-    router.push(PATHNAME.BLOG);
+    // 브라우저 뒤로가기와 같은 이탈 확인을 거친다.
+    if (window.history.state?.blogEditGuard) router.back();
+    else router.replace(editorReturnPath());
   };
 
   /**

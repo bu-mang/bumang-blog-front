@@ -1,6 +1,20 @@
 import { RoleType } from "@/types/user";
 
+export type SeriesEntry = {
+  seriesId: number;
+  seriesTitle: string;
+  seriesSlug: string;
+} & (
+  | { id: number; title: string; episode: number }
+  | { id: null; title: null; episode: null }
+);
+
 export interface CreatePostDto {
+  /** 생략하면 기존 소속 유지. null은 명시적 해제. */
+  seriesSlug?: string | null;
+  seriesTitle?: string;
+  seriesOrder?: number[];
+  seriesBaseOrder?: number[];
   title: string;
   content: string;
   previewText: string;

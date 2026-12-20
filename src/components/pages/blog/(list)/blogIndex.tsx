@@ -1,90 +1,88 @@
 "use client";
 
 import { ButtonBase } from "@/components/common";
-import type { BlogHeadingComponentType, BlogHeadingType } from "@/types";
+import type { BlogHeadingComponentType } from "@/types";
 import { cn } from "@/utils/cn";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 interface BlogIndexProps {
-  onStart?: boolean;
+  visibilityClass: string;
+  articleRef: RefObject<HTMLDivElement>;
 }
 
 /**
  * @포스팅_옆_목차_컴포넌트
  */
-const BlogIndex = ({ onStart = true }: BlogIndexProps) => {
+const BlogIndex = ({ articleRef, visibilityClass }: BlogIndexProps) => {
   const [headings, setHeadings] = useState<BlogHeadingComponentType[]>([]);
   const [activeId, setActiveId] = useState<string>();
-  const observer = useRef<IntersectionObserver | null>(null);
+  const targets = useRef(new Map<string, HTMLElement>());
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    // BlockNote가 렌더링될 때까지 기다렸다가 heading 파싱
-    const parseHeadings = () => {
-      // BlockNote의 heading 구조 파싱
-      // div[data-content-type="heading"][data-level="1,2,3"]의 부모 div[data-id]를 찾음
-      const headingDivs = Array.from(
-        document.querySelectorAll('div[data-content-type="heading"]'),
-      );
+    const article = articleRef.current;
+    if (!article) return;
 
-      const headingElements = headingDivs
-        .filter((div) => {
-          const level = div.getAttribute("data-level");
-          return level === "1" || level === "2" || level === "3";
-        })
-        .map((div) => {
-          const parentDiv = div.parentElement;
-          const id = parentDiv?.getAttribute("data-id") || "";
-          const level = Number(div.getAttribute("data-level"));
-          const text = div.textContent || "";
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        const id = visible?.target.getAttribute("data-id");
+        if (id) setActiveId(id);
+      },
+      { rootMargin: "-50px 0px -60% 0px", threshold: 0.1 },
+    );
 
-          return { id, text, level };
-        })
-        .filter((item) => item.id); // id가 있는 것만 필터링
+    // BlockNote는 첫 렌더 이후 마운트되고 같은 id의 DOM 노드를 교체할 수 있다.
+    const syncHeadings = () => {
+      const next = new Map<string, HTMLElement>();
+      const items: BlogHeadingComponentType[] = [];
+      article
+        .querySelectorAll<HTMLElement>('[data-content-type="heading"]')
+        .forEach((heading) => {
+          const level = Number(heading.dataset.level);
+          const block = heading.closest<HTMLElement>("[data-id]");
+          const id = block?.dataset.id;
+          if (!block || !id || ![1, 2, 3].includes(level) || next.has(id))
+            return;
+          next.set(id, block);
+          items.push({ id, level, text: heading.textContent ?? "" });
+        });
 
-      // headings가 없으면 조금 후에 다시 시도
-      if (headingElements.length === 0) {
-        return false;
-      }
-
-      // Intersection Observer 설정
-      observer.current = new IntersectionObserver(
-        (entries) => {
-          const visibleEntry = entries.find((entry) => entry.isIntersecting);
-          if (visibleEntry) {
-            const id = visibleEntry.target.getAttribute("data-id");
-            if (id) setActiveId(id);
-          }
-        },
-        { rootMargin: "-50px 0px -60% 0px", threshold: 0.1 },
-      );
-
-      headingElements.forEach(({ id }) => {
-        const element = document.querySelector(`[data-id="${id}"]`);
-        if (element) {
-          observer.current?.observe(element);
-        }
+      targets.current.forEach((node, id) => {
+        if (next.get(id) !== node) observer.unobserve(node);
       });
-      setHeadings(headingElements);
-      return true;
+      next.forEach((node, id) => {
+        if (targets.current.get(id) !== node) observer.observe(node);
+      });
+      targets.current = next;
+      setActiveId((id) => (id && next.has(id) ? id : undefined));
+      setHeadings((prev) =>
+        prev.length === items.length &&
+        prev.every(
+          ({ id, level, text }, i) =>
+            items[i].id === id &&
+            items[i].level === level &&
+            items[i].text === text,
+        )
+          ? prev
+          : items,
+      );
     };
 
-    // 즉시 시도
-    const success = parseHeadings();
-
-    // 실패하면 100ms 후 재시도
-    let retryTimer: NodeJS.Timeout | null = null;
-    if (!success) {
-      retryTimer = setTimeout(() => {
-        parseHeadings();
-      }, 100);
-    }
-
+    const mutations = new MutationObserver(syncHeadings);
+    mutations.observe(article, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributeFilter: ["data-id", "data-level", "data-content-type"],
+    });
+    syncHeadings();
     return () => {
-      observer.current?.disconnect();
-      if (retryTimer) clearTimeout(retryTimer);
+      mutations.disconnect();
+      observer.disconnect();
+      targets.current.clear();
     };
-  }, [onStart]);
+  }, [articleRef]);
 
   // activeId가 변경되면 해당 항목을 스크롤하여 보이게 함
   useEffect(() => {
@@ -119,7 +117,7 @@ const BlogIndex = ({ onStart = true }: BlogIndexProps) => {
   }, [activeId]);
 
   const handleScrollTo = (id: string) => {
-    const element = document.querySelector(`[data-id="${id}"]`);
+    const element = targets.current.get(id);
     if (!element) return;
 
     const elementPosition = element.getBoundingClientRect().top;
@@ -131,32 +129,12 @@ const BlogIndex = ({ onStart = true }: BlogIndexProps) => {
     });
   };
 
-  // 관련 포스트 영역이 나올 때 BlogIndex는 faded out 처리
-  const [isVisible, setIsVisible] = useState(true); // 가시성 상태 추가
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.pageYOffset;
-      const documentHeight = document.documentElement.scrollHeight;
-      const windowHeight = window.innerHeight;
-
-      // 하단 20% 영역에 도달했는지 확인
-      const scrollPercentage = (scrollTop + windowHeight) / documentHeight;
-      setIsVisible(scrollPercentage < 0.9); // 90% 지점까지만 보이기
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   // heading이 하나도 없으면 목차 영역(세로선·그라데이션 등) 자체를 숨긴다.
   if (headings.length === 0) return null;
 
   return (
     <div
-      className={cn(
-        "fixed hidden h-fit max-h-80 w-[17vw] transition-opacity duration-300 ease-out lg:block",
-        isVisible ? "opacity-100" : "opacity-0",
-      )}
+      className={cn("hidden h-fit max-h-80 w-full lg:block", visibilityClass)}
     >
       {/* Top gradient fade - fixed to parent, won't scroll */}
       <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 h-14 bg-gradient-to-b from-background to-transparent" />

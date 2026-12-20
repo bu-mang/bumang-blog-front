@@ -2,6 +2,10 @@ import { RoleType } from "@/types/user";
 
 export interface PostDetailResponseDto {
   id: number;
+  seriesId?: number | null;
+  seriesTitle?: string | null;
+  seriesSlug?: string | null;
+  episode?: number | null;
   title: string;
   content: string;
   previewText: string;

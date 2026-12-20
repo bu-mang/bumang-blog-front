@@ -4,9 +4,10 @@ import { PATHNAME } from "@/constants/routes/pathnameRoutes";
 import { RoleType } from "@/types";
 import { TagCompactType } from "@/types/tag";
 import { useCheckPermission } from "@/utils/canReadArticle";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { MouseEventHandler } from "react";
 import { toast } from "react-toastify";
+import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import CustomNotification from "@/components/common/customNotification";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,6 +15,8 @@ import BlogListItem from "./blogListItem";
 import BlogThumbnailItem from "./blogThumbnailItem";
 
 interface BlogItemProps {
+  compact?: boolean;
+  episode?: number | null;
   index: number;
   id: number;
   title: string;
@@ -35,6 +38,8 @@ interface BlogItemProps {
 }
 
 const BlogItem = ({
+  compact,
+  episode,
   index,
   title,
   previewText,
@@ -77,6 +82,34 @@ const BlogItem = ({
       return;
     }
   };
+
+  if (compact) {
+    return (
+      <Link
+        href={"/blog/" + id}
+        prefetch={false}
+        onClick={handleNavigate}
+        className="group/episode flex h-full items-center gap-1 rounded-md pl-1 pr-2 text-sm font-normal transition-colors duration-150 hover:bg-foreground/10 focus-visible:bg-foreground/10 active:bg-foreground/15 motion-reduce:transition-none md:gap-2"
+      >
+        <span className="w-4 shrink-0 text-right text-xs font-normal tabular-nums text-[#757579] dark:text-[#92929c]">
+          {episode}
+        </span>
+        <span
+          className="min-w-0 flex-1 truncate text-foreground/75 transition-colors duration-150 group-hover/episode:text-foreground group-focus-visible/episode:text-foreground motion-reduce:transition-none"
+          title={title}
+        >
+          {title}
+          {readPermisson && " · " + readPermisson}
+        </span>
+        <time
+          dateTime={date}
+          className="shrink-0 text-xs font-normal tabular-nums text-[#757579] opacity-0 transition-opacity duration-150 group-hover/episode:opacity-100 motion-reduce:transition-none dark:text-[#92929c]"
+        >
+          {format(date, "yyyy.MM.dd.")}
+        </time>
+      </Link>
+    );
+  }
 
   const commonProps = {
     index,

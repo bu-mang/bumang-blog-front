@@ -13,12 +13,15 @@ import {
 } from "@/components/ui/drawer";
 import { LuPlaneTakeoff as PublishPlaneIcon } from "react-icons/lu";
 import { getButtonColorStyle } from "@/utils/styles/filButtonManager";
-import { Tag, ReadPermissionSelector } from "../../../../common";
+import { ReadPermissionSelector } from "../../../../common";
 import { RoleType } from "@/types";
 import { cn } from "@/utils/cn";
 import { toast } from "react-toastify";
+import { leaveSavedEditor } from "@/hooks/usePageLeavePrevent";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
+import { seriesPayload, type SeriesChange } from "./seriesDraft";
+import { SeriesField, seriesKey } from "./SeriesField";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
 import {
   postCreatePost,
@@ -32,7 +35,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { thumbnailSelection } from "@/utils/thumbnailSelection";
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { CreatePostDto } from "@/types/dto/blog/edit";
 import { useTranslations } from "next-intl";
 import { useBlogEditorContext } from "@/contexts/BlogEditorContext";
@@ -82,6 +85,9 @@ export function PublishDrawer() {
   const [processingImages, setProcessingImages] = useState(false);
 
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const [series, setSeries] = useState<SeriesChange>();
+  useEffect(() => setSeries(undefined), [queryId]);
 
   // 생성(POST) 요청의 멱등 키. 자동 재시도/사용자 재클릭 시에도 동일한 키를 보내
   // 백엔드가 중복 글을 만들지 않도록 한다. 한 번 만든 키는 일부러 리셋하지 않는다.
@@ -92,14 +98,16 @@ export function PublishDrawer() {
   const navigateAfterSuccess = useCallback(
     (targetUrl: string) => {
       setIsLoading(false);
-      router.replace(targetUrl);
+      void queryClient.invalidateQueries({ queryKey: ["posts", "series"] });
+      onDisablePrevent();
+      leaveSavedEditor(() => router.replace(targetUrl));
       window.setTimeout(() => {
         if (window.location.pathname.includes("/blog/edit")) {
-          window.location.assign(targetUrl);
+          window.location.replace(targetUrl);
         }
       }, 2000);
     },
-    [router],
+    [router, queryClient, onDisablePrevent],
   );
 
   // mutation 공통 에러 핸들러
@@ -126,6 +134,12 @@ export function PublishDrawer() {
         return;
       }
 
+      if (error.response.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: seriesKey });
+        void queryClient.invalidateQueries({
+          queryKey: ["posts", "series", "episodes"],
+        });
+      }
       const errorMessage = error.response.data?.message || fallbackMessage;
       toast.error(errorMessage);
       console.error(
@@ -134,7 +148,7 @@ export function PublishDrawer() {
         error.response.config?.data,
       );
     },
-    [],
+    [queryClient],
   );
 
   const postMutation = useMutation({
@@ -206,7 +220,9 @@ export function PublishDrawer() {
   };
 
   // PUBLISH!!
+  const seriesData = user?.role === "host" ? seriesPayload(series) : undefined;
   const handlePublish = () => {
+    if (seriesData === null) return;
     // BlockNote content를 직렬화
     const content = onSerialize();
     const trimmedContent = trimBlockNoteContent(content);
@@ -245,9 +261,9 @@ export function PublishDrawer() {
     }
 
     setIsLoading(true);
-    onDisablePrevent();
 
     const payload: CreatePostDto = {
+      ...seriesData,
       title: trimmedTitle,
       content: serializedHTML,
       previewText: trimmedPreviewText,
@@ -418,12 +434,17 @@ export function PublishDrawer() {
     postMutation.isPending ||
     updateMutation.isPending;
 
+  const missing = [
+    !title.trim() && t("noTitle"),
+    !previewText.trim() && !processingImages && t("noDesc"),
+    !selectedCategory && t("noCategory"),
+    seriesData === null && t("missingSeries"),
+  ].filter(Boolean);
+  const saving =
+    isLoading || postMutation.isPending || updateMutation.isPending;
+
   return (
-    <Drawer
-      onOpenChange={(e) => {
-        setOpen(e);
-      }}
-    >
+    <Drawer open={open} onOpenChange={setOpen} dismissible={!saving}>
       {/* TRIGGER */}
       <DrawerTrigger asChild className="ml-8">
         <Button
@@ -442,155 +463,167 @@ export function PublishDrawer() {
         </Button>
       </DrawerTrigger>
 
-      {/* CONTENT */}
-      <DrawerContent>
-        <div className="mx-auto w-full max-w-4xl">
-          <DrawerHeader className="mb-6">
-            <DrawerTitle>{t("title")}</DrawerTitle>
-            <DrawerDescription>{t("desc")}</DrawerDescription>
+      <DrawerContent className="max-h-[92dvh] overflow-hidden [&>div:first-child]:h-1 [&>div:first-child]:w-10 [&>div:first-child]:shrink-0">
+        <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-col px-5 sm:px-8">
+          <DrawerHeader className="flex shrink-0 items-center justify-between px-0 py-4 text-left">
+            <DrawerTitle className="text-lg font-semibold">
+              {queryId ? t("editTitle") : t("title")}
+            </DrawerTitle>
+            <DrawerDescription className="sr-only">
+              {t("desc")}
+            </DrawerDescription>
+            <DrawerClose asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                disabled={saving}
+                aria-label={t("cancel")}
+              >
+                <X aria-hidden />
+              </Button>
+            </DrawerClose>
           </DrawerHeader>
 
-          <div className="flex gap-4 px-4">
-            {/* Thumbnail */}
-            <div className="relative flex aspect-video h-full flex-1 items-center justify-center overflow-hidden rounded-lg bg-secondary text-gray-200">
-              {thumbnails.length > 0 || selectedGroup ? (
-                <Image
-                  src={
-                    thumbnailUrl ??
-                    getThumbnailByGroup(selectedGroup?.slug, "blogItem")
-                  } // thumbnails
-                  alt="thumbnail Image"
-                  fill
-                  className="object-cover object-top"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  unoptimized
-                />
-              ) : (
-                <div className="flex flex-wrap items-center justify-center gap-1">
-                  {t("noImage")}
-                </div>
-              )}
-
-              {thumbnails.length > 1 && (
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="absolute left-4 h-8 w-8 shrink-0 rounded-full"
-                  onClick={() => handleChangeThumbnailIndex(-1)}
-                  disabled={thumbnailIndex <= 0}
-                >
-                  <ArrowLeft />
-                  <span className="sr-only">Decrease</span>
-                </Button>
-              )}
-
-              {thumbnails.length > 1 && (
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="absolute right-4 h-8 w-8 shrink-0 rounded-full"
-                  onClick={() => handleChangeThumbnailIndex(1)}
-                  disabled={thumbnailIndex >= thumbnails.length - 1}
-                >
-                  <ArrowRight />
-                  <span className="sr-only">Increase</span>
-                </Button>
-              )}
-            </div>
-
-            {/* Information */}
-            <div className="flex flex-1 flex-col">
-              <div className="flex-1">
-                {/* TITLE */}
-                <h1
-                  className={cn(
-                    "text-xl font-semibold tracking-tighter",
-                    !title && "text-red-500",
+          <div
+            className="min-h-0 divide-y overflow-y-auto overscroll-contain border-t"
+            data-lenis-prevent=""
+            data-vaul-no-drag=""
+          >
+            <section
+              aria-label={t("preview")}
+              className="flex items-start gap-3 py-5 sm:gap-5"
+            >
+              <div className="w-[34%] max-w-52 shrink-0">
+                <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-secondary">
+                  {thumbnailUrl || selectedGroup ? (
+                    <Image
+                      src={
+                        thumbnailUrl ??
+                        getThumbnailByGroup(selectedGroup?.slug, "blogItem")
+                      }
+                      alt={t("thumbnail")}
+                      fill
+                      className="object-cover object-top"
+                      unoptimized
+                    />
+                  ) : (
+                    <span className="p-1 text-center text-xs text-muted-foreground">
+                      {t("noImage")}
+                    </span>
                   )}
-                >
-                  {title ? title : t("noTitle")}
-                </h1>
-
-                {/* DESC */}
-                <span
-                  className={cn(!previewText && "font-medium text-red-500")}
-                >
-                  {previewText ? previewText : t("noDesc")}
-                </span>
-
-                {/* GROUP/CATEGORY */}
-                <div className="flex gap-1 text-sm text-gray-200">
-                  <span
-                    className={cn(
-                      !selectedGroup?.label && "font-bold text-red-500",
-                    )}
-                  >
-                    {selectedGroup?.label ? selectedGroup.label : t("noGroup")}
-                  </span>
-
-                  <span>•</span>
-
-                  <span
-                    className={cn(
-                      !selectedCategory?.label && "font-bold text-red-500",
-                    )}
-                  >
-                    {selectedCategory?.label
-                      ? selectedCategory.label
-                      : t("noCategory")}
-                  </span>
                 </div>
-
-                {/* TAGS */}
-                <div className="pointer-events-none mt-3 flex gap-2">
-                  {selectedTags.map((item) => {
-                    return (
-                      <Tag
-                        key={item.id}
-                        id={item.id}
-                        slug={item.slug}
-                        title={item.title}
-                        className="w-fit"
-                      />
-                    );
-                  })}
-                </div>
+                {thumbnails.length > 1 && (
+                  <div className="mt-1 flex items-center justify-between">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8"
+                      aria-label={t("prevImage")}
+                      onClick={() => handleChangeThumbnailIndex(-1)}
+                      disabled={isActionLoading || thumbnailIndex <= 0}
+                    >
+                      <ChevronLeft aria-hidden />
+                    </Button>
+                    <span
+                      aria-live="polite"
+                      className="whitespace-nowrap text-xs tabular-nums text-muted-foreground"
+                    >
+                      {thumbnailIndex + 1}/{thumbnails.length}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8"
+                      aria-label={t("nextImage")}
+                      onClick={() => handleChangeThumbnailIndex(1)}
+                      disabled={
+                        isActionLoading ||
+                        thumbnailIndex >= thumbnails.length - 1
+                      }
+                    >
+                      <ChevronRight aria-hidden />
+                    </Button>
+                  </div>
+                )}
               </div>
-
+              <div className="min-w-0 flex-1 break-words">
+                <p className="mb-1 truncate text-xs text-muted-foreground">
+                  {selectedGroup?.label || t("noGroup")}{" "}
+                  <span className="mx-1 opacity-60">/</span>{" "}
+                  {selectedCategory?.label || t("noCategory")}
+                </p>
+                <h3
+                  className="line-clamp-2 text-base font-medium leading-snug"
+                  title={title}
+                >
+                  {title.trim() || t("noTitle")}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-sm leading-5 text-foreground/75">
+                  {previewText ||
+                    (processingImages ? t("processing") : t("noDesc"))}
+                </p>
+                {selectedTags.length > 0 && (
+                  <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                    {selectedTags.map((tag) => (
+                      <span key={tag.id}>#{tag.title}</span>
+                    ))}
+                  </p>
+                )}
+              </div>
+            </section>
+            <fieldset disabled={saving} className="min-w-0 py-5">
               <ReadPermissionSelector
                 value={readPermission}
                 onChange={setReadPermission}
-                userRole={(user?.role as "member" | "guest") ?? null}
+                userRole={user?.role ?? null}
               />
-            </div>
+            </fieldset>
+            {open && user?.role === "host" && (
+              <fieldset disabled={saving} className="min-w-0 py-5">
+                <SeriesField
+                  postId={Number(queryId)}
+                  title={title}
+                  value={series}
+                  onChange={setSeries}
+                />
+              </fieldset>
+            )}
           </div>
-          <DrawerFooter>
-            <Button
-              disabled={isActionLoading}
-              onClick={handlePublish}
-              isLoading={isActionLoading}
-              loadingText={queryId ? "Updating..." : "Publishing..."}
-            >
-              {t("submit")}
-            </Button>
+          <DrawerFooter className="shrink-0 flex-row flex-wrap items-center justify-end border-t px-0 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {missing.length > 0 && (
+              <p
+                role="status"
+                className="mr-auto w-full text-sm text-destructive sm:w-auto sm:flex-1"
+              >
+                {missing.join(" · ")}
+              </p>
+            )}
             <DrawerClose asChild>
-              <Button variant="outline" disabled={isActionLoading}>
-                {t("cancel")}
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-10"
+                disabled={saving}
+              >
+                {t("backToEdit")}
               </Button>
             </DrawerClose>
+            <Button
+              type="button"
+              className="h-10 min-w-28"
+              disabled={isActionLoading || missing.length > 0}
+              onClick={handlePublish}
+              isLoading={isActionLoading}
+              loadingText={processingImages ? t("processing") : t("saving")}
+            >
+              {queryId ? t("saveChanges") : t("submit")}
+            </Button>
           </DrawerFooter>
         </div>
       </DrawerContent>
     </Drawer>
   );
 }
-
-// const getFirstImageUrl = (): string | undefined => {
-//   const data = editor.getEditorValue();
-//   const values = Object.values(data);
-//   const target = values.find((item) => item.type === "Image");
-//   const image: string | undefined = (target?.value?.[0] as SlateElement)
-//     ?.props?.src;
-
-//   return image;
-// };

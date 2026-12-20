@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import useModalStore from "@/store/modal";
-import CommonModal from "@/components/modal/type/common";
+import { useEffect, useRef } from "react";
+import { useRouter } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
+
+export function editorReturnPath() {
+  const id = new URLSearchParams(window.location.search).get("id");
+  return id && /^[1-9]\d*$/.test(id) ? PATHNAME.BLOG + "/" + id : PATHNAME.BLOG;
+}
 
 interface UsePageLeavePreventOptions {
   /** 페이지 이탈 방지 활성화 여부 */
@@ -27,7 +30,7 @@ export function usePageLeavePrevent({
   enabled,
   title,
   desc,
-  allowedPaths = [],
+  allowedPaths,
 }: UsePageLeavePreventOptions) {
   const router = useRouter();
   const isPreventingRef = useRef(false);
@@ -47,8 +50,13 @@ export function usePageLeavePrevent({
       return "preventLeave"; // 구형브라우저는 꼭 truthy값을 리턴해줘야 방지됨.
     };
 
+    const armGuard = () => {
+      if (window.history.state?.blogEditGuard) return;
+      window.history.pushState({ blogEditGuard: true }, "", window.location.href);
+    };
+
     // 2. 브라우저 뒤로가기/앞으로가기 방지
-    const handlePopState = (e: PopStateEvent) => {
+    const handlePopState = () => {
       if (!isPreventingRef.current) return;
 
       const confirmLeave = window.confirm(
@@ -58,18 +66,19 @@ export function usePageLeavePrevent({
       );
 
       if (!confirmLeave) {
-        // "아니오" 선택 시만 복원
+        armGuard();
         return;
       }
 
-      router.replace(PATHNAME.BLOG);
+      isPreventingRef.current = false;
+      router.replace(editorReturnPath());
     };
 
     // 이벤트 리스너 등록
     window.addEventListener("beforeunload", handleBeforeUnload);
     window.addEventListener("popstate", handlePopState);
 
-    window.history.pushState(null, "", window.location.href);
+    armGuard();
 
     // cleanup
     return () => {
@@ -77,7 +86,7 @@ export function usePageLeavePrevent({
       window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("popstate", handlePopState);
     };
-  }, [enabled, title, desc, allowedPaths, router]);
+  }, [enabled, title, desc, allowedPaths, router, locale]);
 
   // 수동으로 이탈 방지 해제하는 함수
   const disablePrevent = () => {
@@ -94,4 +103,16 @@ export function usePageLeavePrevent({
     enablePrevent,
     isEnabled: enabled && isPreventingRef.current,
   };
+}
+
+// 이탈 경고용으로 복제한 항목을 먼저 빠져나온 뒤 원래 편집 주소를 교체한다.
+export function leaveSavedEditor(replace: () => void) {
+  if (!window.history.state?.blogEditGuard) {
+    replace();
+    return;
+  }
+  window.addEventListener("popstate", () => window.setTimeout(replace, 0), {
+    once: true,
+  });
+  window.history.back();
 }

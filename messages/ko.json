@@ -484,21 +484,31 @@
         "update": "수정하기"
       },
       "title": "게시 준비",
-      "desc": "포스티 게시 전에 아래 설정들을 완료하세요.",
+      "editTitle": "수정 사항 확인",
+      "desc": "미리보기와 공개 범위를 확인하세요.",
+      "preview": "게시글 미리보기",
+      "thumbnail": "대표 이미지",
+      "prevImage": "이전 이미지",
+      "nextImage": "다음 이미지",
+      "processing": "이미지 처리 중",
+      "saving": "저장 중",
+      "saveChanges": "수정 저장",
+      "backToEdit": "글로 돌아가기",
+      "missingSeries": "시리즈명 확인 필요",
       "noTitle": "제목 없음",
       "noDesc": "본문 없음",
       "noGroup": "그룹 미선택",
       "noCategory": "카테고리 미선택",
-      "noImage": "기본 썸네일을 쓰려면 그룹을 먼저 선택하셔야 합니다.",
+      "noImage": "이미지 없음",
       "readPermission": {
-        "label": "읽기 권한 범위",
+        "label": "공개 범위",
         "types": {
-          "anon": "모두에게",
-          "guest": "게스트 이상만",
-          "member": "멤버 이상만",
+          "anon": "전체 공개",
+          "guest": "게스트 이상",
+          "member": "멤버 이상",
           "host": "주인만"
         },
-        "userOnly": "유저는 유저 공개글만 게시할 수 있습니다."
+        "userOnly": "게스트는 게스트 이상에게만 공개할 수 있어요."
       },
       "submit": "게시하기",
       "cancel": "취소"
@@ -507,6 +517,14 @@
   "blog": {
     "noCategory": "카테고리 없음",
     "noGroup": "그룹 없음",
+    "seriesCount": "{count}편",
+    "seriesShow": "전체 {count}편 보기",
+    "seriesCollapse": "전체 {count}편 접기",
+    "seriesLoading": "회차 불러오는 중…",
+    "seriesError": "회차를 불러오지 못했습니다.",
+    "seriesRetry": "다시 시도",
+    "seriesHide": "접기",
+    "seriesPart": "{number}화",
     "viewsUnderTen": "10회 미만",
     "noPost": {
       "title": "죄송합니다. 포스트를 찾을 수 없어요.",
@@ -514,6 +532,9 @@
     }
   },
   "blogDetail": {
+    "back": "뒤로",
+    "postNavigation": "글 탐색",
+    "seriesContents": "시리즈 목차",
     "noTag": "태그 없음",
     "edit": "수정",
     "delete": "삭제",

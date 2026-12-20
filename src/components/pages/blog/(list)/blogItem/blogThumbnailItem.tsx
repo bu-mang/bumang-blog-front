@@ -55,7 +55,7 @@ export default function BlogThumbnailItem({
 }: BlogThumbnailItemProps) {
   const t = useTranslations("blog");
   const contentStyle =
-    "line-clamp-1 flex-1 flex-nowrap text-sm text-gray-300 dark:text-gray-200";
+    "line-clamp-1 flex-1 flex-nowrap text-sm font-normal text-foreground/75";
   const tagWrapperStyle = "flex flex-wrap gap-1 mt-1.5";
   const formattedDate = format(date, "yyyy.MM.dd.");
 
@@ -89,8 +89,8 @@ export default function BlogThumbnailItem({
       </Link>
 
       {/* GROUP & CATEGORY → 필터 이동 (호버 언더라인) */}
-      <div className="mt-2.5 flex flex-col justify-center">
-        <span className="line-clamp-1 flex-nowrap text-xs font-semibold text-gray-300">
+      <div className="mb-1.5 mt-3 flex flex-col text-xs font-normal text-[#757579] dark:text-[#92929c]">
+        <span className="line-clamp-1">
           {groupSlug != null ? (
             <Link
               href={`${PATHNAME.BLOG}?group=${groupSlug}`}
@@ -113,56 +113,54 @@ export default function BlogThumbnailItem({
             categoryLabel
           )}
         </span>
-      </div>
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-1",
+            !readPermisson && "justify-between",
+          )}
+        >
+          <div className="flex items-center gap-1.5">
+            <div
+              className={cn(
+                "shrink-0 tabular-nums",
+                authorRole === "guest" && "text-red-400",
+              )}
+            >
+              {authorRole === "guest" ? `deleted at 00:00` : formattedDate}
+            </div>
 
-      <div
-        className={cn(
-          "mb-1.5 flex h-5 items-center gap-1",
-          !readPermisson && "justify-between",
-        )}
-      >
-        <div className="flex items-center gap-1.5">
-          <div
-            className={cn(
-              "w-fit flex-shrink-0 flex-nowrap rounded-md border-gray-300 text-2xs font-semibold text-gray-300",
-              authorRole === "guest" && "text-red-400",
-            )}
-          >
-            {authorRole === "guest" ? `deleted at 00:00` : formattedDate}
-          </div>
-
-          <span className="flex items-center gap-0.5 text-2xs font-semibold text-gray-300">
-            <LuEye size={11} />
-            {formatViewCount(view, t("viewsUnderTen"))}
-          </span>
-        </div>
-
-        {/* 잠금 */}
-        {!readPermisson ? (
-          <LuMoveRight
-            size={10}
-            className="animate-arrow text-gray-200 opacity-0 transition-all duration-500 group-hover:opacity-100"
-          />
-        ) : (
-          <div className="flex items-center gap-0.5 transition-colors group-hover:text-destructive">
-            <LuLockKeyhole
-              size={10}
-              className="my-1.5 text-gray-200 transition-colors group-hover:text-destructive"
-            />
-            <span className="text-2xs font-semibold capitalize text-gray-300 transition-colors group-hover:text-destructive">
-              {readPermisson}
+            <span className="flex items-center gap-1 tabular-nums">
+              <LuEye size={11} />
+              {formatViewCount(view, t("viewsUnderTen"))}
             </span>
           </div>
-        )}
-      </div>
 
+          {/* 잠금 */}
+          {!readPermisson ? (
+            <LuMoveRight
+              size={10}
+              className="animate-arrow text-gray-200 opacity-0 transition-all duration-500 group-hover:opacity-100"
+            />
+          ) : (
+            <div className="flex items-center gap-0.5 transition-colors group-hover:text-destructive">
+              <LuLockKeyhole
+                size={10}
+                className="my-1.5 text-gray-200 transition-colors group-hover:text-destructive"
+              />
+              <span className="capitalize transition-colors group-hover:text-destructive">
+                {readPermisson}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
       {/* TAGS → 필터 이동 (호버 배경·글자 진하게) */}
       <div className={tagWrapperStyle}>
         {tags?.map((tag) => (
           <Link
             key={tag.id}
             href={`${PATHNAME.BLOG}?tag=${tag.slug}`}
-            className="h-fit shrink-0 truncate rounded-3xs bg-gray-1 px-1 py-0.5 text-2xs text-gray-200 shadow-sm transition-all hover:bg-gray-5 hover:text-gray-500 dark:bg-gray-700 dark:hover:bg-gray-600 dark:hover:text-white"
+            className="h-fit shrink-0 truncate rounded-3xs bg-gray-1 px-1 py-0.5 text-xs font-normal text-gray-200 shadow-sm transition-all hover:bg-gray-5 hover:text-gray-500 dark:bg-gray-700 dark:hover:bg-gray-600 dark:hover:text-white"
           >
             {tag.title}
           </Link>

@@ -2,6 +2,7 @@ import { END_POINTS } from "@/constants/api/endpoints";
 import ClientInstance from "@/services/lib/axios";
 import {
   CreatePostDto,
+  SeriesEntry,
   CreatePreSignedUrlResponseDto,
   UploadExternalImageDto,
   UploadExternalImageResponseDto,
@@ -11,6 +12,13 @@ import axios from "axios";
 // 본문(직렬화된 에디터 콘텐츠)이 클 수 있고, access token 만료 시 갱신 왕복까지
 // 끼므로 기본 5초 timeout으로는 부족하다. 이 두 요청만 넉넉하게 늘린다.
 const MUTATION_TIMEOUT_MS = 30000;
+
+export async function getPostSeries() {
+  const res = await ClientInstance.get<SeriesEntry[]>(
+    END_POINTS.GET_POST_SERIES,
+  );
+  return res.data;
+}
 
 export const postCreatePost = async (dto: CreatePostDto) => {
   const res = await ClientInstance.post(END_POINTS.POST_CREATE_POST, dto, {

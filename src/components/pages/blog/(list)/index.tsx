@@ -1,7 +1,9 @@
 "use client";
 
 import { Pagenation, LabelWithUtil } from "@/components/common";
-import { BlogItem } from "@/components/pages";
+import SeriesCard from "./SeriesCard";
+import { groupPage } from "./series";
+import { SERIES_LAYOUT } from "@/constants/blogSeries";
 
 import { PaginatedResponseDto, PostListItemType } from "@/types";
 import { useTranslations } from "next-intl";
@@ -12,7 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { BlogItemFallback } from "./blogItem";
 import { PagenationFallback } from "@/components/common/pageNation";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect } from "react";
+import { useEffect, type MouseEvent } from "react";
 import { useHeaderStore } from "@/store/header";
 import { useSearchParams } from "next/navigation";
 
@@ -76,13 +78,56 @@ export default function BlogInner({
   );
 }
 
+// 목록의 방문 기록에만 붙여 같은 주소로 새로 진입한 경우와 구분한다.
+function rememberFeed(event: MouseEvent<HTMLDivElement>) {
+  if (
+    event.button ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  const link = event.target instanceof Element && event.target.closest("a");
+  if (!link || !/\/blog\/\d+\/?$/.test(link.pathname)) return;
+  const expanded: Record<string, number> = {};
+  event.currentTarget
+    .querySelectorAll<HTMLElement>("ol[data-series-id]")
+    .forEach((list) => {
+      expanded[list.dataset.seriesId!] = list.scrollTop;
+    });
+  history.replaceState(
+    {
+      ...history.state,
+      blogFeed: {
+        href: location.href,
+        y: window.scrollY,
+        expanded,
+      },
+    },
+    "",
+  );
+}
+
 function BlogListView({
   allPosts,
+  group,
+  category,
   itemViewType,
   postType,
   tag,
 }: BlogListViewProps) {
   const t = useTranslations("blog");
+  useEffect(() => {
+    const saved = history.state?.blogFeed;
+    if (saved?.href !== location.href) return;
+    const frame = requestAnimationFrame(() => window.scrollTo(0, saved.y));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const cards = groupPage(
+    allPosts?.data ?? [],
+    !(group || category || tag || postType),
+  );
 
   return (
     <div className="col-span-full h-fit md:col-span-3">
@@ -99,6 +144,7 @@ function BlogListView({
       />
 
       <div
+        onClickCapture={rememberFeed}
         className={cn(
           "col-span-full",
           itemViewType === "thumbnail" &&
@@ -107,51 +153,19 @@ function BlogListView({
         )}
       >
         {/* BLOGITEMS */}
-        {allPosts?.data && allPosts?.data.length ? (
-          allPosts?.data?.map(
-            (
-              {
-                id,
-                title,
-                previewText,
-                createdAt,
-                categoryLabel,
-                groupLabel,
-                tags,
-                author,
-                authorRole,
-                thumbnailUrl,
-                readPermisson,
-                score,
-                view,
-                categorySlug,
-                groupSlug,
-              },
-              index,
-            ) => (
-              <BlogItem
-                index={index}
-                key={id}
-                id={id}
-                title={title}
-                previewText={previewText}
-                author={author}
-                authorRole={authorRole}
-                // category & group
-                groupLabel={groupLabel}
-                categoryLabel={categoryLabel}
-                groupSlug={groupSlug}
-                categorySlug={categorySlug}
-                tags={tags}
-                date={createdAt}
-                thumbnailUrl={thumbnailUrl}
-                readPermisson={readPermisson}
-                view={view}
-                itemViewType={itemViewType}
-                isLastItem={index === allPosts?.data?.length - 1}
-              />
-            ),
-          )
+        {cards.length ? (
+          cards.map(({ cover, episodes, count }, index) => (
+            <SeriesCard
+              key={[count, ...episodes.map((post) => post.id)].join("-")}
+              count={count}
+              cover={cover}
+              episodes={episodes}
+              index={index}
+              last={index === cards.length - 1}
+              view={itemViewType}
+              layout={SERIES_LAYOUT}
+            />
+          ))
         ) : (
           <div
             className={

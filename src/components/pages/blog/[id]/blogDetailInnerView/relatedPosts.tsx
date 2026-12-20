@@ -29,7 +29,7 @@ export default function RelatedAndAdjacentPost({ id }: RelatedPostInnerProps) {
 function RelatedAndAdjacentPostFallback({ isError }: { isError?: boolean }) {
   return isError ? null : (
     <>
-      <div className="col-start-1 col-end-12 mt-16 rounded-xl p-9">
+      <div className="col-span-full mt-16 rounded-xl p-9">
         <div className="flex justify-between">
           {/* 이전 */}
           <div className="group flex flex-col gap-1 font-medium text-gray-400 hover:text-gray-700">
@@ -54,7 +54,7 @@ function RelatedAndAdjacentPostFallback({ isError }: { isError?: boolean }) {
       </div>
 
       {/* 이 카테고리의 다른 글 */}
-      <div className="col-start-1 col-end-12 grid grid-cols-9 gap-x-[1.5vw]">
+      <div className="col-span-full grid grid-cols-9 gap-x-[1.5vw]">
         <div className="col-span-9 flex justify-center gap-2 pb-8 text-2xl font-semibold text-gray-900">
           <Skeleton className="h-10 w-56" />
         </div>

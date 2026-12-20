@@ -63,18 +63,18 @@ export default function BlogListItem({
     <Link
       href={"/blog/" + id}
       className={cn(
-        "group flex items-center justify-between gap-6 border-b py-4",
+        "group flex items-center justify-between gap-3 border-b py-4 md:gap-6",
         isLastItem && "border-b-0",
       )}
       onClick={handleNavigate}
     >
-      <div className="flex-1">
+      <div className="min-w-0 flex-1 break-words">
         {/* TITLE */}
-        <div className="flex items-center gap-1.5 font-semibold group-hover:text-gray-500">
+        <div className="flex items-center gap-1.5 font-medium group-hover:text-gray-500">
           <div
             className={cn(
-              "flex-wrap font-medium",
-              "text-lg transition-colors dark:text-gray-100 dark:group-hover:text-white",
+              "min-w-0 font-medium",
+              "text-base transition-colors dark:text-gray-100 dark:group-hover:text-white",
             )}
           >
             {title}
@@ -88,15 +88,15 @@ export default function BlogListItem({
         {/* CONTENT */}
         <div
           className={cn(
-            "flex-1 flex-nowrap text-sm text-gray-300 dark:text-gray-200",
+            "flex-1 flex-nowrap text-sm font-normal text-foreground/75",
             "line-clamp-2",
           )}
         >
           {previewText}
         </div>
 
-        <div className="mt-2 flex items-center">
-          <div className="flex gap-1 text-xs font-semibold text-gray-300">
+        <div className="mt-3 flex flex-wrap items-center gap-y-1">
+          <div className="flex max-w-full flex-wrap gap-1 text-xs font-normal text-[#757579] dark:text-[#92929c]">
             <ButtonBase>
               <span className="truncate text-ellipsis">{groupLabel}:</span>
             </ButtonBase>
@@ -108,13 +108,13 @@ export default function BlogListItem({
 
           <div className="mx-2.5 h-2.5 w-[1px] bg-gray-300" />
 
-          <span className="truncate text-xs font-semibold text-gray-300">
+          <span className="truncate text-xs font-normal text-[#757579] dark:text-[#92929c]">
             {formattedDate}
           </span>
 
           <div className="mx-2.5 h-2.5 w-[1px] bg-gray-300" />
 
-          <span className="flex items-center gap-1 text-xs font-semibold text-gray-300">
+          <span className="flex items-center gap-1 text-xs font-normal text-[#757579] dark:text-[#92929c]">
             <LuEye size={12} />
             {formatViewCount(view, t("viewsUnderTen"))}
           </span>
@@ -125,7 +125,7 @@ export default function BlogListItem({
                 size={10}
                 className="transition-colors group-hover:text-destructive dark:text-gray-100"
               />
-              <span className="text-xs font-semibold capitalize text-gray-300 transition-colors group-hover:text-destructive dark:text-gray-100">
+              <span className="text-xs font-normal capitalize text-muted-foreground transition-colors group-hover:text-destructive dark:text-gray-100">
                 {readPermisson}
               </span>
             </div>
@@ -148,7 +148,7 @@ export default function BlogListItem({
       </div>
 
       {/* IMAGE */}
-      <div className="relative flex h-[135px] w-full max-w-[240px] shrink-0 cursor-pointer items-center overflow-hidden rounded-lg bg-secondary">
+      <div className="relative flex aspect-video w-1/3 max-w-[240px] shrink-0 cursor-pointer items-center overflow-hidden rounded-lg bg-secondary">
         <Image
           src={thumbnailUrl || getThumbnailByGroup(groupSlug, "blogItem")}
           alt="postImage"

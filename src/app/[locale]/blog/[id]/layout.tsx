@@ -1,7 +1,5 @@
-import {
-  LAYOUT_PADDING_ALONGSIDE,
-  LAYOUT_PADDING_TOP,
-} from "@/constants/layouts/layout";
+import "@blocknote/mantine/style.css";
+import { LAYOUT_PADDING_TOP } from "@/constants/layouts/layout";
 import { cn } from "@/utils/cn";
 
 export default function BlogLayout({
@@ -12,7 +10,7 @@ export default function BlogLayout({
   return (
     <section
       className={cn(
-        "grid h-fit grid-cols-10 gap-x-[1.5vw]",
+        "blog-detail-grid grid h-fit grid-cols-10 gap-x-[1.5vw]",
         LAYOUT_PADDING_TOP,
         "px-[2vw] md:px-[6vw]",
       )}

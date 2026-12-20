@@ -1,0 +1,251 @@
+"use client";
+
+import SeriesSkeleton from "@/components/pages/blog/SeriesSkeleton";
+import { useSeriesEpisodes } from "@/hooks/useSeriesEpisodes";
+import { useEffect, useId, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { LuChevronDown, LuLayers } from "react-icons/lu";
+import type { PostListItemType } from "@/types";
+import type { SeriesLayout } from "@/constants/blogSeries";
+import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
+import { cn } from "@/utils/cn";
+import BlogItem from "./blogItem";
+
+interface Props {
+  cover: PostListItemType;
+  count: number;
+  episodes: PostListItemType[];
+  view: "list" | "thumbnail";
+  index: number;
+  last: boolean;
+  layout: SeriesLayout;
+}
+
+export default function SeriesCard({
+  cover,
+  episodes: pageEpisodes,
+  count: total,
+  view,
+  index,
+  last,
+  layout,
+}: Props) {
+  const t = useTranslations("blog");
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  const inline = layout === "inline";
+  const expandedInline = inline && open;
+  const list = useRef<HTMLOListElement>(null);
+  const { seriesId } = cover;
+  const restoredTop = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    const saved = history.state?.blogFeed;
+    if (!seriesId || total < 2 || saved?.href !== location.href) return;
+    const top = saved.expanded[seriesId];
+    if (typeof top === "number") {
+      restoredTop.current = top;
+      setOpen(true);
+    }
+  }, [seriesId, total]);
+  const query = useSeriesEpisodes(seriesId, open && total > 1);
+  const episodes = seriesId ? query.data : pageEpisodes;
+  const count = total > 1 && episodes?.length ? episodes.length : total;
+  const grid = view === "thumbnail";
+
+  useEffect(() => {
+    if (!open || !episodes || restoredTop.current === undefined) return;
+    const frame = requestAnimationFrame(() => {
+      if (list.current) list.current.scrollTop = restoredTop.current ?? 0;
+      restoredTop.current = undefined;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, episodes]);
+
+  // 카드 높이와 열 수가 뷰포트에 따라 달라지므로 다섯째 행의 중간을 측정한다.
+  useEffect(() => {
+    const element = list.current;
+    if (!inline || !open || !element || !episodes) return;
+    const items = Array.from(element.children) as HTMLElement[];
+    const observer = new ResizeObserver(() => {
+      const rows = items.filter(
+        (item, i) => !i || item.offsetTop !== items[i - 1].offsetTop,
+      );
+      const fifth = rows[4];
+      element.toggleAttribute("data-lenis-prevent", !!fifth);
+      element.style.maxHeight = fifth
+        ? `${fifth.offsetTop + fifth.offsetHeight / 2}px`
+        : "";
+    });
+    items.slice(0, 15).forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, [inline, open, episodes, grid]);
+
+  function post(item: PostListItemType, compact = false, isLast = last) {
+    return (
+      <BlogItem
+        {...item}
+        date={item.createdAt}
+        index={index}
+        isLastItem={isLast}
+        itemViewType={view}
+        compact={compact}
+      />
+    );
+  }
+
+  if (total === 1) return post(cover);
+
+  const seriesName = cover.seriesTitle || cover.seriesSlug;
+  const showLabel = t("seriesShow", { count });
+  const trigger = {
+    "aria-controls": panelId,
+    "aria-expanded": open,
+    "aria-label":
+      seriesName + " · " + (open ? t("seriesCollapse", { count }) : showLabel),
+    onClick: () => {
+      setOpen(!open);
+      toggle.current?.focus({ preventScroll: true });
+    },
+  };
+
+  return (
+    <section
+      className={cn(
+        "relative min-w-0 self-start",
+        expandedInline &&
+          "col-span-full rounded-xl border bg-secondary/30 p-3 md:p-5",
+      )}
+    >
+      {!expandedInline && (
+        <>
+          {grid && (
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 aspect-video"
+              aria-hidden
+            >
+              {/* 같은 최적화 URL을 재사용해 커버 가장자리의 색을 반영한다. */}
+              {[...(count > 2 ? [2] : []), 1].map((depth) => (
+                <span
+                  key={depth}
+                  className={cn(
+                    "absolute h-4 overflow-hidden rounded-t-lg bg-secondary",
+                    depth === 2
+                      ? "inset-x-[6%] -top-2.5"
+                      : "inset-x-[3%] -top-1.5",
+                  )}
+                >
+                  <Image
+                    src={
+                      cover.thumbnailUrl ||
+                      getThumbnailByGroup(cover.groupSlug, "blogItem")
+                    }
+                    alt=""
+                    sizes="(max-width: 768px) 300px, 400px"
+                    fill
+                    className={cn(
+                      "scale-125 object-cover blur-md",
+                      depth === 2 ? "opacity-40" : "opacity-80",
+                    )}
+                  />
+                </span>
+              ))}
+            </div>
+          )}
+          {post(cover)}
+          {grid && (
+            <div className="pointer-events-none absolute inset-x-0 top-0 aspect-video">
+              <button
+                type="button"
+                {...trigger}
+                className="pointer-events-auto absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-black/80 px-2 py-1 text-xs font-normal text-white hover:bg-black"
+              >
+                <LuLayers aria-hidden />
+                {t("seriesCount", { count })}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      <div
+        className={
+          expandedInline ? undefined : "mt-2 rounded-lg bg-secondary/60"
+        }
+      >
+        <button
+          type="button"
+          ref={toggle}
+          {...trigger}
+          className={cn(
+            "flex w-full items-center gap-1 rounded-lg py-2 pl-3 pr-2 text-left text-sm font-medium hover:bg-secondary md:gap-2 md:pr-3",
+            expandedInline && "mb-3",
+          )}
+        >
+          <LuLayers className="w-4 shrink-0" aria-hidden />
+          <span className="min-w-0 truncate" title={seriesName ?? undefined}>
+            {seriesName}
+          </span>
+          <LuChevronDown
+            aria-hidden
+            className={cn(
+              "ml-auto shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
+          />
+        </button>
+        <div
+          id={panelId}
+          hidden={!open}
+          className={inline ? undefined : "pb-2"}
+        >
+          {open &&
+            !episodes?.length &&
+            (query.isError || episodes ? (
+              <div role="alert" className="p-3 text-sm">
+                {t("seriesError")}
+                <button
+                  type="button"
+                  className="ml-2 underline"
+                  disabled={query.isFetching}
+                  onClick={() => void query.refetch()}
+                >
+                  {t("seriesRetry")}
+                </button>
+              </div>
+            ) : (
+              <SeriesSkeleton feed />
+            ))}
+          {open && !!episodes?.length && (
+            <ol
+              ref={list}
+              data-series-id={seriesId}
+              // 긴 목차는 Lenis가 휠을 가로채지 않도록 브라우저에 맡긴다.
+              data-lenis-prevent={
+                !inline && episodes.length > 4 ? "" : undefined
+              }
+              tabIndex={0}
+              aria-label={seriesName ?? showLabel}
+              className={cn(
+                "relative overflow-y-auto [scrollbar-width:none] data-[lenis-prevent]:overscroll-y-contain [&::-webkit-scrollbar]:hidden",
+                inline && grid && "grid grid-cols-2 gap-4 md:grid-cols-3",
+                !inline && "max-h-[12.375rem] px-2 [&>li]:h-11",
+              )}
+            >
+              {episodes.map((item, i) => (
+                <li key={item.id} className="min-w-0">
+                  {inline && (
+                    <div className="mb-1 pt-2 text-xs font-medium text-muted-foreground">
+                      {t("seriesPart", { number: item.episode ?? i + 1 })}
+                    </div>
+                  )}
+                  {post(item, !inline, i === count - 1)}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

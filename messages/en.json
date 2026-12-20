@@ -483,30 +483,48 @@
         "publish": "Publish",
         "update": "Update"
       },
-      "title": "Publication Setup",
-      "desc": "Complete the settings before publishing your post.",
+      "title": "Publish post",
+      "editTitle": "Review changes",
+      "desc": "Check your preview and visibility.",
+      "preview": "Post preview",
+      "thumbnail": "Cover image",
+      "prevImage": "Previous image",
+      "nextImage": "Next image",
+      "processing": "Processing images",
+      "saving": "Saving",
+      "saveChanges": "Save changes",
+      "backToEdit": "Back to editor",
+      "missingSeries": "Check the series title",
       "noTitle": "No Title",
       "noDesc": "No Description",
       "noGroup": "No Group",
       "noCategory": "No Category",
-      "noImage": "Default Thumbnail Image is selected by Group you choose.",
+      "noImage": "No image",
       "readPermission": {
-        "label": "Read Permission",
+        "label": "Visibility",
         "types": {
           "anon": "Everyone",
           "guest": "Guest and up",
           "member": "Member and up",
           "host": "Host only"
         },
-        "userOnly": "A user can only create read-only posts."
+        "userOnly": "Guests can only select Guest and up."
       },
-      "submit": "Submit",
+      "submit": "Publish",
       "cancel": "Cancel"
     }
   },
   "blog": {
     "noCategory": "No Category",
     "noGroup": "No Group",
+    "seriesCount": "{count} posts",
+    "seriesShow": "Show all {count} posts",
+    "seriesCollapse": "Hide all {count} posts",
+    "seriesLoading": "Loading episodes…",
+    "seriesError": "Could not load episodes.",
+    "seriesRetry": "Retry",
+    "seriesHide": "Collapse",
+    "seriesPart": "Part {number}",
     "viewsUnderTen": "Under 10 views",
     "noPost": {
       "title": "Sorry, No Posts are here.",
@@ -514,6 +532,9 @@
     }
   },
   "blogDetail": {
+    "back": "Back",
+    "postNavigation": "Post navigation",
+    "seriesContents": "Series contents",
     "noTag": "No Tag",
     "edit": "Edit",
     "delete": "Delete",

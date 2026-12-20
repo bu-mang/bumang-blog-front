@@ -99,7 +99,9 @@ export default async function RootLayout({
           <Providers>
             <AuthProvider user={user}>
               <Header />
-              <div className="w-full overflow-x-hidden">{children}</div>
+              <div className="w-full overflow-x-hidden has-[.blog-detail-grid]:overflow-x-clip">
+                {children}
+              </div>
               <InteractiveBackground />
               <Footer />
               <OpenedModals />

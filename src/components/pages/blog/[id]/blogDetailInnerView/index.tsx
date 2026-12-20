@@ -19,8 +19,9 @@ import {
   Trash2,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import BlogIndex from "../../(list)/blogIndex";
+import SeriesNavigation from "./SeriesNavigation";
 import BlogComment from "./blogComment";
 import RelatedAndAdjacentPost from "./relatedPosts";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,7 +31,7 @@ import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEditStore } from "@/store/edit";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePost } from "@/services/api/blog/edit";
 import { incrementPostView } from "@/services/api/blog/[id]";
 import { formatViewCount } from "@/utils/formatViewCount";
@@ -50,6 +51,10 @@ const ArticleBody = dynamic(() => import("./articleBody"), {
   ssr: false,
   loading: () => <Skeleton className="h-[400px] w-full rounded-2xl" />,
 });
+
+// 로딩 중에도 본문 열과 좌우 여백을 유지한다.
+const articleColumn =
+  "col-span-full mb-10 flex h-fit min-w-0 flex-col justify-center lg:col-start-3 lg:col-end-9";
 
 interface BlogDetailInnerProps {
   post: PostDetailResponseDto;
@@ -100,7 +105,7 @@ export function BlogDetailInnerViewFallback({
   return (
     <>
       {/* 본문 ARTICLE */}
-      <div className="col-start-3 col-end-9 mb-10 flex h-fit flex-col justify-center gap-x-[1.5vw]">
+      <div className={articleColumn}>
         <TagWrapper as="collapsible" align="center">
           <Skeleton className="h-8 w-16" />
           <Skeleton className="h-8 w-16" />
@@ -157,6 +162,34 @@ export function BlogDetailInnerViewFallback({
 export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
   const t = useTranslations("blogDetail");
   const tBlog = useTranslations("blog");
+  const [isVisible, setIsVisible] = useState(true);
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.pageYOffset;
+      const documentHeight = document.documentElement.scrollHeight;
+      const windowHeight = window.innerHeight;
+
+      setIsVisible(
+        scrollTop <= 0 || scrollTop + windowHeight < documentHeight * 0.9,
+      );
+    };
+
+    // 새로고침 시 스크롤 위치가 본문보다 먼저 복원될 수 있다.
+    const resize = new ResizeObserver(handleScroll);
+    resize.observe(document.body);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [post.id]);
+
+  const visibilityClass = isVisible
+    ? "lg:visible lg:opacity-100"
+    : "lg:invisible lg:pointer-events-none lg:opacity-0";
+  const sidebarClass = `lg:sticky lg:top-[72px] lg:transition-[opacity,visibility] lg:duration-300 lg:ease-out motion-reduce:transition-none ${visibilityClass}`;
+  const articleRef = useRef<HTMLDivElement>(null);
 
   // 헤더 상태 초기화
   const setDefaultSetting = useHeaderStore((state) => state.setDefaultSetting);
@@ -254,17 +287,24 @@ export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
     }
   };
 
+  const queryClient = useQueryClient();
   const deleteMutation = useMutation({
     mutationFn: () => deletePost(queryId),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["posts", "series"] });
       router.back();
     },
   });
 
   return (
     <>
+      <SeriesNavigation
+        visibilityClass={sidebarClass}
+        key={post.id}
+        post={post}
+      />
       {/* 본문 ARTICLE */}
-      <div className="col-span-full mb-10 flex h-fit flex-col justify-center gap-x-[1.5vw] lg:col-start-3 lg:col-end-9 xl:col-start-3 xl:col-end-9">
+      <div className={articleColumn}>
         <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-2xl">
           <Image
             alt="Thumnail"
@@ -346,6 +386,7 @@ export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
 
               <Link
                 className="mr-5 flex items-center gap-1 text-sm text-gray-300 hover:underline"
+                replace
                 href={PATHNAME.BLOG + `/edit?id=${post.id}`}
                 onClick={handleSetDraft}
               >
@@ -365,21 +406,30 @@ export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
         </div>
 
         {/* BlockNote 본문 — useCreateBlockNote가 서버에서 window를 건드려
-            500을 유발하므로 ssr:false 클라이언트 전용으로 로드한다.
-            (.lg:-mx-[46px] 보정은 ArticleBody 내부에서 적용) */}
-        <ArticleBody
-          blockNoteContent={blockNoteContent}
-          maskedBlockIds={post.maskedBlockIds ?? []}
-          isAnon={isAnon}
-          audienceMarkers={audienceMarkers}
-          // blockAudienceMap은 서버가 owner(마스킹 우회)에게만 내려줌 → 인라인 하이라이트 판정.
-          isOwner={post.blockAudienceMap !== undefined}
-        />
+            500을 유발하므로 ssr:false 클라이언트 전용으로 로드한다. */}
+        <div
+          ref={articleRef}
+          key={post.id}
+          className="w-full min-w-0 sm:px-[54px] lg:px-2 [&_.bn-editor]:px-0"
+        >
+          <ArticleBody
+            blockNoteContent={blockNoteContent}
+            maskedBlockIds={post.maskedBlockIds ?? []}
+            isAnon={isAnon}
+            audienceMarkers={audienceMarkers}
+            // blockAudienceMap은 서버가 owner(마스킹 우회)에게만 내려줌 → 인라인 하이라이트 판정.
+            isOwner={post.blockAudienceMap !== undefined}
+          />
+        </div>
       </div>
 
       {/* 목차 */}
-      <div className="relative col-start-9 col-end-12">
-        <BlogIndex />
+      <div className="relative hidden lg:col-start-9 lg:col-end-11 lg:block">
+        <BlogIndex
+          visibilityClass={sidebarClass}
+          key={post.id}
+          articleRef={articleRef}
+        />
       </div>
 
       {/* 댓글 */}

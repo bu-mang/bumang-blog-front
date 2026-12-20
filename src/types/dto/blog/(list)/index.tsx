@@ -21,6 +21,11 @@ export interface PostListFilter {
 
 export interface PostListItemType {
   id: number;
+  seriesCount?: number | null;
+  seriesId?: number | null;
+  seriesTitle?: string | null;
+  seriesSlug?: string | null;
+  episode?: number | null;
   title: string;
   previewText: string;
   createdAt: string;
