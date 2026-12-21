@@ -8,8 +8,10 @@ import { isAxiosError } from "axios";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { blogPosting, postAlternates, type BlogLocale } from "@/utils/blogSeo";
+
 interface BlogDetailPageProps {
-  params: { id: string };
+  params: { id: string; locale: BlogLocale };
 }
 
 export async function generateMetadata({
@@ -62,9 +64,7 @@ export async function generateMetadata({
         ? { url: ogImage, width: 1200, height: 630, alt: post.title }
         : { url: ogImage, alt: post.title };
 
-  // 사이트 기본 URL
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://bumang.xyz";
-  const postUrl = `${siteUrl}/blog/${post.id}`;
+  const alternates = postAlternates(post.id, params.locale);
 
   return {
     // 기본 메타데이터
@@ -78,11 +78,12 @@ export async function generateMetadata({
       type: "article",
       title: post.title,
       description: post.previewText,
-      url: postUrl,
+      url: alternates.canonical,
       siteName: "Bumang Route53", // 실제 블로그 이름으로 변경
       images: [ogImageEntry],
       publishedTime: post.createdAt,
-      modifiedTime: post.updatedAt,
+      modifiedTime: post.contentUpdatedAt ?? undefined,
+      section: post.category.label,
       authors: [post.authorNickname],
       tags: keywords,
     },
@@ -105,26 +106,8 @@ export async function generateMetadata({
         follow: true,
       },
     },
-    alternates: {
-      canonical: postUrl,
-      languages: {
-        'x-default': `https://bumang.xyz/ko/blog/${post.id}`,
-        ko: `https://bumang.xyz/ko/blog/${post.id}`,
-        en: `https://bumang.xyz/en/blog/${post.id}`,
-      },
-    },
-
-    // 추가 메타데이터
+    alternates,
     category: post.category.label,
-
-    // JSON-LD 구조화 데이터 (선택사항이지만 SEO에 매우 좋음)
-    other: {
-      "article:published_time": post.createdAt,
-      "article:modified_time": post.updatedAt,
-      "article:author": post.authorNickname,
-      "article:section": post.category.label,
-      "article:tag": keywords.join(", "),
-    },
   };
 }
 
@@ -150,5 +133,16 @@ export default async function BlogDetail({ params }: BlogDetailPageProps) {
     return <BlogDetailInnerViewFallback />;
   }
 
-  return <BlogDetailInner post={post} />;
+  const jsonLd = blogPosting(post, params.locale);
+  return (
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
+        />
+      )}
+      <BlogDetailInner post={post} />
+    </>
+  );
 }

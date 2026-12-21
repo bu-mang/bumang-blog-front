@@ -9,6 +9,7 @@ export interface PostDetailResponseDto {
   title: string;
   content: string;
   previewText: string;
+  contentUpdatedAt?: string | null;
   createdAt: string; // Date;
   updatedAt: string; // Date;
   authorNickname: string;

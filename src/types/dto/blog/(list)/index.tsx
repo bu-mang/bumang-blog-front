@@ -28,6 +28,7 @@ export interface PostListItemType {
   episode?: number | null;
   title: string;
   previewText: string;
+  contentUpdatedAt?: string | null;
   createdAt: string;
   categoryLabel: string;
   categoryId: number | null;
@@ -41,7 +42,7 @@ export interface PostListItemType {
   author: string;
   authorRole: RoleType | null;
   thumbnailUrl: string | null;
-  readPermisson: RoleType;
+  readPermisson: RoleType | null;
   score?: number;
   view?: number;
 }
