@@ -7,7 +7,6 @@ import { useCheckPermission } from "@/utils/canReadArticle";
 import { Link, useRouter } from "@/i18n/navigation";
 import { MouseEventHandler } from "react";
 import { toast } from "react-toastify";
-import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import CustomNotification from "@/components/common/customNotification";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -101,12 +100,6 @@ const BlogItem = ({
           {title}
           {readPermisson && " · " + readPermisson}
         </span>
-        <time
-          dateTime={date}
-          className="shrink-0 text-xs font-normal tabular-nums text-[#757579] opacity-0 transition-opacity duration-150 group-hover/episode:opacity-100 motion-reduce:transition-none dark:text-[#92929c]"
-        >
-          {format(date, "yyyy.MM.dd.")}
-        </time>
       </Link>
     );
   }
