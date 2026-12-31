@@ -1,6 +1,7 @@
 "use client";
 
 import SeriesSkeleton from "@/components/pages/blog/SeriesSkeleton";
+import MaskedPostTitle from "@/components/pages/blog/MaskedPostTitle";
 import { LuLayers } from "react-icons/lu";
 import { ArrowLeft, ChevronDown, LockKeyhole } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -27,7 +28,9 @@ function Episode({
       <span className="w-4 shrink-0 text-center tabular-nums opacity-75">
         {item.episode}
       </span>
-      <span className="line-clamp-2 min-w-0 break-words">{item.title}</span>
+      <span className="line-clamp-2 min-w-0 break-words">
+        {allowed ? item.title : <MaskedPostTitle />}
+      </span>
     </>
   );
   const row = "flex items-baseline gap-2 rounded-md px-2 py-2";
@@ -47,7 +50,7 @@ function Episode({
     <Link
       href={"/blog/" + item.id}
       prefetch={false}
-      title={item.title}
+      title={allowed ? item.title : undefined}
       aria-current={current ? "page" : undefined}
       className={cn(
         row,

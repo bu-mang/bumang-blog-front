@@ -36,6 +36,7 @@ export const getAllPosts = async (
   const res = await serverFetch<PaginatedResponseDto<PostListItemType>>(
     process.env.NEXT_PUBLIC_API_BASE_URL +
       END_POINTS.GET_ALL_POSTS(pageIndex, pageSize, filter),
+    { cache: "no-store" },
   );
 
   return res;

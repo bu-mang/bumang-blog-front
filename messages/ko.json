@@ -552,6 +552,7 @@
   },
   "alert": {
     "noPermission": {
+      "maskedTitle": "열람 권한이 필요한 글입니다",
       "title": "이런, 권한이 부족해요.",
       "desc": "이 글을 보려면 이 권한이 필요해요: ",
       "buttonText": "로그인",

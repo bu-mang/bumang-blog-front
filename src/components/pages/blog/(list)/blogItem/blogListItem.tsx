@@ -16,7 +16,7 @@ import { LuEye, LuLockKeyhole, LuMoveRight } from "react-icons/lu";
 interface BlogListItemProps {
   index: number;
   id: number;
-  title: string;
+  title: React.ReactNode;
   previewText: string;
   categoryLabel: string;
   groupLabel: string;

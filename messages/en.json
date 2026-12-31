@@ -552,6 +552,7 @@
   },
   "alert": {
     "noPermission": {
+      "maskedTitle": "This post is restricted",
       "title": "Oh Snap! Autorization Failed.",
       "desc": "It can be read by... ",
       "buttonText": "Go to Login",

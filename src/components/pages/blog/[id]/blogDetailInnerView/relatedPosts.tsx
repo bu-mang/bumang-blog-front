@@ -1,6 +1,7 @@
 "use client";
 
 import { QUERY_KEY } from "@/constants/api/queryKey";
+import { useAuth } from "@/contexts/AuthContext";
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
 import { getAdjacentPosts, getRelatedPosts } from "@/services/api/blog/[id]";
 import { ErrorBoundary, Suspense } from "@suspensive/react";
@@ -71,14 +72,16 @@ function RelatedAndAdjacentPostFallback({ isError }: { isError?: boolean }) {
 
 function RelatedAndAdjacentPostInner({ id }: RelatedPostInnerProps) {
   const t = useTranslations("blogDetail");
+  const { user } = useAuth();
+  const role = user?.role ?? null;
 
   const { data: relatedPosts } = useSuspenseQuery({
-    queryKey: QUERY_KEY.GET_RELATED_POSTS(id),
+    queryKey: [...QUERY_KEY.GET_RELATED_POSTS(id), role],
     queryFn: () => getRelatedPosts(id),
   });
 
   const { data: adjacentPosts } = useSuspenseQuery({
-    queryKey: QUERY_KEY.GET_ADJACENT_POSTS(id),
+    queryKey: [...QUERY_KEY.GET_ADJACENT_POSTS(id), role],
     queryFn: () => getAdjacentPosts(id),
   });
 

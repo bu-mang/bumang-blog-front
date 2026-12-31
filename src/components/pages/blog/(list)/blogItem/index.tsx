@@ -10,6 +10,7 @@ import { toast } from "react-toastify";
 import { useTranslations } from "next-intl";
 import CustomNotification from "@/components/common/customNotification";
 import { Skeleton } from "@/components/ui/skeleton";
+import MaskedPostTitle from "@/components/pages/blog/MaskedPostTitle";
 import BlogListItem from "./blogListItem";
 import BlogThumbnailItem from "./blogThumbnailItem";
 
@@ -62,6 +63,7 @@ const BlogItem = ({
 
   // 권한 체크 및 네비게이팅 막기
   const canRead = useCheckPermission(readPermisson);
+  const displayTitle = canRead ? title : <MaskedPostTitle />;
   const router = useRouter();
 
   const handleNavigate: MouseEventHandler<HTMLAnchorElement> = (e) => {
@@ -95,9 +97,9 @@ const BlogItem = ({
         </span>
         <span
           className="min-w-0 flex-1 truncate text-foreground/75 transition-colors duration-150 group-hover/episode:text-foreground group-focus-visible/episode:text-foreground motion-reduce:transition-none"
-          title={title}
+          title={canRead ? title : undefined}
         >
-          {title}
+          {displayTitle}
           {readPermisson && " · " + readPermisson}
         </span>
       </Link>
@@ -107,7 +109,7 @@ const BlogItem = ({
   const commonProps = {
     index,
     id,
-    title,
+    title: displayTitle,
     previewText,
     categoryLabel,
     categorySlug,
