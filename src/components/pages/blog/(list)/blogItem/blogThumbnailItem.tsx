@@ -17,7 +17,7 @@ interface BlogThumbnailItemProps {
   index: number;
   id: number;
   title: React.ReactNode;
-  previewText: string;
+  previewText: React.ReactNode;
   categoryLabel: string;
   categorySlug: string | null;
   groupLabel: string;

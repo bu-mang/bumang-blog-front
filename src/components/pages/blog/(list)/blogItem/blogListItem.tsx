@@ -17,7 +17,7 @@ interface BlogListItemProps {
   index: number;
   id: number;
   title: React.ReactNode;
-  previewText: string;
+  previewText: React.ReactNode;
   categoryLabel: string;
   groupLabel: string;
   groupSlug: string | null;

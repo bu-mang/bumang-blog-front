@@ -553,6 +553,7 @@
   "alert": {
     "noPermission": {
       "maskedTitle": "This post is restricted",
+      "maskedPreview": "You need permission to read this post preview.",
       "title": "Oh Snap! Autorization Failed.",
       "desc": "It can be read by... ",
       "buttonText": "Go to Login",

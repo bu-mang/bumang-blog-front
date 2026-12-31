@@ -110,7 +110,13 @@ const BlogItem = ({
     index,
     id,
     title: displayTitle,
-    previewText,
+    previewText: canRead ? (
+      previewText
+    ) : (
+      <span className="audience-blocked inline-block" aria-hidden="true">
+        {t("noPermission.maskedPreview")}
+      </span>
+    ),
     categoryLabel,
     categorySlug,
     groupLabel,

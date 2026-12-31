@@ -553,6 +553,7 @@
   "alert": {
     "noPermission": {
       "maskedTitle": "열람 권한이 필요한 글입니다",
+      "maskedPreview": "읽기 권한이 있으면 글 미리보기를 볼 수 있습니다.",
       "title": "이런, 권한이 부족해요.",
       "desc": "이 글을 보려면 이 권한이 필요해요: ",
       "buttonText": "로그인",
