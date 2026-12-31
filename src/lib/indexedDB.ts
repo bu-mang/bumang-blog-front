@@ -4,6 +4,7 @@
 
 import { BlogPartialBlock } from "@/components/editor/blogBlockNoteSchema";
 import { CategoryType, GroupType, TagType } from "@/types";
+import type { RevisionDraft } from "@/utils/postRevisions";
 import type { PostAccess } from "@/utils/postVisibility";
 
 // Draft 타입 (BlockNote 전용)
@@ -15,6 +16,7 @@ export interface DraftData extends Partial<PostAccess> {
   selectedCategory: CategoryType | null;
   selectedTags: TagType[];
   lastUpdatedAt: string;
+  revision?: RevisionDraft;
   /** block.id → groupId[]. 키 없거나 빈 배열은 공개. */
   blockAudienceMap?: Record<string, number[]>;
 }
@@ -74,13 +76,14 @@ export const saveDraft = async (draft: DraftData): Promise<void> => {
     const transaction = db.transaction([STORE_NAME], "readwrite");
     const store = transaction.objectStore(STORE_NAME);
 
-    const request = store.put({
+    store.put({
       ...draft,
       lastUpdatedAt: new Date().toISOString(),
     });
 
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(new Error("Draft 저장 실패"));
+    // 복원 전 원고 교체는 트랜잭션이 실제로 커밋된 뒤에만 진행한다.
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(new Error("Draft 저장 실패"));
   });
 };
 

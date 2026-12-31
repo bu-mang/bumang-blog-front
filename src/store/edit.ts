@@ -6,6 +6,10 @@ import type { PostAccess } from "@/utils/postVisibility";
 interface EditDraftType extends Partial<PostAccess> {
   title: string;
   thumbnailUrl?: string | null;
+  previewText?: string | null;
+  currentRevision?: number;
+  currentEdition?: number;
+  editVersion?: number;
   content: PartialBlock[] | undefined;
   selectedGroup: { id: number; label: string } | null;
   selectedCategory: { id: number; label: string } | null;

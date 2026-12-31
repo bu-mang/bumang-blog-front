@@ -15,7 +15,24 @@ const [, header, body] =
   readFileSync(file, "utf8")
     .replaceAll("\r\n", "\n")
     .match(/^---\n([\s\S]*?)\n---\n([\s\S]+)$/) || [];
-const { title, previewText, readPermission, thumbnailUrl } = parse(header);
+const {
+  title,
+  previewText,
+  readPermission,
+  thumbnailUrl,
+  editSource = "unknown",
+  agents = [],
+  changeNote,
+} = parse(header);
+if (
+  !["manual", "ai_assisted", "ai_generated", "unknown"].includes(editSource) ||
+  !Array.isArray(agents) ||
+  agents.length > 10 ||
+  agents.some((a) => typeof a !== "string" || !a.trim() || a.length > 50) ||
+  (changeNote !== undefined &&
+    (typeof changeNote !== "string" || changeNote.length > 500))
+)
+  throw Error("Invalid revision metadata");
 if (
   !title ||
   !previewText ||
@@ -70,6 +87,9 @@ if (
 const hash = createHash("sha256").update(title).digest("hex");
 const dto = {
   title,
+  editSource,
+  agents,
+  changeNote,
   previewText,
   categoryId: Number(category),
   tagIds: [],

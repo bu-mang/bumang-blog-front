@@ -1,3 +1,4 @@
+import type { EditSource } from "@/utils/postRevisions";
 import { RoleType } from "@/types/user";
 import type { PostVisibility } from "@/utils/postVisibility";
 
@@ -21,7 +22,14 @@ export interface CreatePostDto {
   previewText: string;
   categoryId: number;
   tagIds: number[];
-  thumbnailUrl?: string;
+  thumbnailUrl?: string | null;
+  editVersion?: number;
+  newEdition?: boolean;
+  restoredFromId?: number;
+  restoreReviewed?: boolean;
+  changeNote?: string;
+  editSource?: EditSource;
+  agents?: string[];
   readPermission: RoleType | null;
   postVisibility: PostVisibility;
   /** 생성 요청 멱등 키(UUID). 재시도 시 중복 생성을 막기 위해 사용 */

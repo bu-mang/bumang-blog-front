@@ -3,6 +3,9 @@ import type { PostVisibility } from "@/utils/postVisibility";
 
 export interface PostDetailResponseDto {
   id: number;
+  currentEdition: number;
+  currentRevision?: number;
+  editVersion?: number;
   seriesId?: number | null;
   seriesTitle?: string | null;
   seriesSlug?: string | null;

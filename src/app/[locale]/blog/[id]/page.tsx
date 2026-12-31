@@ -3,6 +3,7 @@ import BlogDetailInner, {
 } from "@/components/pages/blog/[id]/blogDetailInnerView";
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
 import { getBlogDetail } from "@/services/api/blog/[id].server";
+import { getPublicEditions } from "@/services/api/blog/editions.server";
 import { PostDetailResponseDto } from "@/types/dto/blog/[id]";
 import { isAxiosError } from "axios";
 import { Metadata } from "next";
@@ -134,6 +135,11 @@ export default async function BlogDetail({ params }: BlogDetailPageProps) {
   }
 
   const jsonLd = blogPosting(post, params.locale);
+  // 판본 조회가 불가능해도 현재 글은 정상적으로 표시한다.
+  const editions =
+    post.currentEdition > 1 && post.readPermission === null
+      ? await getPublicEditions(post.id).catch(() => [])
+      : [];
   return (
     <>
       {jsonLd && (
@@ -142,7 +148,7 @@ export default async function BlogDetail({ params }: BlogDetailPageProps) {
           dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
       )}
-      <BlogDetailInner post={post} />
+      <BlogDetailInner post={post} editions={editions} />
     </>
   );
 }

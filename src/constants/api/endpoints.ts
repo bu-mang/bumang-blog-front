@@ -37,6 +37,14 @@ export const END_POINTS = {
   POST_CREATE_POST: "/posts",
   POST_IMAGE_PRESIGNED_URL: "/s3/presigned-url",
   PATCH_UPDATE_POST: (id: number | string) => `/posts/${id}`,
+  POST_REVISIONS: (id: number) => `/posts/${id}/revisions`,
+  POST_REVISION: (id: number, revisionNo: number) =>
+    `/posts/${id}/revisions/${revisionNo}`,
+  POST_REVISION_VISIBILITY: (id: number, revisionNo: number) =>
+    `/posts/${id}/revisions/${revisionNo}/visibility`,
+  GET_POST_EDITIONS: (id: number) => `/posts/${id}/editions`,
+  GET_POST_EDITION: (id: number, editionNo: number) =>
+    `/posts/${id}/editions/${editionNo}`,
   DELETE_POST: (id: number | string) => `/posts/${id}`,
 
   // BLOG/[ID]

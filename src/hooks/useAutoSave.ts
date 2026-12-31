@@ -103,7 +103,7 @@ export function useAutoSave({
 
     // 새 debounce 타이머 시작
     debounceTimerRef.current = setTimeout(() => {
-      performSave();
+      latestSave.current();
 
       // max wait 타이머도 취소
       if (maxWaitTimerRef.current) {
@@ -122,7 +122,7 @@ export function useAutoSave({
         latestSave.current();
       }, maxWaitMs);
     }
-  }, [enabled, debounceMs, maxWaitMs, performSave]);
+  }, [enabled, debounceMs, maxWaitMs]);
 
   /**
    * 데이터 변경 감지
@@ -157,6 +157,7 @@ export function useAutoSave({
   return {
     saveStatus,
     lastSavedAt,
+    triggerSave,
     emergencySave,
   };
 }

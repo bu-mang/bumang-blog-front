@@ -19,9 +19,12 @@ import { cn } from "@/utils/cn";
 import { format } from "date-fns";
 import { Plus, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { IoClose } from "react-icons/io5";
 import { useBlogEditorContext } from "@/contexts/BlogEditorContext";
+import { toast } from "react-toastify";
+import { useLocale } from "next-intl";
+import { sameOrigin } from "@/utils/postRevisions";
 import { restorePostAccess } from "@/utils/postVisibility";
 import {
   getAllDrafts,
@@ -43,19 +46,19 @@ const DraftController = ({ className }: DraftControllerProps) => {
     title,
     draftId,
     setDraftId,
-    selectedGroup,
-    selectedCategory,
-    selectedTags,
+    revision,
+    setRevision,
+    getDraftData,
     onSerialize,
     postAccess,
     setPostAccess,
-    blockAudienceMap,
     setBlockAudienceMap,
   } = useBlogEditorContext();
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- Required for real-time document tracking
   const content = onSerialize() || [];
   const t = useTranslations("blogEdit.draft");
+  const ko = useLocale() === "ko";
   const triggerClass = cn(
     "group flex h-10 min-w-24 cursor-pointer items-center justify-center gap-2 rounded-md px-4 transition-all hover:bg-gray-5 dark:hover:bg-gray-800",
     className,
@@ -64,30 +67,7 @@ const DraftController = ({ className }: DraftControllerProps) => {
   const [status, setStatus] = useState<string>(t("status.none"));
   const [drafts, setDrafts] = useState<DraftData[]>([]);
 
-  // 현재 draft 상태 (props에서 가져온 값들)
-  const currentDraft = useMemo(
-    () => ({
-      id: draftId,
-      title,
-      content,
-      selectedGroup,
-      selectedCategory,
-      selectedTags,
-      lastUpdatedAt: new Date().toISOString(),
-      ...postAccess,
-      blockAudienceMap,
-    }),
-    [
-      draftId,
-      title,
-      content,
-      selectedGroup,
-      selectedCategory,
-      selectedTags,
-      postAccess,
-      blockAudienceMap,
-    ],
-  );
+  const currentDraft = getDraftData();
 
   const openModal = useModalStore((state) => state.openModal);
   const handleOpenProcessPopup = async (
@@ -152,6 +132,14 @@ const DraftController = ({ className }: DraftControllerProps) => {
   const loadDraft = async (targetDraftId: number) => {
     const draft = drafts.find((d) => d.id === targetDraftId);
     if (!draft) return;
+    if (!sameOrigin(draft.revision, revision.postId, revision.editVersion)) {
+      toast.warn(
+        ko
+          ? "다른 글이거나 이전 버전의 임시저장이에요. 현재 글은 그대로 두고 JSON으로 내려받을 수 있어요."
+          : "This draft belongs to another post or an older version. You can export it as JSON.",
+      );
+      return;
+    }
 
     let res: boolean | undefined = false;
 
@@ -164,8 +152,18 @@ const DraftController = ({ className }: DraftControllerProps) => {
       if (!res) return;
     }
 
-    setDraftId(targetDraftId);
-
+    if (draftId !== targetDraftId) {
+      try {
+        await saveIndexedDBDraft(getDraftData());
+      } catch {
+        toast.error(
+          ko
+            ? "현재 원고를 저장할 수 없어 전환을 중지했어요."
+            : "Could not save the active draft.",
+        );
+        return;
+      }
+    }
     let draftContent = undefined;
     if (Array.isArray(draft.content)) {
       draftContent = draft.content;
@@ -180,6 +178,7 @@ const DraftController = ({ className }: DraftControllerProps) => {
       draft.selectedTags,
       targetDraftId,
     );
+    setRevision(draft.revision ?? {});
     setBlockAudienceMap(draft.blockAudienceMap ?? {});
     setPostAccess(restorePostAccess(draft, postAccess));
   };
@@ -236,7 +235,7 @@ const DraftController = ({ className }: DraftControllerProps) => {
   // 자동 저장된 공개 설정까지 반영해 임시저장 목록을 연다.
   useEffect(() => {
     loadDraftsFromDB();
-  }, [isDraftOpen, loadDraftsFromDB]);
+  }, [isDraftOpen, loadDraftsFromDB, draftId]);
 
   return (
     <Popover open={isDraftOpen} onOpenChange={handleDraftOpen}>
@@ -311,15 +310,42 @@ const DraftController = ({ className }: DraftControllerProps) => {
                   </div>
 
                   <div className="flex gap-1">
-                    <ButtonBase
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        overwriteDraft(draft.id);
-                      }}
-                      className="shrink-0 rounded-sm bg-gray-10 text-gray-400 active:scale-90"
-                    >
-                      <Save />
-                    </ButtonBase>
+                    {!sameOrigin(
+                      draft.revision,
+                      revision.postId,
+                      revision.editVersion,
+                    ) ? (
+                      <ButtonBase
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          const link = document.createElement("a");
+                          link.href = URL.createObjectURL(
+                            new Blob([JSON.stringify(draft)], {
+                              type: "application/json",
+                            }),
+                          );
+                          link.download = "draft-" + draft.id + ".json";
+                          link.click();
+                          setTimeout(
+                            () => URL.revokeObjectURL(link.href),
+                            1000,
+                          );
+                        }}
+                        className="shrink-0 rounded-sm px-1 text-xs"
+                      >
+                        JSON ↓
+                      </ButtonBase>
+                    ) : (
+                      <ButtonBase
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          overwriteDraft(draft.id);
+                        }}
+                        className="shrink-0 rounded-sm bg-gray-10 text-gray-400 active:scale-90"
+                      >
+                        <Save />
+                      </ButtonBase>
+                    )}
 
                     <ButtonBase
                       onClick={(e) => {

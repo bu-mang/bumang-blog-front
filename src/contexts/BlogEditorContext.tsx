@@ -7,6 +7,8 @@ import {
 } from "@/components/editor/blogBlockNoteSchema";
 import { CategoryType, GroupType, TagType } from "@/types";
 import { SaveStatus } from "@/hooks/useAutoSave";
+import type { RevisionDraft } from "@/utils/postRevisions";
+import type { DraftData } from "@/lib/indexedDB";
 import type { PostAccess } from "@/utils/postVisibility";
 
 // State Context (자주 변경되는 값들)
@@ -15,6 +17,7 @@ export interface BlogEditorStateContextValue {
   title: string;
   draftId: number;
   postAccess: PostAccess;
+  revision: RevisionDraft;
   selectedGroup: GroupType | null;
   selectedCategory: CategoryType | null;
   selectedTags: TagType[];
@@ -39,6 +42,8 @@ export interface BlogEditorActionsContextValue {
   handleDraftOpen: () => void;
   setDraftId: (id: number) => void;
   setPostAccess: (value: PostAccess) => void;
+  setRevision: (value: RevisionDraft) => void;
+  getDraftData: () => DraftData;
   loadDraftToEditor: (
     title: string,
     content: BlogPartialBlock[] | undefined,

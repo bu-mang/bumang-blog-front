@@ -22,6 +22,8 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import BlogIndex from "../../(list)/blogIndex";
 import SeriesNavigation from "./SeriesNavigation";
+import EditionLinks from "./EditionLinks";
+import type { PublicEdition } from "@/services/api/blog/editions.server";
 import BlogComment from "./blogComment";
 import RelatedAndAdjacentPost from "./relatedPosts";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -58,6 +60,7 @@ const articleColumn =
 
 interface BlogDetailInnerProps {
   post: PostDetailResponseDto;
+  editions?: PublicEdition[];
 }
 
 /**
@@ -159,7 +162,10 @@ export function BlogDetailInnerViewFallback({
   );
 }
 
-export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
+export default function BlogDetailInnerView({
+  post,
+  editions = [],
+}: BlogDetailInnerProps) {
   const t = useTranslations("blogDetail");
   const tBlog = useTranslations("blog");
   const [isVisible, setIsVisible] = useState(true);
@@ -258,6 +264,10 @@ export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
       post.id,
       {
         title: post.title,
+        editVersion: post.editVersion,
+        currentRevision: post.currentRevision,
+        currentEdition: post.currentEdition,
+        previewText: post.previewText,
         thumbnailUrl: post.thumbnailUrl,
         content: blockNoteContent,
         selectedGroup: post.group,
@@ -380,9 +390,8 @@ export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
           </div>
 
           {/* LOGGINED */}
-          {(post.authorNickname === user?.nickname ||
-            user?.role === "member") && (
-            <div className="hidden gap-2 md:flex">
+          {user && post.editVersion !== undefined && (
+            <div className="flex gap-2">
               <Divider className="mx-5" />
 
               <Link
@@ -406,6 +415,14 @@ export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
           )}
         </div>
 
+        {post.currentEdition > 1 && (
+          <EditionLinks
+            postId={post.id}
+            current={post.currentEdition}
+            updatedAt={post.contentUpdatedAt}
+            editions={editions}
+          />
+        )}
         {/* BlockNote 본문 — useCreateBlockNote가 서버에서 window를 건드려
             500을 유발하므로 ssr:false 클라이언트 전용으로 로드한다. */}
         <div

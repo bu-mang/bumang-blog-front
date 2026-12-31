@@ -56,6 +56,10 @@ import { defaultPostAccess, restorePostAccess } from "@/utils/postVisibility";
 import { usePageLeavePrevent } from "@/hooks/usePageLeavePrevent";
 import { useAutoSave } from "@/hooks/useAutoSave";
 import { DraftData } from "@/lib/indexedDB";
+import { getBlogAuthenticatedDetail } from "@/services/api/blog/[id]";
+import { parseBlockNoteContent } from "@/utils/contentFormat";
+import type { RevisionDraft } from "@/utils/postRevisions";
+import { RevisionHistory } from "./RevisionHistory";
 
 /**
  * 붙여넣은 plain text가 마크다운 문법을 포함하는지 판별하는 휴리스틱.
@@ -78,10 +82,80 @@ interface BlogEditInnerProps {
   groupLists: GroupType[];
 }
 
-export default function BlogEditInner({
-  tagLists,
-  groupLists,
-}: BlogEditInnerProps) {
+// 새로고침 또는 편집 링크 직접 진입 시, 작성자 전용 데이터가 준비되기 전에
+// 빈 원고를 자동 저장하거나 뒤늦은 응답으로 작업 중인 글을 덮어쓰지 않는다.
+export default function BlogEditInner(props: BlogEditInnerProps) {
+  const id = useSearchParams().get("id");
+  const ko = useLocale() === "ko";
+  const sourceId = useEditStore((s) => s.id);
+  const draft = useEditStore((s) => s.editDraft);
+  const entry = useEditStore((s) => s.entryPoint);
+  const setOriginal = useEditStore((s) => s.setAllEditState);
+  const ready =
+    !id ||
+    (entry === "toUpdate" && String(sourceId) === id && !!draft?.editVersion);
+  const query = useQuery({
+    queryKey: ["posts", "editor", id],
+    queryFn: () => getBlogAuthenticatedDetail(id!),
+    enabled: !!id && !ready && /^[1-9]\d*$/.test(id),
+    retry: false,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+  useEffect(() => {
+    const post = query.data;
+    if (
+      ready ||
+      !post ||
+      String(post.id) !== id ||
+      !post.editVersion ||
+      !post.blockAudienceMap ||
+      post.maskedBlockIds?.length
+    )
+      return;
+    setOriginal(
+      post.id,
+      {
+        ...post,
+        content: parseBlockNoteContent(post.content),
+        selectedGroup: post.group,
+        selectedCategory: post.category,
+        selectedTags: post.tags,
+      },
+      "toUpdate",
+    );
+  }, [ready, query.data, id, setOriginal]);
+  if (!ready)
+    return (
+      <div role="status" className="mx-auto max-w-prose p-12">
+        {query.isFetching ? (
+          ko ? (
+            "발행된 글을 불러오는 중…"
+          ) : (
+            "Loading the published post…"
+          )
+        ) : (
+          <>
+            {ko
+              ? "편집할 원본을 불러오지 못했어요."
+              : "The original post is unavailable."}
+            {id && /^[1-9]\d*$/.test(id) && (
+              <button
+                type="button"
+                className="ml-2 underline"
+                onClick={() => void query.refetch()}
+              >
+                {ko ? "다시 시도" : "Retry"}
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    );
+  return <Editor key={id ?? "new"} {...props} />;
+}
+
+function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
   // i18n
   const t = useTranslations("blogEdit");
   const locale = useLocale();
@@ -149,6 +223,7 @@ export default function BlogEditInner({
 
   const [title, setTitle] = useState("");
   const [draftId, setDraftId] = useState(() => Date.now());
+  const [revision, setRevision] = useState<RevisionDraft>({});
   const [postAccess, setPostAccess] = useState(() => defaultPostAccess(null));
 
   // ------------- AUDIENCE 상태 -------------
@@ -337,6 +412,7 @@ export default function BlogEditInner({
 
     return {
       id: draftId,
+      revision,
       title,
       content,
       selectedGroup,
@@ -348,6 +424,7 @@ export default function BlogEditInner({
     };
   }, [
     draftId,
+    revision,
     title,
     selectedGroup,
     selectedCategory,
@@ -357,7 +434,7 @@ export default function BlogEditInner({
     blockAudienceMap,
   ]);
 
-  const { saveStatus, lastSavedAt, emergencySave } = useAutoSave({
+  const { saveStatus, lastSavedAt, emergencySave, triggerSave } = useAutoSave({
     enabled: true,
     getData: getDraftData,
     debounceMs: 2000,
@@ -387,14 +464,11 @@ export default function BlogEditInner({
       tags: TagType[],
       nextDraftId?: number,
     ) => {
+      // 변환 실패 시 기존 제목·분류와 임시저장 키를 그대로 둔다.
+      if (content && editor) editor.replaceBlocks(editor.document, content);
       setTitle(title);
       if (nextDraftId) {
         setDraftId(nextDraftId);
-      }
-
-      // BlockNote content 복원
-      if (content && editor) {
-        editor.replaceBlocks(editor.document, content);
       }
 
       setSelectedGroup(group);
@@ -490,6 +564,11 @@ export default function BlogEditInner({
         selectedTags,
       );
 
+      if (queryId)
+        setRevision({
+          postId: Number(queryId),
+          editVersion: editDraft.editVersion,
+        });
       setPostAccess(restorePostAccess(editDraft));
       setBlockAudienceMap(editDraft.blockAudienceMap ?? {});
     };
@@ -547,6 +626,7 @@ export default function BlogEditInner({
       saveStatus,
       lastSavedAt,
       postAccess,
+      revision,
       blockAudienceMap,
       audienceTargetBlockId,
     }),
@@ -562,6 +642,7 @@ export default function BlogEditInner({
       saveStatus,
       lastSavedAt,
       postAccess,
+      revision,
       blockAudienceMap,
       audienceTargetBlockId,
     ],
@@ -574,6 +655,8 @@ export default function BlogEditInner({
       handleSwitchTags,
       handleDraftOpen,
       setDraftId,
+      setRevision,
+      getDraftData,
       setPostAccess,
       loadDraftToEditor,
       onSerialize: getSerializeContent,
@@ -591,6 +674,7 @@ export default function BlogEditInner({
       handleSwitchTags,
       handleDraftOpen,
       setDraftId,
+      getDraftData,
       loadDraftToEditor,
       getSerializeContent,
       getDeserializeContent,
@@ -610,8 +694,9 @@ export default function BlogEditInner({
           <BlogEditorToolBar />
 
           {/* 본문 영역 — 상세 페이지와 동일한 grid 레이아웃 */}
-          <div className="grid h-fit flex-1 grid-cols-10 gap-x-[1.5vw] px-[2vw] pt-24 md:px-[6vw]">
+          <div className="grid h-fit flex-1 grid-cols-10 gap-x-[1.5vw] px-[2vw] pt-28 md:px-[6vw] lg:pt-24">
             <div className="col-span-full flex flex-col lg:col-start-3 lg:col-end-9">
+              {queryId && revision.postId && <RevisionHistory />}
               {/* INPUT */}
               <textarea
                 ref={titleRef}
@@ -638,6 +723,7 @@ export default function BlogEditInner({
                   editor={editor}
                   theme={resolvedTheme === "dark" ? "dark" : "light"}
                   editable={true}
+                  onChange={triggerSave}
                   sideMenu={false}
                   slashMenu={false}
                   // 커스텀 컴포넌트를 자식으로 넣을 땐 같은 이름의 기본 메뉴를 반드시 끈다.

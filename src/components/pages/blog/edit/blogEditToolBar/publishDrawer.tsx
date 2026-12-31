@@ -34,11 +34,20 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEditStore } from "@/store/edit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { thumbnailSelection } from "@/utils/thumbnailSelection";
+import { imageIdentity, thumbnailSelection } from "@/utils/thumbnailSelection";
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { CreatePostDto } from "@/types/dto/blog/edit";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { RevisionFields } from "../RevisionFields";
+import {
+  revisionPayload,
+  hasRestrictions,
+  safePreview,
+  trimPostEdges,
+  previewImages,
+  sameOrigin,
+} from "@/utils/postRevisions";
 import { useBlogEditorContext } from "@/contexts/BlogEditorContext";
 
 export function PublishDrawer() {
@@ -54,7 +63,15 @@ export function PublishDrawer() {
     postAccess,
     setPostAccess,
     blockAudienceMap,
+    revision,
+    setRevision,
+    draftId,
   } = useBlogEditorContext();
+  const ko = useLocale() === "ko";
+  const [reviewed, setReviewed] = useState(false);
+  const restoring = !!revision.restoredFromId;
+  const [omitThumbnail, setOmitThumbnail] = useState(false);
+  const metadata = revisionPayload(revision, reviewed);
 
   // const editorValue = onSerialize();
   const t = useTranslations("blogEdit.publish");
@@ -73,16 +90,25 @@ export function PublishDrawer() {
     !!queryId &&
     (String(editId) !== queryId ||
       editDraft?.readPermission === undefined ||
+      !sameOrigin(revision, Number(queryId), editDraft.editVersion) ||
       (!editDraft.postVisibility && !editDraft.blockAudienceMap));
-  const savedThumbnail =
-    queryId && String(editId) === queryId ? editDraft?.thumbnailUrl : undefined;
+  const savedThumbnail = restoring
+    ? revision.thumbnailUrl
+    : queryId && String(editId) === queryId
+      ? editDraft?.thumbnailUrl
+      : undefined;
   const [{ candidates, selected: selectedKey }, setSelection] = useState(() =>
     thumbnailSelection(savedThumbnail, []),
   );
   const thumbnails = [...candidates.keys()];
-  const thumbnailUrl = selectedKey ? candidates.get(selectedKey) : undefined;
+  const thumbnailUrl = omitThumbnail
+    ? null
+    : selectedKey
+      ? candidates.get(selectedKey)
+      : undefined;
   const thumbnailIndex = selectedKey ? thumbnails.indexOf(selectedKey) : -1;
-  const [previewText, setPreviewText] = useState("");
+  const [generatedPreview, setGeneratedPreview] = useState("");
+  const previewText = revision.customPreview ?? generatedPreview;
 
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -91,7 +117,12 @@ export function PublishDrawer() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [series, setSeries] = useState<SeriesChange>();
-  useEffect(() => setSeries(undefined), [queryId]);
+  useEffect(() => {
+    setSeries(undefined);
+    setReviewed(false);
+    setSelection(thumbnailSelection(savedThumbnail, []));
+    setOmitThumbnail(!!queryId && !savedThumbnail);
+  }, [queryId, restoring, draftId, savedThumbnail]);
 
   // 생성(POST) 요청의 멱등 키. 자동 재시도/사용자 재클릭 시에도 동일한 키를 보내
   // 백엔드가 중복 글을 만들지 않도록 한다. 한 번 만든 키는 일부러 리셋하지 않는다.
@@ -146,11 +177,7 @@ export function PublishDrawer() {
       }
       const errorMessage = error.response.data?.message || fallbackMessage;
       toast.error(errorMessage);
-      console.error(
-        "Mutation error:",
-        error.response.status,
-        error.response.config?.data,
-      );
+      console.error("Mutation error:", error.response.status);
     },
     [queryClient],
   );
@@ -179,51 +206,18 @@ export function PublishDrawer() {
   const handleChangeThumbnailIndex = (value: -1 | 1) => {
     const selected = thumbnails[thumbnailIndex + value];
     if (selected) setSelection({ candidates, selected });
-  };
-
-  // BlockNote content의 앞뒤 빈 블록 제거
-  const trimBlockNoteContent = (blocks: any) => {
-    if (!blocks || blocks.length === 0) return blocks;
-
-    let start = 0;
-    let end = blocks.length - 1;
-
-    // 앞에서부터 빈 블록 찾기
-    while (start < blocks.length && isEmptyBlock(blocks[start])) {
-      start++;
-    }
-
-    // 뒤에서부터 빈 블록 찾기
-    while (end >= 0 && isEmptyBlock(blocks[end])) {
-      end--;
-    }
-
-    if (start > end) return []; // 모든 블록이 빈 경우
-
-    return blocks.slice(start, end + 1);
-  };
-
-  const isEmptyBlock = (block: any): boolean => {
-    if (block.type === "paragraph") {
-      const content = block.content;
-      if (!content || content.length === 0) return true;
-      if (Array.isArray(content)) {
-        return content.every(
-          (item: any) => !item.text || item.text.trim() === "",
-        );
-      }
-    }
-    return false;
+    setReviewed(false);
   };
 
   // PUBLISH!!
-  const seriesData = user?.role === "host" ? seriesPayload(series) : undefined;
+  const seriesData =
+    !restoring && user?.role === "host" ? seriesPayload(series) : undefined;
   const handlePublish = () => {
-    if (seriesData === null || missingOriginal) return;
+    if (seriesData === null || missingOriginal || !metadata) return;
     // BlockNote content를 직렬화
     const content = onSerialize();
-    const trimmedContent = trimBlockNoteContent(content);
-    const serializedHTML = trimmedContent
+    const trimmedContent = trimPostEdges(content ?? [], blockAudienceMap);
+    const serializedHTML = trimmedContent.length
       ? JSON.stringify(trimmedContent)
       : undefined;
     const categoryId = selectedCategory?.id;
@@ -261,6 +255,7 @@ export function PublishDrawer() {
 
     const payload: CreatePostDto = {
       ...seriesData,
+      ...metadata,
       title: trimmedTitle,
       content: serializedHTML,
       previewText: trimmedPreviewText,
@@ -349,44 +344,6 @@ export function PublishDrawer() {
     }
   }, [editor, uploadExternalImage]);
 
-  // BlockNote에서 이미지와 텍스트 추출
-  const getImages = useCallback((): string[] => {
-    if (!editor) return [];
-
-    const imageUrls: string[] = [];
-    const blocks = editor.document;
-
-    blocks.forEach((block) => {
-      if (block.type === "image" && block.props?.url) {
-        imageUrls.push(block.props.url as string);
-      }
-    });
-
-    return imageUrls;
-  }, [editor]);
-
-  const getPreviewText = useCallback((): string => {
-    if (!editor) return "";
-
-    let text = "";
-    const blocks = editor.document;
-
-    blocks.forEach((block) => {
-      if (block.type === "paragraph" || block.type === "heading") {
-        const content = block.content;
-        if (Array.isArray(content)) {
-          content.forEach((item) => {
-            if (item.type === "text" && item.text) {
-              text += item.text + " ";
-            }
-          });
-        }
-      }
-    });
-
-    return text.trim();
-  }, [editor]);
-
   useEffect(() => {
     let active = true;
     const processImages = async () => {
@@ -396,11 +353,30 @@ export function PublishDrawer() {
 
         // 2. 썸네일과 미리보기 텍스트 설정
         if (!active) return;
-        const images = getImages();
-        setSelection((prev) =>
-          thumbnailSelection(savedThumbnail, images, prev.selected),
+        const blocks = editor?.document ?? [];
+        const restricted = hasRestrictions(blocks, blockAudienceMap);
+        const { safeThumbnail, images } = previewImages(
+          blocks,
+          blockAudienceMap,
+          savedThumbnail,
+          imageIdentity,
         );
-        setPreviewText(getPreviewText().slice(0, 200));
+        if (safeThumbnail !== savedThumbnail) setOmitThumbnail(true);
+        setSelection((prev) =>
+          thumbnailSelection(safeThumbnail, images, prev.selected),
+        );
+        const generated = safePreview(blocks, blockAudienceMap);
+        const originalPreview = restoring
+          ? revision.previewText
+          : queryId &&
+              editDraft?.content &&
+              safePreview(editDraft.content, blockAudienceMap) === generated
+            ? editDraft.previewText
+            : undefined;
+        setGeneratedPreview(
+          !restricted && originalPreview ? originalPreview : generated,
+        );
+        setReviewed(false);
       }
     };
 
@@ -419,8 +395,12 @@ export function PublishDrawer() {
   }, [
     open,
     savedThumbnail,
-    getImages,
-    getPreviewText,
+    queryId,
+    editDraft,
+    restoring,
+    revision.previewText,
+    editor,
+    blockAudienceMap,
     uploadExternalImagesAndUpdateEditor,
   ]);
 
@@ -433,6 +413,19 @@ export function PublishDrawer() {
 
   const missing = [
     missingOriginal && t("missingOriginal"),
+    !metadata &&
+      !missingOriginal &&
+      (revision.newEdition && !revision.changeNote?.trim()
+        ? ko
+          ? "개정 사유를 적어 주세요."
+          : "Provide a reason for the new edition."
+        : restoring && !reviewed
+          ? ko
+            ? "복원한 원고의 공개 범위를 확인해 주세요."
+            : "Review access to the restored content."
+          : ko
+            ? "에이전트는 이름당 50자 이내로 10명까지 입력해 주세요."
+            : "Use up to 10 agent names, 50 characters each."),
     !title.trim() && t("noTitle"),
     !previewText.trim() && !processingImages && t("noDesc"),
     !selectedCategory && t("noCategory"),
@@ -442,9 +435,16 @@ export function PublishDrawer() {
     isLoading || postMutation.isPending || updateMutation.isPending;
 
   return (
-    <Drawer open={open} onOpenChange={setOpen} dismissible={!saving}>
+    <Drawer
+      open={open}
+      onOpenChange={(value) => {
+        setReviewed(false);
+        setOpen(value);
+      }}
+      dismissible={!saving}
+    >
       {/* TRIGGER */}
-      <DrawerTrigger asChild className="ml-8">
+      <DrawerTrigger asChild className="ml-2 lg:ml-8">
         <Button
           variant="outline"
           className={cn(DarkFillStyle, "flex items-center")}
@@ -454,7 +454,7 @@ export function PublishDrawer() {
             {queryId ? t("button.update") : t("button.publish")}
           </span>
           {queryId && (
-            <span className="text-xs text-primary-foreground">
+            <span className="hidden text-xs text-primary-foreground sm:inline">
               id: {queryId}
             </span>
           )}
@@ -511,7 +511,21 @@ export function PublishDrawer() {
                     </span>
                   )}
                 </div>
-                {thumbnails.length > 1 && (
+                {thumbnails.length > 0 && (
+                  <label className="mt-2 flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={omitThumbnail}
+                      disabled={isActionLoading}
+                      onChange={(e) => {
+                        setOmitThumbnail(e.target.checked);
+                        setReviewed(false);
+                      }}
+                    />
+                    {ko ? "기본 이미지" : "Default image"}
+                  </label>
+                )}
+                {!omitThumbnail && thumbnails.length > 1 && (
                   <div className="mt-1 flex items-center justify-between">
                     <Button
                       type="button"
@@ -559,10 +573,32 @@ export function PublishDrawer() {
                 >
                   {title.trim() || t("noTitle")}
                 </h3>
-                <p className="mt-1 line-clamp-2 text-sm leading-5 text-foreground/75">
-                  {previewText ||
-                    (processingImages ? t("processing") : t("noDesc"))}
-                </p>
+                <textarea
+                  className="mt-2 w-full resize-y rounded-md border bg-background p-2 text-sm leading-5"
+                  aria-label={t("preview")}
+                  rows={restoring ? 5 : 3}
+                  maxLength={200}
+                  value={previewText}
+                  disabled={isActionLoading}
+                  onChange={(e) => {
+                    setRevision({ ...revision, customPreview: e.target.value });
+                    setReviewed(false);
+                  }}
+                  placeholder={processingImages ? t("processing") : t("noDesc")}
+                />
+                {revision.customPreview !== undefined && (
+                  <button
+                    type="button"
+                    disabled={isActionLoading}
+                    className="text-xs text-muted-foreground underline"
+                    onClick={() => {
+                      setRevision({ ...revision, customPreview: undefined });
+                      setReviewed(false);
+                    }}
+                  >
+                    {ko ? "기본 미리보기로 되돌리기" : "Reset preview"}
+                  </button>
+                )}
                 {selectedTags.length > 0 && (
                   <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
                     {selectedTags.map((tag) => (
@@ -572,7 +608,12 @@ export function PublishDrawer() {
                 )}
               </div>
             </section>
-            <fieldset disabled={saving} className="min-w-0 py-5">
+            <RevisionFields
+              saving={isActionLoading}
+              reviewed={reviewed}
+              onReview={setReviewed}
+            />
+            <fieldset disabled={saving || restoring} className="min-w-0 py-5">
               <ReadPermissionSelector
                 value={postAccess.readPermission}
                 onChange={(permission) =>
@@ -584,12 +625,12 @@ export function PublishDrawer() {
             <PostVisibilityField
               value={postAccess.postVisibility}
               isPublic={postAccess.readPermission === null}
-              saving={saving}
+              saving={saving || restoring}
               onChange={(postVisibility) =>
                 setPostAccess({ ...postAccess, postVisibility })
               }
             />
-            {open && user?.role === "host" && (
+            {open && !restoring && user?.role === "host" && (
               <fieldset disabled={saving} className="min-w-0 py-5">
                 <SeriesField
                   postId={Number(queryId)}

@@ -141,21 +141,23 @@ const BlogEditorToolBar = () => {
   // };
 
   return (
-    <div className="fixed left-0 top-0 z-10 flex h-14 w-full border-b-[1px] border-gray-5 bg-background shadow-sm">
+    <div className="fixed left-0 top-0 z-10 flex h-14 w-full border-b-[1px] border-gray-5 bg-background shadow-sm max-lg:h-auto max-lg:flex-wrap max-lg:pt-1">
       {/* LEFT MODULE */}
-      <div className="flex flex-1 items-center pl-4">
+      <div className="flex flex-1 items-center pl-1 sm:pl-4">
         {mounted && (
           <FillButton className={LightFillStyle} onClick={handleGoBack}>
             <div className={cn(flexBoxClass, "-translate-x-1")}>
               <ChevronLeftIcon className={LightTextStyle} />
-              <span className={LightTextStyle}>{t("header.backToList")}</span>
+              <span className={cn(LightTextStyle, "max-sm:sr-only")}>
+                {t("header.backToList")}
+              </span>
             </div>
           </FillButton>
         )}
       </div>
 
       {/* CENTER MODULE */}
-      <div className="flex w-7/12 items-center justify-center gap-3">
+      <div className="flex w-7/12 items-center justify-center gap-3 max-lg:order-last max-lg:w-full max-lg:justify-start max-lg:overflow-x-auto max-lg:border-t max-lg:px-2 max-lg:[&>*]:min-w-0 max-lg:[&>*]:shrink-0">
         {/* GROUP BOX */}
         <ComboBox<GroupType>
           selectedValue={selectedGroup}
@@ -196,7 +198,7 @@ const BlogEditorToolBar = () => {
       </div> */}
 
       {/* RIGHT MODULE */}
-      <div className="flex flex-1 items-center justify-end pr-4">
+      <div className="flex flex-1 items-center justify-end pr-1 sm:pr-4">
         <DraftController className="ml-2" />
         <Divider className="ml-3" />
 
