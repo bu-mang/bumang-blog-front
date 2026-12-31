@@ -18,7 +18,8 @@ export interface RevisionSummary {
   isBaseline: boolean;
 }
 
-export interface Revision extends RevisionSummary, PostAccess {
+export interface Revision extends RevisionSummary {
+  postAccess: PostAccess;
   content: string;
   previewText: string | null;
   thumbnailUrl: string | null;
@@ -274,4 +275,22 @@ export function previewImages(
     safeThumbnail: saved && hidden.has(key(saved)) ? null : saved,
     images: urls.filter((url) => !hidden.has(key(url))),
   };
+}
+
+// 삭제한 블록의 연결만 정리한다. 비활성·미상 그룹 ID는 클라이언트에서 버리지 않는다.
+export function audienceForBlocks(
+  blocks: BlogPartialBlock[],
+  audience: Record<string, number[]>,
+) {
+  const existing = new Set<string>();
+  function visit(items: BlogPartialBlock[]) {
+    for (const item of items) {
+      if (item.id) existing.add(item.id);
+      if (item.children) visit(item.children);
+    }
+  }
+  visit(blocks);
+  return Object.fromEntries(
+    Object.entries(audience).filter(([id]) => existing.has(id)),
+  );
 }

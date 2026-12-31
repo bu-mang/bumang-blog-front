@@ -3,10 +3,13 @@ import { immer } from "zustand/middleware/immer";
 import { PartialBlock } from "@blocknote/core";
 import type { PostAccess } from "@/utils/postVisibility";
 
-interface EditDraftType extends Partial<PostAccess> {
+interface EditDraftType {
+  postAccess?: PostAccess;
   title: string;
   thumbnailUrl?: string | null;
   previewText?: string | null;
+  createdAt?: string | null;
+  views?: number | null;
   currentRevision?: number;
   currentEdition?: number;
   editVersion?: number;
@@ -40,7 +43,7 @@ interface EditAction {
  * 1. 포스트 상세 페이지 → "수정" 버튼 클릭
  * 2. handleSetDraft()에서 현재 포스트 데이터를 setAllEditState()로 저장
  * 3. 수정 페이지(/blog/edit?id=xxx)로 이동
- * 4. 수정 페이지에서 editDraft를 읽어와 title, category, tags, readPermission 등 초기값 설정
+ * 4. 수정 페이지에서 editDraft를 읽어와 title, category, tags, postAccess 등 초기값 설정
  *
  * 참고: 메모리에만 저장되며 페이지 새로고침 시 초기화됨
  */

@@ -11,6 +11,7 @@ import {
   useComponentsContext,
   useEditorSelectionChange,
 } from "@blocknote/react";
+import { audienceOptions } from "@/utils/audienceOptions";
 import { getUserGroups } from "@/services/api/userGroups";
 import type { BlogBlockNoteEditor } from "./blogBlockNoteSchema";
 
@@ -44,6 +45,7 @@ function MaskMenuButton() {
           .filter((n) => Number.isFinite(n))
       : [];
 
+  const options = audienceOptions(groups, current);
   const toggle = (id: number) => {
     const next = current.includes(id)
       ? current.filter((x) => x !== id)
@@ -65,18 +67,18 @@ function MaskMenuButton() {
         />
       </Components.Generic.Menu.Trigger>
       <Components.Generic.Menu.Dropdown className="bn-menu-dropdown">
-        {groups.length === 0 ? (
+        {options.length === 0 ? (
           <Components.Generic.Menu.Item>
-            그룹이 없어요 (/admin/groups)
+            선택할 수 있는 그룹이 없어요 (/admin/groups)
           </Components.Generic.Menu.Item>
         ) : (
-          groups.map((g) => (
+          options.map((g) => (
             <Components.Generic.Menu.Item
               key={g.id}
               checked={current.includes(g.id)}
-              onClick={() => toggle(g.id)}
+              onClick={g.unavailable ? undefined : () => toggle(g.id)}
             >
-              {g.name}
+              <span aria-disabled={g.unavailable}>{g.name}</span>
             </Components.Generic.Menu.Item>
           ))
         )}

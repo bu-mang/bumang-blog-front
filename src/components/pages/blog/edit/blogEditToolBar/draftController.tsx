@@ -141,6 +141,15 @@ const DraftController = ({ className }: DraftControllerProps) => {
       return;
     }
 
+    const access = restorePostAccess(draft, postAccess);
+    if (!access) {
+      toast.error(
+        ko
+          ? "임시저장 권한을 확인할 수 없어요. 원고를 JSON으로 보관해 주세요."
+          : "Invalid draft permissions. You can export the draft as JSON.",
+      );
+      return;
+    }
     let res: boolean | undefined = false;
 
     if (title || content) {
@@ -180,7 +189,7 @@ const DraftController = ({ className }: DraftControllerProps) => {
     );
     setRevision(draft.revision ?? {});
     setBlockAudienceMap(draft.blockAudienceMap ?? {});
-    setPostAccess(restorePostAccess(draft, postAccess));
+    setPostAccess(access);
   };
 
   // 현재 내용으로 덮어쓰기

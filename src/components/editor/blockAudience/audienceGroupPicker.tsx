@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
 import { getUserGroups } from "@/services/api/userGroups";
 import { ButtonBase } from "@/components/common";
+import { audienceOptions } from "@/utils/audienceOptions";
 import { cn } from "@/utils/cn";
 
 interface AudienceGroupPickerProps {
@@ -37,28 +38,29 @@ export default function AudienceGroupPicker({
 
   if (isLoading) {
     return (
-      <div className={cn("text-sm text-gray-300", className)}>
-        불러오는 중…
-      </div>
+      <div className={cn("text-sm text-gray-300", className)}>불러오는 중…</div>
     );
   }
 
-  if (groups.length === 0) {
+  const options = audienceOptions(groups, value);
+  if (options.length === 0) {
     return (
       <div className={cn("text-sm text-gray-300", className)}>
-        만든 그룹이 없어요. /admin/groups에서 만들 수 있어요.
+        선택할 수 있는 그룹이 없어요. /admin/groups에서 관리할 수 있어요.
       </div>
     );
   }
 
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
-      {groups.map((g) => {
+      {options.map((g) => {
         const selected = value.includes(g.id);
         return (
           <ButtonBase
             key={g.id}
             type="button"
+            disabled={g.unavailable}
+            aria-pressed={selected}
             onClick={() => toggle(g.id)}
             className={cn(
               "flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors",

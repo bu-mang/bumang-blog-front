@@ -21,7 +21,7 @@ function Episode({
   item: PostListItemType;
   current: boolean;
 }) {
-  const allowed = useCheckPermission(item.readPermisson);
+  const allowed = useCheckPermission(item.bodyLevel);
   const showTitle = item.visibility?.title ?? allowed;
   const t = useTranslations("alert.noPermission");
   const label = (
@@ -39,11 +39,11 @@ function Episode({
     return (
       <span
         className={cn(row, "text-muted-foreground")}
-        title={t("desc") + item.readPermisson}
+        title={t("desc") + item.bodyLevel}
       >
         {label}
         <LockKeyhole className="ml-auto shrink-0" size={12} aria-hidden />
-        <span className="sr-only">{t("desc") + item.readPermisson}</span>
+        <span className="sr-only">{t("desc") + item.bodyLevel}</span>
       </span>
     );
   }

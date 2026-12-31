@@ -1,12 +1,7 @@
 import { END_POINTS } from "@/constants/api/endpoints";
-import ClientInstance from "@/services/lib/axios";
+import { listPost, type WireListPost } from "@/utils/postVisibility";
 import serverFetch from "@/services/lib/serverFetch";
-import {
-  TagType,
-  PaginatedResponseDto,
-  PostListFilter,
-  PostListItemType,
-} from "@/types";
+import { TagType, PaginatedResponseDto, PostListFilter } from "@/types";
 import { GroupType } from "@/types/category";
 
 // Group & Category 트리 조회 (ServerFetch)
@@ -34,12 +29,13 @@ export const getAllPosts = async (
   pageIndex: number,
   pageSize: number,
   filter: PostListFilter = {},
+  options: { skipAuth?: boolean } = {},
 ) => {
-  const res = await serverFetch<PaginatedResponseDto<PostListItemType>>(
+  const res = await serverFetch<PaginatedResponseDto<WireListPost>>(
     process.env.NEXT_PUBLIC_API_BASE_URL +
       END_POINTS.GET_ALL_POSTS(pageIndex, pageSize, filter),
-    { cache: "no-store" },
+    { cache: "no-store", skipAuth: options.skipAuth },
   );
 
-  return res;
+  return { ...res, data: res.data.map(listPost) };
 };

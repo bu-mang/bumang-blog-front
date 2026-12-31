@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  audienceForBlocks,
   changedParagraphs,
   hasRestrictions,
   paragraphs,
@@ -175,4 +176,11 @@ test("제한 블록의 자식 이미지를 기존 썸네일이나 다른 서명 
     ),
     { safeThumbnail: null, images: ["open"] },
   );
+});
+
+test("삭제한 블록만 대상에서 제외하고 중첩 문단과 미상 그룹 ID는 보존한다", () => {
+  const map = { a: [1], b: [2, 99], deleted: [3] };
+  const blocks = [{ id: "a", children: [{ id: "b" }] }];
+  assert.deepEqual(audienceForBlocks(blocks, map), { a: [1], b: [2, 99] });
+  assert.deepEqual(map.deleted, [3]);
 });

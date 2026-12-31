@@ -8,7 +8,8 @@ import type { RevisionDraft } from "@/utils/postRevisions";
 import type { PostAccess } from "@/utils/postVisibility";
 
 // Draft 타입 (BlockNote 전용)
-export interface DraftData extends Partial<PostAccess> {
+export interface DraftData {
+  postAccess?: PostAccess;
   id: number;
   title: string;
   content: BlogPartialBlock[]; // BlockNote document

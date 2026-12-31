@@ -19,7 +19,7 @@ export function postAlternates(id: number, locale: BlogLocale) {
   };
 }
 
-function imageUrl(value: string) {
+function imageUrl(value: string | null) {
   if (!value) return;
   try {
     const url = new URL(value, siteUrl);
@@ -29,8 +29,35 @@ function imageUrl(value: string) {
   }
 }
 
-export function blogPosting(post: PostDetailResponseDto, locale: BlogLocale) {
-  if (post.readPermission !== null) return null;
+// 작성자에게 내려온 원문을 그대로 OG·JSON-LD에 넣지 않는다.
+export function publicMetadataPost(post: PostDetailResponseDto) {
+  const visible = post.publicVisibility;
+  if (
+    post.bodyLevel !== "public" ||
+    visible?.listed !== true ||
+    visible.title !== true
+  )
+    return null;
+  return {
+    id: post.id,
+    title: post.title,
+    authorNickname: post.authorNickname,
+    previewText: visible.preview !== true ? undefined : post.previewText,
+    allowThumbnail: visible.thumbnail === true,
+    thumbnailUrl: visible.thumbnail !== true ? null : post.thumbnailUrl,
+    group: visible.category !== true ? null : post.group,
+    category: visible.category !== true ? null : post.category,
+    tags: visible.tags !== true ? [] : post.tags,
+    createdAt:
+      visible.date !== true ? undefined : (post.createdAt ?? undefined),
+    contentUpdatedAt:
+      visible.date !== true ? undefined : (post.contentUpdatedAt ?? undefined),
+  };
+}
+
+export function blogPosting(detail: PostDetailResponseDto, locale: BlogLocale) {
+  const post = publicMetadataPost(detail);
+  if (!post) return null;
   const url = postUrl(post.id, locale);
   return JSON.stringify({
     "@context": "https://schema.org",
@@ -49,7 +76,10 @@ export function blogPosting(post: PostDetailResponseDto, locale: BlogLocale) {
 type SitemapPage = {
   totalCount: number;
   pageSize: number;
-  data: Pick<PostListItemType, "id" | "readPermisson" | "contentUpdatedAt">[];
+  data: Pick<
+    PostListItemType,
+    "id" | "bodyLevel" | "contentUpdatedAt" | "visibility"
+  >[];
 };
 
 export async function publicPostUrls(
@@ -59,13 +89,18 @@ export async function publicPostUrls(
   for (let page = 1; ; page++) {
     const { totalCount, pageSize, data } = await load(page, 1000);
     for (const post of data) {
-      // 목록 API의 필드명은 readPermisson이다.
-      if (post.readPermisson !== null) continue;
+      if (
+        post.bodyLevel !== "public" ||
+        post.visibility?.listed !== true ||
+        post.visibility.title !== true
+      )
+        continue;
       for (const locale of locales) {
         const url = postUrl(post.id, locale);
         urls.set(url, {
           url,
-          ...(post.contentUpdatedAt && { lastModified: post.contentUpdatedAt }),
+          ...(post.visibility.date === true &&
+            post.contentUpdatedAt && { lastModified: post.contentUpdatedAt }),
         });
       }
     }

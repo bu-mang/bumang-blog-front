@@ -9,7 +9,12 @@ import { isAxiosError } from "axios";
 import { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { blogPosting, postAlternates, type BlogLocale } from "@/utils/blogSeo";
+import {
+  blogPosting,
+  postAlternates,
+  publicMetadataPost,
+  type BlogLocale,
+} from "@/utils/blogSeo";
 
 interface BlogDetailPageProps {
   params: { id: string; locale: BlogLocale };
@@ -20,26 +25,28 @@ export async function generateMetadata({
 }: BlogDetailPageProps): Promise<Metadata> {
   const postId = params.id;
 
-  let post: PostDetailResponseDto | null = null;
+  let post: ReturnType<typeof publicMetadataPost> = null;
 
   try {
-    post = await getBlogDetail(postId);
+    const detail = await getBlogDetail(postId);
+    if (detail) post = publicMetadataPost(detail);
   } catch (err) {
     if (isAxiosError(err)) {
       console.log("Metadata fetch error:", err.status);
     }
   }
 
-  // 포스트 데이터가 없을 때 빈값 => 부모 메타데이터 상속
   if (!post) {
-    return {};
+    return { robots: { index: false, follow: false } };
   }
 
   // 태그들을 키워드로 변환
   const keywords = post.tags.map((tag) => tag.label);
 
   // 카테고리와 그룹 정보를 포함한 풍부한 제목
-  const fullTitle = `${post.title} | ${post.category.label}`;
+  const fullTitle = post.category
+    ? `${post.title} | ${post.category.label}`
+    : post.title;
 
   // Open Graph용 이미지 (썸네일 > 그룹 배너 압축본 > 기본 이미지)
   // 본문 배너 원본은 4K PNG(~12MB)라 크롤러가 거름 → public/og 의 1200px 압축본 사용
@@ -52,7 +59,10 @@ export async function generateMetadata({
     life: "/og/life.jpg",
     "infra & tooling": "/og/infrastructure.jpg",
   };
-  const groupBannerUrl = OG_BANNER_BY_GROUP[post.group.label.toLowerCase()];
+  const groupBannerUrl =
+    post.allowThumbnail &&
+    post.group &&
+    OG_BANNER_BY_GROUP[post.group.label.toLowerCase()];
   const ogImage = post.thumbnailUrl || groupBannerUrl || "/bumangRoute53.png";
 
   // width/height는 크기를 확실히 아는 경우(배너/기본)에만 선언한다.
@@ -84,7 +94,7 @@ export async function generateMetadata({
       images: [ogImageEntry],
       publishedTime: post.createdAt,
       modifiedTime: post.contentUpdatedAt ?? undefined,
-      section: post.category.label,
+      section: post.category?.label,
       authors: [post.authorNickname],
       tags: keywords,
     },
@@ -99,16 +109,9 @@ export async function generateMetadata({
     },
 
     // 기타 SEO
-    robots: {
-      index: post.readPermission === null, // 공개 글만 인덱싱
-      follow: true,
-      googleBot: {
-        index: post.readPermission === null,
-        follow: true,
-      },
-    },
+    robots: { index: true, follow: true },
     alternates,
-    category: post.category.label,
+    category: post.category?.label,
   };
 }
 
@@ -137,7 +140,10 @@ export default async function BlogDetail({ params }: BlogDetailPageProps) {
   const jsonLd = blogPosting(post, params.locale);
   // 판본 조회가 불가능해도 현재 글은 정상적으로 표시한다.
   const editions =
-    post.currentEdition > 1 && post.readPermission === null
+    post.currentEdition > 1 &&
+    post.bodyLevel === "public" &&
+    post.publicVisibility &&
+    Object.values(post.publicVisibility).every(Boolean)
       ? await getPublicEditions(post.id).catch(() => [])
       : [];
   return (

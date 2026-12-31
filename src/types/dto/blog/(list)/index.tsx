@@ -1,6 +1,6 @@
 import { TagCompactType } from "@/types/tag";
 import { RoleType } from "@/types/user";
-import type { PostVisibility } from "@/utils/postVisibility";
+import type { AccessLevel, PostVisibilityFlags } from "@/utils/postVisibility";
 
 export interface PaginatedResponseDto<T> {
   totalCount: number;
@@ -23,7 +23,7 @@ export interface PostListFilter {
 export interface PostListItemType {
   id: number;
   /** 서버가 이번 독자에게 허용한 항목. 이전 응답은 제목·미리보기 마스킹을 유지한다. */
-  visibility?: Omit<PostVisibility, "preset">;
+  visibility?: PostVisibilityFlags;
   seriesCount?: number | null;
   seriesId?: number | null;
   seriesTitle?: string | null;
@@ -45,7 +45,7 @@ export interface PostListItemType {
   author: string;
   authorRole: RoleType | null;
   thumbnailUrl: string | null;
-  readPermisson: RoleType | null;
+  bodyLevel: AccessLevel;
   score?: number;
   view?: number | null;
 }

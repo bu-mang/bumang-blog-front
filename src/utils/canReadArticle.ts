@@ -1,20 +1,12 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { RoleType } from "@/types";
+import {
+  canReadLevel,
+  isAccessLevel,
+  type AccessLevel,
+} from "@/utils/postVisibility";
 
-type RoleScore = Exclude<RoleType, null> | "anon";
-
-export const useCheckPermission = (readPermission: RoleType) => {
+export const useCheckPermission = (bodyLevel: AccessLevel) => {
   const { user } = useAuth();
-
-  const permissionScore: Record<RoleScore, number> = {
-    anon: 0,
-    guest: 1,
-    member: 2,
-    host: 3,
-  };
-
-  return (
-    permissionScore[(user?.role ?? "anon") as RoleScore] >=
-    permissionScore[(readPermission ?? "anon") as RoleScore]
-  );
+  const viewer = isAccessLevel(user?.role) ? user.role : "public";
+  return canReadLevel(viewer, bodyLevel);
 };

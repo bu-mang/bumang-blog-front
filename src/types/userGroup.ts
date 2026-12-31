@@ -6,6 +6,7 @@ export interface UserGroupMember {
 }
 
 export interface UserGroup {
+  isActive: boolean;
   id: number;
   name: string;
   slug: string;
@@ -33,4 +34,6 @@ export interface CreateUserGroupDto {
   color?: string;
 }
 
-export type UpdateUserGroupDto = Partial<CreateUserGroupDto>;
+export type UpdateUserGroupDto = Partial<CreateUserGroupDto> & {
+  isActive?: boolean;
+};

@@ -13,8 +13,13 @@ import {
 } from "@/components/ui/drawer";
 import { LuPlaneTakeoff as PublishPlaneIcon } from "react-icons/lu";
 import { getButtonColorStyle } from "@/utils/styles/filButtonManager";
-import { ReadPermissionSelector } from "../../../../common";
-import { defaultPostAccess } from "@/utils/postVisibility";
+import {
+  canAssignAccess,
+  effectiveLevel,
+  needsExcerptReview,
+  widerThanBody,
+} from "@/utils/postVisibility";
+import { ReaderPreview } from "./ReaderPreview";
 import { PostVisibilityField } from "./PostVisibilityField";
 import { cn } from "@/utils/cn";
 import { toast } from "react-toastify";
@@ -45,6 +50,7 @@ import {
   hasRestrictions,
   safePreview,
   trimPostEdges,
+  audienceForBlocks,
   previewImages,
   sameOrigin,
 } from "@/utils/postRevisions";
@@ -73,7 +79,7 @@ export function PublishDrawer() {
   const [omitThumbnail, setOmitThumbnail] = useState(false);
   const metadata = revisionPayload(revision, reviewed);
 
-  // const editorValue = onSerialize();
+  const readerPanel = useRef<HTMLElement>(null);
   const t = useTranslations("blogEdit.publish");
   const { fillStyle: DarkFillStyle, textStyle: DarkTextStyle } =
     getButtonColorStyle("dark");
@@ -89,9 +95,9 @@ export function PublishDrawer() {
   const missingOriginal =
     !!queryId &&
     (String(editId) !== queryId ||
-      editDraft?.readPermission === undefined ||
+      !editDraft?.postAccess ||
       !sameOrigin(revision, Number(queryId), editDraft.editVersion) ||
-      (!editDraft.postVisibility && !editDraft.blockAudienceMap));
+      !editDraft.blockAudienceMap);
   const savedThumbnail = restoring
     ? revision.thumbnailUrl
     : queryId && String(editId) === queryId
@@ -109,10 +115,43 @@ export function PublishDrawer() {
   const thumbnailIndex = selectedKey ? thumbnails.indexOf(selectedKey) : -1;
   const [generatedPreview, setGeneratedPreview] = useState("");
   const previewText = revision.customPreview ?? generatedPreview;
+  const [bodySample, setBodySample] = useState("");
+  const [restrictedSample, setRestrictedSample] = useState(false);
+  const [excerptReviewed, setExcerptReviewed] = useState(false);
 
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [processingImages, setProcessingImages] = useState(false);
+
+  useEffect(() => {
+    setExcerptReviewed(false);
+  }, [draftId, open, postAccess, previewText, thumbnailUrl]);
+
+  const originalAccess = queryId ? editDraft?.postAccess : undefined;
+  const exposed = (["preview", "thumbnail"] as const).filter(
+    (field) =>
+      (field === "preview" ? previewText.trim() : thumbnailUrl) &&
+      widerThanBody(postAccess, field),
+  );
+  // 복원 시에는 기존 복원 확인란에서 미리보기와 썸네일도 함께 확인한다.
+  const reviewExcerpt =
+    !restoring &&
+    exposed.some((field) => {
+      if (field === "preview" && revision.customPreview !== undefined)
+        return false;
+      const changed =
+        field === "preview"
+          ? previewText.trim() !== editDraft?.previewText?.trim()
+          : !!thumbnailUrl &&
+            imageIdentity(thumbnailUrl) !==
+              imageIdentity(editDraft?.thumbnailUrl ?? "");
+      return needsExcerptReview(postAccess, field, originalAccess, changed);
+    });
+  const validAccess = canAssignAccess(
+    user?.role ?? null,
+    postAccess,
+    originalAccess,
+  );
 
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -213,7 +252,14 @@ export function PublishDrawer() {
   const seriesData =
     !restoring && user?.role === "host" ? seriesPayload(series) : undefined;
   const handlePublish = () => {
-    if (seriesData === null || missingOriginal || !metadata) return;
+    if (
+      seriesData === null ||
+      missingOriginal ||
+      !metadata ||
+      !validAccess ||
+      (reviewExcerpt && !excerptReviewed)
+    )
+      return;
     // BlockNote content를 직렬화
     const content = onSerialize();
     const trimmedContent = trimPostEdges(content ?? [], blockAudienceMap);
@@ -261,9 +307,9 @@ export function PublishDrawer() {
       previewText: trimmedPreviewText,
       categoryId,
       tagIds,
-      ...postAccess,
+      postAccess,
       thumbnailUrl,
-      blockAudienceMap,
+      blockAudienceMap: audienceForBlocks(trimmedContent, blockAudienceMap),
     };
 
     // 성공 시 redirect / 에러 처리는 각 mutation의 onSuccess/onError 콜백에서 담당한다.
@@ -366,6 +412,8 @@ export function PublishDrawer() {
           thumbnailSelection(safeThumbnail, images, prev.selected),
         );
         const generated = safePreview(blocks, blockAudienceMap);
+        setBodySample(generated);
+        setRestrictedSample(restricted);
         const originalPreview = restoring
           ? revision.previewText
           : queryId &&
@@ -413,6 +461,11 @@ export function PublishDrawer() {
 
   const missing = [
     missingOriginal && t("missingOriginal"),
+    !validAccess && t("visibility.invalidAccess"),
+    !processingImages &&
+      reviewExcerpt &&
+      !excerptReviewed &&
+      t("visibility.needsReview"),
     !metadata &&
       !missingOriginal &&
       (revision.newEdition && !revision.changeNote?.trim()
@@ -461,8 +514,8 @@ export function PublishDrawer() {
         </Button>
       </DrawerTrigger>
 
-      <DrawerContent className="max-h-[92dvh] overflow-hidden [&>div:first-child]:h-1 [&>div:first-child]:w-10 [&>div:first-child]:shrink-0">
-        <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-col px-5 sm:px-8">
+      <DrawerContent className="max-h-[92dvh] overflow-clip [&>div:first-child]:h-1 [&>div:first-child]:w-10 [&>div:first-child]:shrink-0">
+        <div className="mx-auto flex min-h-0 w-full max-w-[1232px] flex-col px-4 sm:px-8">
           <DrawerHeader className="flex shrink-0 items-center justify-between px-0 py-4 text-left">
             <DrawerTitle className="text-lg font-semibold">
               {queryId ? t("editTitle") : t("title")}
@@ -484,162 +537,213 @@ export function PublishDrawer() {
           </DrawerHeader>
 
           <div
-            className="min-h-0 divide-y overflow-y-auto overscroll-contain border-t"
+            className="min-h-0 overflow-y-auto overscroll-contain border-t"
             data-lenis-prevent=""
             data-vaul-no-drag=""
           >
-            <section
-              aria-label={t("preview")}
-              className="flex items-start gap-3 py-5 sm:gap-5"
-            >
-              <div className="w-[34%] max-w-52 shrink-0">
-                <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-secondary">
-                  {thumbnailUrl || selectedGroup ? (
-                    <Image
-                      src={
-                        thumbnailUrl ??
-                        getThumbnailByGroup(selectedGroup?.slug, "blogItem")
-                      }
-                      alt={t("thumbnail")}
-                      fill
-                      className="object-cover object-top"
-                      unoptimized
-                    />
-                  ) : (
-                    <span className="p-1 text-center text-xs text-muted-foreground">
-                      {t("noImage")}
-                    </span>
-                  )}
-                </div>
-                {thumbnails.length > 0 && (
-                  <label className="mt-2 flex items-center gap-2 text-xs">
-                    <input
-                      type="checkbox"
-                      checked={omitThumbnail}
+            <div className="grid min-w-0 items-start gap-5 pb-4 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,30%)] lg:py-4">
+              <div className="min-w-0 divide-y lg:rounded-2xl lg:border lg:bg-card lg:px-6 lg:shadow-sm">
+                <section
+                  aria-label={t("preview")}
+                  className="flex items-start gap-3 py-5 sm:gap-5"
+                >
+                  <div className="w-[34%] max-w-52 shrink-0">
+                    <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-secondary">
+                      {thumbnailUrl || selectedGroup ? (
+                        <Image
+                          src={
+                            thumbnailUrl ??
+                            getThumbnailByGroup(selectedGroup?.slug, "blogItem")
+                          }
+                          alt={t("thumbnail")}
+                          fill
+                          className="object-cover object-top"
+                          unoptimized
+                        />
+                      ) : (
+                        <span className="p-1 text-center text-xs text-muted-foreground">
+                          {t("noImage")}
+                        </span>
+                      )}
+                    </div>
+                    {thumbnails.length > 0 && (
+                      <label className="mt-2 flex items-center gap-2 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={omitThumbnail}
+                          disabled={isActionLoading}
+                          onChange={(e) => {
+                            setOmitThumbnail(e.target.checked);
+                            setReviewed(false);
+                          }}
+                        />
+                        {ko ? "기본 이미지" : "Default image"}
+                      </label>
+                    )}
+                    {!omitThumbnail && thumbnails.length > 1 && (
+                      <div className="mt-1 flex items-center justify-between">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-8"
+                          aria-label={t("prevImage")}
+                          onClick={() => handleChangeThumbnailIndex(-1)}
+                          disabled={isActionLoading || thumbnailIndex <= 0}
+                        >
+                          <ChevronLeft aria-hidden />
+                        </Button>
+                        <span
+                          aria-live="polite"
+                          className="whitespace-nowrap text-xs tabular-nums text-muted-foreground"
+                        >
+                          {thumbnailIndex + 1}/{thumbnails.length}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-8"
+                          aria-label={t("nextImage")}
+                          onClick={() => handleChangeThumbnailIndex(1)}
+                          disabled={
+                            isActionLoading ||
+                            thumbnailIndex >= thumbnails.length - 1
+                          }
+                        >
+                          <ChevronRight aria-hidden />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1 break-words">
+                    <p className="mb-1 truncate text-xs text-muted-foreground">
+                      {selectedGroup?.label || t("noGroup")}{" "}
+                      <span className="mx-1 opacity-60">/</span>{" "}
+                      {selectedCategory?.label || t("noCategory")}
+                    </p>
+                    <h3
+                      className="line-clamp-2 text-base font-medium leading-snug"
+                      title={title}
+                    >
+                      {title.trim() || t("noTitle")}
+                    </h3>
+                    <textarea
+                      className="mt-2 w-full resize-y rounded-md border bg-background p-2 text-sm leading-5"
+                      aria-label={t("preview")}
+                      rows={restoring ? 5 : 3}
+                      maxLength={200}
+                      value={previewText}
                       disabled={isActionLoading}
                       onChange={(e) => {
-                        setOmitThumbnail(e.target.checked);
+                        setRevision({
+                          ...revision,
+                          customPreview: e.target.value,
+                        });
                         setReviewed(false);
                       }}
-                    />
-                    {ko ? "기본 이미지" : "Default image"}
-                  </label>
-                )}
-                {!omitThumbnail && thumbnails.length > 1 && (
-                  <div className="mt-1 flex items-center justify-between">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      aria-label={t("prevImage")}
-                      onClick={() => handleChangeThumbnailIndex(-1)}
-                      disabled={isActionLoading || thumbnailIndex <= 0}
-                    >
-                      <ChevronLeft aria-hidden />
-                    </Button>
-                    <span
-                      aria-live="polite"
-                      className="whitespace-nowrap text-xs tabular-nums text-muted-foreground"
-                    >
-                      {thumbnailIndex + 1}/{thumbnails.length}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      aria-label={t("nextImage")}
-                      onClick={() => handleChangeThumbnailIndex(1)}
-                      disabled={
-                        isActionLoading ||
-                        thumbnailIndex >= thumbnails.length - 1
+                      placeholder={
+                        processingImages ? t("processing") : t("noDesc")
                       }
-                    >
-                      <ChevronRight aria-hidden />
-                    </Button>
+                    />
+                    {revision.customPreview !== undefined && (
+                      <button
+                        type="button"
+                        disabled={isActionLoading}
+                        className="text-xs text-muted-foreground underline"
+                        onClick={() => {
+                          setRevision({
+                            ...revision,
+                            customPreview: undefined,
+                          });
+                          setReviewed(false);
+                        }}
+                      >
+                        {ko ? "기본 미리보기로 되돌리기" : "Reset preview"}
+                      </button>
+                    )}
+                    {selectedTags.length > 0 && (
+                      <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                        {selectedTags.map((tag) => (
+                          <span key={tag.id}>#{tag.title}</span>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </section>
+                <RevisionFields
+                  saving={isActionLoading}
+                  reviewed={reviewed}
+                  onReview={setReviewed}
+                />
+                <PostVisibilityField
+                  key={draftId}
+                  value={postAccess}
+                  userRole={user?.role ?? null}
+                  disabled={saving || restoring}
+                  onChange={setPostAccess}
+                  showReader={() => {
+                    readerPanel.current?.focus({ preventScroll: true });
+                    readerPanel.current?.scrollIntoView({ block: "start" });
+                  }}
+                />
+                {!processingImages && exposed.length > 0 && (
+                  <div className="py-4">
+                    <div className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                      <p>{t("visibility.exposure")}</p>
+                      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium">
+                        {exposed.map((field) => (
+                          <li key={field}>
+                            {t(`visibility.fields.${field}`)} ·{" "}
+                            {t(
+                              `visibility.levels.${effectiveLevel(postAccess, field)}`,
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                      {reviewExcerpt && (
+                        <label className="flex cursor-pointer items-start gap-2 pt-1">
+                          <input
+                            type="checkbox"
+                            checked={excerptReviewed}
+                            disabled={saving}
+                            className="mt-1.5 shrink-0"
+                            onChange={(event) =>
+                              setExcerptReviewed(event.target.checked)
+                            }
+                          />
+                          {t("visibility.acknowledge")}
+                        </label>
+                      )}
+                    </div>
                   </div>
                 )}
-              </div>
-              <div className="min-w-0 flex-1 break-words">
-                <p className="mb-1 truncate text-xs text-muted-foreground">
-                  {selectedGroup?.label || t("noGroup")}{" "}
-                  <span className="mx-1 opacity-60">/</span>{" "}
-                  {selectedCategory?.label || t("noCategory")}
-                </p>
-                <h3
-                  className="line-clamp-2 text-base font-medium leading-snug"
-                  title={title}
-                >
-                  {title.trim() || t("noTitle")}
-                </h3>
-                <textarea
-                  className="mt-2 w-full resize-y rounded-md border bg-background p-2 text-sm leading-5"
-                  aria-label={t("preview")}
-                  rows={restoring ? 5 : 3}
-                  maxLength={200}
-                  value={previewText}
-                  disabled={isActionLoading}
-                  onChange={(e) => {
-                    setRevision({ ...revision, customPreview: e.target.value });
-                    setReviewed(false);
-                  }}
-                  placeholder={processingImages ? t("processing") : t("noDesc")}
-                />
-                {revision.customPreview !== undefined && (
-                  <button
-                    type="button"
-                    disabled={isActionLoading}
-                    className="text-xs text-muted-foreground underline"
-                    onClick={() => {
-                      setRevision({ ...revision, customPreview: undefined });
-                      setReviewed(false);
-                    }}
-                  >
-                    {ko ? "기본 미리보기로 되돌리기" : "Reset preview"}
-                  </button>
-                )}
-                {selectedTags.length > 0 && (
-                  <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-                    {selectedTags.map((tag) => (
-                      <span key={tag.id}>#{tag.title}</span>
-                    ))}
-                  </p>
+                {open && !restoring && user?.role === "host" && (
+                  <fieldset disabled={saving} className="min-w-0 py-5">
+                    <SeriesField
+                      postId={Number(queryId)}
+                      title={title}
+                      value={series}
+                      onChange={setSeries}
+                    />
+                  </fieldset>
                 )}
               </div>
-            </section>
-            <RevisionFields
-              saving={isActionLoading}
-              reviewed={reviewed}
-              onReview={setReviewed}
-            />
-            <fieldset disabled={saving || restoring} className="min-w-0 py-5">
-              <ReadPermissionSelector
-                value={postAccess.readPermission}
-                onChange={(permission) =>
-                  setPostAccess(defaultPostAccess(permission))
-                }
-                userRole={user?.role ?? null}
-              />
-            </fieldset>
-            <PostVisibilityField
-              value={postAccess.postVisibility}
-              isPublic={postAccess.readPermission === null}
-              saving={saving || restoring}
-              onChange={(postVisibility) =>
-                setPostAccess({ ...postAccess, postVisibility })
-              }
-            />
-            {open && !restoring && user?.role === "host" && (
-              <fieldset disabled={saving} className="min-w-0 py-5">
-                <SeriesField
-                  postId={Number(queryId)}
-                  title={title}
-                  value={series}
-                  onChange={setSeries}
+              <aside
+                ref={readerPanel}
+                tabIndex={-1}
+                aria-label={t("visibility.readerTitle")}
+                className="min-w-0 rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:sticky lg:top-0 lg:max-h-[calc(92dvh-10rem)] lg:overflow-y-auto"
+              >
+                <ReaderPreview
+                  thumbnailUrl={thumbnailUrl}
+                  previewText={previewText}
+                  bodySample={bodySample}
+                  restricted={restrictedSample}
+                  processing={processingImages}
                 />
-              </fieldset>
-            )}
+              </aside>
+            </div>
           </div>
           <DrawerFooter className="shrink-0 flex-row flex-wrap items-center justify-end border-t px-0 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {missing.length > 0 && (

@@ -23,7 +23,7 @@ export default function BlogListItem({
   id,
   thumbnailUrl,
   size = "sm",
-  readPermisson,
+  bodyLevel,
   handleNavigate,
   isLastItem,
 
@@ -54,7 +54,7 @@ export default function BlogListItem({
             {title}
           </div>
 
-          {!readPermisson && (
+          {bodyLevel === "public" && (
             <LuMoveRight className="animate-arrow text-gray-200 opacity-0 transition-all duration-500 group-hover:opacity-100" />
           )}
         </div>
@@ -88,14 +88,14 @@ export default function BlogListItem({
             </span>
           )}
 
-          {readPermisson && (
+          {bodyLevel !== "public" && (
             <div className="ml-1.5 flex items-center gap-0.5 transition-colors group-hover:text-destructive">
               <LuLockKeyhole
                 size={10}
                 className="transition-colors group-hover:text-destructive dark:text-gray-100"
               />
               <span className="text-xs font-normal capitalize text-muted-foreground transition-colors group-hover:text-destructive dark:text-gray-100">
-                {readPermisson}
+                {bodyLevel}
               </span>
             </div>
           )}

@@ -1,111 +1,160 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
+import ReadPermissionSelector from "@/components/common/readPermissionSelector";
+import { cn } from "@/utils/cn";
 import {
-  type PostVisibility,
-  toggleVisibilityField,
-  visibilityFields,
+  accessRows,
+  canAssignAccess,
+  canSetLevel,
+  currentPreset,
+  effectiveLevel,
   visibilityPreset,
   visibilityPresets,
+  type PostAccess,
 } from "@/utils/postVisibility";
 
 interface Props {
-  value: PostVisibility;
-  onChange: (value: PostVisibility) => void;
-  isPublic: boolean;
-  saving: boolean;
+  value: PostAccess;
+  onChange: (value: PostAccess) => void;
+  userRole: string | null;
+  disabled: boolean;
+  showReader: () => void;
 }
 
 export function PostVisibilityField({
   value,
   onChange,
-  isPublic,
-  saving,
+  userRole,
+  disabled,
+  showReader,
 }: Props) {
   const t = useTranslations("blogEdit.publish.visibility");
-  const id = useId();
-  const [expanded, setExpanded] = useState(false);
-  const summary = isPublic ? "public" : value.listed ? value.preset : "hidden";
+  const [history, setHistory] = useState<PostAccess[]>([]);
+  const current = currentPreset(value);
+  const limited = accessRows.filter(
+    (field) => effectiveLevel(value, field) !== value[field],
+  );
+  const minimum = t(`levels.${value.listed}`);
+  function change(next: PostAccess) {
+    setHistory((previous) => [...previous, value]);
+    onChange(next);
+  }
+  function undo() {
+    const last = history.at(-1);
+    if (last) {
+      setHistory(history.slice(0, -1));
+      onChange(last);
+    }
+  }
 
   return (
     <section className="py-5">
-      <fieldset className="min-w-0" disabled={saving || isPublic}>
-        <legend className="mb-3 flex w-full items-center justify-between gap-2 text-sm font-medium">
-          {t("label")}
-          {value.preset === "custom" && (
-            <span className="shrink-0 rounded-md bg-secondary px-2 py-1 text-xs text-secondary-foreground">
-              {t("presets.custom")}
-            </span>
-          )}
-        </legend>
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
-          {visibilityPresets.map((preset) => (
-            <label key={preset} className="min-w-0">
-              <input
-                className="peer sr-only"
-                type="radio"
-                name={id}
-                value={preset}
-                checked={value.preset === preset}
-                aria-describedby={id + "-summary"}
-                onChange={() => onChange(visibilityPreset(preset))}
-              />
-              <span className="flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-1 text-center text-sm text-muted-foreground transition-colors peer-checked:bg-background peer-checked:font-medium peer-checked:text-foreground peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-60">
-                {t(`presets.${preset}`)}
-              </span>
-            </label>
-          ))}
-        </div>
-        <p
-          id={id + "-summary"}
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <h3 className="text-base font-bold">{t("presetsLabel")}</h3>
+        <span
           role="status"
-          className="mt-2 text-xs leading-relaxed text-muted-foreground"
+          className="ml-auto text-xs font-semibold text-emerald-800 dark:text-emerald-300"
         >
-          {t(`summary.${summary}`)}
-        </p>
+          {current === "custom"
+            ? t("custom")
+            : t("applied", { name: t(`presets.${current}`) })}
+        </span>
         <button
           type="button"
-          className="mt-2 flex min-h-10 w-full items-center justify-between rounded-md text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-          aria-expanded={expanded}
-          aria-controls={id + "-fields"}
-          onClick={() => setExpanded(!expanded)}
+          disabled={disabled || !history.length}
+          onClick={undo}
+          className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {t("advanced")}
-          <ChevronDown
-            size={16}
-            aria-hidden
-            className={expanded ? "rotate-180" : undefined}
-          />
+          <Undo2 size={14} aria-hidden />
+          {t("undo")}
         </button>
-        <div hidden={!expanded} id={id + "-fields"}>
-          <div className="grid gap-x-6 rounded-xl border px-4 py-2 sm:grid-cols-2">
-            {visibilityFields.map((field) => (
-              <label
-                key={field}
-                className="flex min-h-11 items-center justify-between gap-3 text-sm"
-              >
-                <input
-                  className="peer sr-only"
-                  type="checkbox"
-                  role="switch"
-                  checked={value[field]}
-                  disabled={field !== "listed" && !value.listed}
-                  onChange={() => onChange(toggleVisibilityField(value, field))}
-                />
-                <span className="peer-disabled:text-muted-foreground">
-                  {t(`fields.${field}`)}
-                </span>
-                <span
-                  aria-hidden
-                  className="h-5 w-9 shrink-0 cursor-pointer rounded-full bg-muted-foreground/50 p-0.5 transition-colors after:block after:size-4 after:rounded-full after:bg-background after:transition-transform peer-checked:bg-foreground peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
-                />
-              </label>
-            ))}
-          </div>
-        </div>
+      </div>
+      <div
+        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+        role="group"
+        aria-label={t("presetsLabel")}
+      >
+        {visibilityPresets.map((preset) => {
+          const access = visibilityPreset(preset);
+          const active = preset === current;
+          return (
+            <button
+              type="button"
+              key={preset}
+              aria-pressed={active}
+              disabled={disabled || !canAssignAccess(userRole, access)}
+              onClick={() => {
+                if (!active) change(access);
+              }}
+              className={cn(
+                "flex min-h-20 min-w-0 flex-col gap-1 rounded-xl border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                active
+                  ? "border-emerald-700 bg-emerald-50 ring-1 ring-inset ring-emerald-700 disabled:opacity-100 dark:border-emerald-400 dark:bg-emerald-900/40 dark:ring-emerald-400"
+                  : "enabled:hover:bg-muted",
+              )}
+            >
+              <span className="text-sm font-semibold">
+                {t(`presets.${preset}`)}
+              </span>
+              <span className="text-xs leading-relaxed text-muted-foreground">
+                {t(`summary.${preset}`)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-5 flex items-center justify-between gap-2 border-t pt-5">
+        <h3 className="text-base font-bold">{t("label")}</h3>
+        <button
+          type="button"
+          onClick={showReader}
+          className="min-h-9 rounded-md text-xs font-semibold text-emerald-800 focus-visible:ring-2 focus-visible:ring-ring dark:text-emerald-300 lg:hidden"
+        >
+          {t("jump")} ↓
+        </button>
+      </div>
+      <p className="mt-1.5 text-[13px] leading-5 text-muted-foreground">
+        {t("help")}
+      </p>
+      {(userRole === "guest" || userRole === "member") && (
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+          {t(`limits.${userRole}`)}
+        </p>
+      )}
+      <fieldset
+        disabled={disabled}
+        className="mt-3 min-w-0 space-y-3 sm:space-y-2"
+      >
+        <legend className="sr-only">{t("label")}</legend>
+        {accessRows.map((field) => (
+          <ReadPermissionSelector
+            key={field}
+            label={t(`fields.${field}`)}
+            hint={
+              limited.includes(field)
+                ? t("actual", { level: minimum })
+                : undefined
+            }
+            value={value[field]}
+            canSelect={(level) => canSetLevel(userRole, field, level)}
+            onChange={(level) => change({ ...value, [field]: level })}
+          />
+        ))}
       </fieldset>
+      <p className="mt-3 text-xs leading-5 text-muted-foreground">
+        {t("listedHelp")}
+      </p>
+      {limited.length > 0 && (
+        <p
+          role="status"
+          className="mt-2 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          {t("limited", { level: minimum, count: limited.length })}
+        </p>
+      )}
     </section>
   );
 }

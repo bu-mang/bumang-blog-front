@@ -1,6 +1,7 @@
 import { END_POINTS } from "@/constants/api/endpoints";
 import ClientInstance from "@/services/lib/axios";
-import type { RevisionList, Revision } from "@/utils/postRevisions";
+import { revisionPost, type WireRevision } from "@/utils/postVisibility";
+import type { RevisionList } from "@/utils/postRevisions";
 
 export async function getRevisions(id: number, signal?: AbortSignal) {
   return (
@@ -14,12 +15,11 @@ export async function getRevision(
   revisionNo: number,
   signal?: AbortSignal,
 ) {
-  return (
-    await ClientInstance.get<Revision>(
-      END_POINTS.POST_REVISION(id, revisionNo),
-      { signal },
-    )
-  ).data;
+  const res = await ClientInstance.get<WireRevision>(
+    END_POINTS.POST_REVISION(id, revisionNo),
+    { signal },
+  );
+  return revisionPost(res.data);
 }
 export async function setRevisionVisibility(
   id: number,

@@ -501,42 +501,77 @@
       "noGroup": "그룹 미선택",
       "noCategory": "카테고리 미선택",
       "noImage": "이미지 없음",
-      "readPermission": {
-        "label": "본문 읽기 권한",
-        "types": {
-          "anon": "전체 공개",
+      "visibility": {
+        "presetsLabel": "프리셋",
+        "label": "권한 세부 설정",
+        "custom": "직접 설정",
+        "applied": "{name} 적용 중",
+        "undo": "되돌리기",
+        "jump": "독자 화면 보기",
+        "help": "각 항목을 볼 수 있는 최소 등급을 선택하세요.",
+        "limits": {
+          "guest": "게스트는 본문에 ‘게스트 이상’, 그 밖의 항목에 ‘전체 공개’ 또는 ‘게스트 이상’을 선택할 수 있어요.",
+          "member": "멤버는 ‘주인만’을 선택할 수 없어요."
+        },
+        "invalidAccess": "현재 계정으로 설정할 수 없는 권한이 있어요.",
+        "actual": "실제 {level}",
+        "listedHelp": "‘글 접근’은 목록에서 글을 보거나 주소로 직접 열 수 있는 최소 등급입니다. 이 등급보다 낮으면 글이 보이지 않습니다.",
+        "limited": "글 접근이 ‘{level}’이라 {count}개 항목도 이 등급부터 보입니다. 각 행의 선택값은 그대로 유지됩니다.",
+        "presets": {
+          "public": "전체 공개",
+          "info": "정보 공개",
+          "masked": "마스킹",
+          "hidden": "완전 숨김"
+        },
+        "summary": {
+          "public": "모든 항목 공개",
+          "info": "본문만 게스트 이상",
+          "masked": "본문·제목·미리보기 멤버 이상",
+          "hidden": "모든 항목 주인만"
+        },
+        "fields": {
+          "body": "본문",
+          "preview": "미리보기",
+          "title": "제목",
+          "thumbnail": "썸네일",
+          "tags": "태그",
+          "category": "카테고리",
+          "date": "작성일",
+          "views": "조회수",
+          "listed": "글 접근"
+        },
+        "levels": {
+          "public": "전체 공개",
           "guest": "게스트 이상",
           "member": "멤버 이상",
           "host": "주인만"
         },
-        "userOnly": "게스트는 게스트 이상에게만 공개할 수 있어요."
-      },
-      "visibility": {
-        "label": "읽기 권한이 없는 독자에게 보이는 정보",
-        "advanced": "고급 설정",
-        "presets": {
-          "info": "정보 공개",
-          "masked": "마스킹",
-          "hidden": "완전 숨김",
-          "custom": "사용자 지정"
+        "readers": {
+          "public": "비로그인",
+          "guest": "게스트",
+          "member": "멤버",
+          "host": "주인"
         },
-        "summary": {
-          "public": "전체 공개 글은 누구나 읽을 수 있고 목록에 모든 정보가 표시돼요.",
-          "info": "목록에 모든 정보를 표시하고 본문만 잠가요.",
-          "masked": "목록에서 제목과 미리보기를 가리고 나머지 정보는 표시해요.",
-          "hidden": "목록, 관련 글, 시리즈 목차와 글 수에서 제외해요.",
-          "custom": "목록에 직접 선택한 항목만 표시해요. 본문은 잠겨 있어요."
-        },
-        "fields": {
-          "listed": "목록에 표시",
-          "thumbnail": "썸네일",
-          "title": "제목",
-          "preview": "미리보기",
-          "tags": "태그",
-          "category": "카테고리",
-          "date": "작성일",
-          "views": "조회수"
-        }
+        "readerTitle": "독자에게 보이는 화면",
+        "readerRole": "독자 등급",
+        "live": "미리보기",
+        "notListed": "목록에 표시되지 않는 글",
+        "noLink": "주소로 직접 열어도 글이 보이지 않습니다.",
+        "processing": "이미지와 원고를 확인하고 있어요.",
+        "emptyTitle": "제목 없음",
+        "emptyPreview": "미리보기 없음",
+        "lockedPreview": "미리보기 공개 범위 · {level}",
+        "publishDate": "발행일에 표시",
+        "detail": "상세 화면",
+        "lockedBody": "본문 읽기 권한 · {level}",
+        "readable": "본문을 읽을 수 있습니다.",
+        "restricted": "문단이나 문장에 별도 권한을 설정한 부분은 이 예시에서 제외했습니다.",
+        "hiddenPost": "목록과 직접 주소 모두 숨김",
+        "hidden": "숨김 항목　{fields}",
+        "visible": "모든 항목을 볼 수 있습니다.",
+        "exposure": "본문을 읽을 수 없는 독자도 다음 항목을 볼 수 있어요.",
+        "acknowledge": "본문에서 가져온 내용을 이 범위로 공개해도 되는지 확인했어요.",
+        "needsReview": "본문에서 가져온 항목의 공개 범위를 확인해 주세요."
       },
       "submit": "게시하기",
       "cancel": "취소"
@@ -580,7 +615,7 @@
   },
   "alert": {
     "noPermission": {
-      "maskedTitle": "열람 권한이 필요한 글입니다",
+      "maskedTitle": "제목이 비공개인 글",
       "maskedPreview": "읽기 권한이 있으면 글 미리보기를 볼 수 있습니다.",
       "title": "이런, 권한이 부족해요.",
       "desc": "이 글을 보려면 이 권한이 필요해요: ",

@@ -56,7 +56,7 @@ const BlogItem = ({
   thumbnailUrl,
   itemViewType,
   size = "sm",
-  readPermisson,
+  bodyLevel,
   visibility,
   view,
   isLastItem,
@@ -64,7 +64,7 @@ const BlogItem = ({
   const t = useTranslations("alert");
 
   // 권한 체크 및 네비게이팅 막기
-  const canRead = useCheckPermission(readPermisson);
+  const canRead = useCheckPermission(bodyLevel);
   const showTitle = visibility?.title ?? canRead;
   const showPreview = visibility?.preview ?? canRead;
   const displayTitle = showTitle ? title : <MaskedPostTitle />;
@@ -79,7 +79,7 @@ const BlogItem = ({
       toast(CustomNotification, {
         data: {
           title: t("noPermission.title"),
-          content: t("noPermission.desc") + ` ${readPermisson}`,
+          content: t("noPermission.desc") + ` ${bodyLevel}`,
           onClick: () => router.push(PATHNAME.LOGIN),
           buttonText: t("noPermission.buttonText"),
         },
@@ -106,7 +106,7 @@ const BlogItem = ({
           title={showTitle ? title : undefined}
         >
           {displayTitle}
-          {readPermisson && " · " + readPermisson}
+          {bodyLevel !== "public" && " · " + bodyLevel}
         </span>
       </Link>
     );
@@ -132,7 +132,7 @@ const BlogItem = ({
     hideThumbnail: visibility?.thumbnail === false,
     thumbnailUrl: visibility?.thumbnail === false ? null : thumbnailUrl,
     size,
-    readPermisson,
+    bodyLevel,
     handleNavigate,
     author,
     authorRole,

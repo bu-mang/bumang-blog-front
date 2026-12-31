@@ -205,7 +205,14 @@ export default function BlogDetailInnerView({
   }, []);
 
   // 조회수 표시값. 실제 증가는 아래(인증 확정 후, 본인 글 제외)에서 처리.
-  const [viewCount, setViewCount] = useState<number>(post.views ?? 0);
+  const [viewCount, setViewCount] = useState(post.views);
+  const visible = post.visibility;
+  const showCategory =
+    visible?.category !== false && !!(post.group || post.category);
+  const showDate = visible?.date !== false && !!post.createdAt;
+  const showViews =
+    visible?.views !== false && post.views != null && viewCount != null;
+  const tPermission = useTranslations("alert.noPermission");
 
   /**
    * EDITOR_LOGIC
@@ -264,6 +271,8 @@ export default function BlogDetailInnerView({
       post.id,
       {
         title: post.title,
+        createdAt: post.createdAt,
+        views: post.views,
         editVersion: post.editVersion,
         currentRevision: post.currentRevision,
         currentEdition: post.currentEdition,
@@ -273,8 +282,7 @@ export default function BlogDetailInnerView({
         selectedGroup: post.group,
         selectedCategory: post.category,
         selectedTags: post.tags,
-        readPermission: post.readPermission,
-        postVisibility: post.postVisibility,
+        postAccess: post.postAccess,
         blockAudienceMap: post.blockAudienceMap,
       },
       "toUpdate",
@@ -316,83 +324,90 @@ export default function BlogDetailInnerView({
       />
       {/* 본문 ARTICLE */}
       <div className={articleColumn}>
-        <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-2xl">
-          <Image
-            alt="Thumnail"
-            src={
-              post?.thumbnailUrl ||
-              getThumbnailByGroup(post.group?.slug, "postBanner")
-            }
-            className="bg-secondary object-cover object-top"
-            priority
-            fill
-            sizes="100vw"
-          />
-        </div>
-
-        <TagWrapper as="collapsible" align="center" className="mb-4">
-          {post?.tags.length ? (
-            post.tags.map((tag) => (
-              <Tag type="button" id={tag.id} title={tag.label} key={tag.id} />
-            ))
-          ) : (
-            <Tag id={0} title={t("noTag")} className="pointer-events-none" />
-          )}
-        </TagWrapper>
-
+        {visible?.thumbnail !== false && (
+          <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-2xl">
+            <Image
+              alt=""
+              src={
+                post?.thumbnailUrl ||
+                getThumbnailByGroup(
+                  visible?.category === false ? undefined : post.group?.slug,
+                  "postBanner",
+                )
+              }
+              className="bg-secondary object-cover object-top"
+              priority
+              fill
+              sizes="100vw"
+            />
+          </div>
+        )}
+        {visible?.tags !== false && (
+          <TagWrapper as="collapsible" align="center" className="mb-4">
+            {post?.tags.length ? (
+              post.tags.map((tag) => (
+                <Tag type="button" id={tag.id} title={tag.label} key={tag.id} />
+              ))
+            ) : (
+              <Tag id={0} title={t("noTag")} className="pointer-events-none" />
+            )}
+          </TagWrapper>
+        )}
         <div
           className="mb-4 text-center text-2xl font-semibold md:text-5xl"
           style={{ lineHeight: 1.4 }}
         >
-          {post.title}
+          {visible?.title === false ? tPermission("maskedTitle") : post.title}
         </div>
 
         {/* INFORMATIONS */}
         <div className="mb-12 flex flex-wrap items-center justify-center">
-          <div className="group flex cursor-pointer items-center justify-center gap-2 text-sm text-gray-300 transition-all hover:scale-105">
-            <FolderIcon size={18} className="group-hover:text-gray-600" />
-            {post.group.label && (
-              <Link
-                href={PATHNAME.BLOG + `?group=${post.group.slug}`}
-                className="group-hover:text-gray-600"
-              >
-                {post.group.label}
-              </Link>
-            )}
-          </div>
-
-          <span className="mx-2 text-gray-200">•</span>
-
-          <div className="group flex cursor-pointer items-center justify-center gap-2 text-sm text-gray-300 transition-all hover:scale-105">
-            <AlignJustifyIcon size={18} className="group-hover:text-gray-600" />
+          {showCategory && post.group && (
+            <Link
+              href={PATHNAME.BLOG + `?group=${post.group.slug}`}
+              className="flex items-center gap-2 text-sm text-gray-300 transition-all hover:scale-105 hover:text-gray-600"
+            >
+              <FolderIcon size={18} />
+              {post.group.label}
+            </Link>
+          )}
+          {showCategory && post.group && post.category && (
+            <span className="mx-2 text-gray-200">•</span>
+          )}
+          {showCategory && post.category && (
             <Link
               href={PATHNAME.BLOG + `?category=${post.category.slug}`}
-              className="group-hover:text-gray-600"
+              className="flex items-center gap-2 text-sm text-gray-300 transition-all hover:scale-105 hover:text-gray-600"
             >
-              {post.category.label ?? "No Category"}
+              <AlignJustifyIcon size={18} />
+              {post.category.label}
             </Link>
-          </div>
-
-          <Divider className="mx-5" />
-
-          {/* CALENDAR */}
-          <div className="pointer-events-none flex items-center justify-center gap-2 text-sm text-gray-300">
-            <Calendar size={18} />
-            <span>{format(post.createdAt, "yyyy. MM. dd.")}</span>
-          </div>
-
-          <span className="mx-2 text-gray-200">•</span>
-
-          {/* VIEWS */}
-          <div className="pointer-events-none flex items-center justify-center gap-2 text-sm text-gray-300">
-            <Eye size={18} />
-            <span>{formatViewCount(viewCount, tBlog("viewsUnderTen"))}</span>
-          </div>
+          )}
+          {showCategory && (showDate || showViews) && (
+            <Divider className="mx-5" />
+          )}
+          {showDate && post.createdAt && (
+            <div className="flex items-center gap-2 text-sm text-gray-300">
+              <Calendar size={18} />
+              <span>{format(post.createdAt, "yyyy. MM. dd.")}</span>
+            </div>
+          )}
+          {showDate && showViews && (
+            <span className="mx-2 text-gray-200">•</span>
+          )}
+          {showViews && viewCount != null && (
+            <div className="flex items-center gap-2 text-sm text-gray-300">
+              <Eye size={18} />
+              <span>{formatViewCount(viewCount, tBlog("viewsUnderTen"))}</span>
+            </div>
+          )}
 
           {/* LOGGINED */}
-          {user && post.editVersion !== undefined && (
+          {user && post.editVersion !== undefined && post.postAccess && (
             <div className="flex gap-2">
-              <Divider className="mx-5" />
+              {(showCategory || showDate || showViews) && (
+                <Divider className="mx-5" />
+              )}
 
               <Link
                 className="mr-5 flex items-center gap-1 text-sm text-gray-300 hover:underline"
@@ -419,7 +434,7 @@ export default function BlogDetailInnerView({
           <EditionLinks
             postId={post.id}
             current={post.currentEdition}
-            updatedAt={post.contentUpdatedAt}
+            updatedAt={visible?.date === false ? null : post.contentUpdatedAt}
             editions={editions}
           />
         )}

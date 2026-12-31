@@ -24,7 +24,7 @@ export default function BlogThumbnailItem({
   id,
   thumbnailUrl,
   size = "sm",
-  readPermisson,
+  bodyLevel,
   handleNavigate,
   authorRole,
   view,
@@ -93,7 +93,7 @@ export default function BlogThumbnailItem({
         <div
           className={cn(
             "flex flex-wrap items-center gap-1",
-            !readPermisson && "justify-between",
+            bodyLevel === "public" && "justify-between",
           )}
         >
           {(formattedDate || view != null) && (
@@ -119,7 +119,7 @@ export default function BlogThumbnailItem({
           )}
 
           {/* 잠금 */}
-          {!readPermisson ? (
+          {bodyLevel === "public" ? (
             <LuMoveRight
               size={10}
               className="animate-arrow text-gray-200 opacity-0 transition-all duration-500 group-hover:opacity-100"
@@ -131,7 +131,7 @@ export default function BlogThumbnailItem({
                 className="my-1.5 text-gray-200 transition-colors group-hover:text-destructive"
               />
               <span className="capitalize transition-colors group-hover:text-destructive">
-                {readPermisson}
+                {bodyLevel}
               </span>
             </div>
           )}

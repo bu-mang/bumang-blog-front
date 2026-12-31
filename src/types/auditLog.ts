@@ -33,7 +33,7 @@ export interface ContentView {
   postId: number;
   // 기록 시점 스냅샷. denied면 null(권한이 없어 글을 못 읽었으므로).
   postTitle: string | null;
-  // readPermission 미달로 403을 받은 시도.
+  // 본문 읽기 등급 미달로 403을 받은 시도.
   denied: boolean;
   // audience 불일치로 마스킹된 블록 수. 0이면 전문을 다 본 것.
   maskedBlockCount: number;

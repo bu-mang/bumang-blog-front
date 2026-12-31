@@ -12,6 +12,7 @@ import {
   deleteUserGroup,
   getUserGroups,
   removeUserGroupMember,
+  updateUserGroup,
 } from "@/services/api/userGroups";
 import { CreateUserGroupDto } from "@/types/userGroup";
 import { ButtonBase } from "@/components/common";
@@ -94,8 +95,7 @@ function OwnerView() {
       {/* CREATE FORM */}
       <section className="mb-10 rounded-lg border border-gray-100 p-5 dark:border-gray-800">
         <div className="mb-3 flex items-center gap-2 font-semibold">
-          <Plus size={16} />
-          새 그룹
+          <Plus size={16} />새 그룹
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div>
@@ -183,13 +183,33 @@ function GroupRow({
 }) {
   const [memberUserId, setMemberUserId] = useState("");
 
+  const active = group.isActive !== false;
+  const toggle = useMutation({
+    mutationFn: () => updateUserGroup(group.id, { isActive: !active }),
+    onSuccess: () => {
+      toast.success(
+        active ? "그룹을 비활성화했어요." : "그룹을 다시 활성화했어요.",
+      );
+      onChange();
+    },
+    onError: () => toast.error("그룹 상태를 변경하지 못했어요."),
+  });
+
   const deleteMutation = useMutation({
     mutationFn: () => deleteUserGroup(group.id),
     onSuccess: () => {
       toast.success("그룹이 삭제됐어요");
       onChange();
     },
-    onError: () => toast.error("삭제 실패"),
+    onError: (err: unknown) => {
+      const status = (err as { response?: { status?: number } })?.response
+        ?.status;
+      toast.error(
+        status === 409
+          ? "글 또는 과거 판본에서 쓰는 그룹이에요. 비활성화하면 열람 권한만 중지됩니다."
+          : "그룹을 삭제하지 못했어요.",
+      );
+    },
   });
 
   const addMember = useMutation({
@@ -221,7 +241,7 @@ function GroupRow({
 
   return (
     <div className="rounded-lg border border-gray-100 p-4 dark:border-gray-800">
-      <div className="mb-3 flex items-start justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 font-semibold">
             {group.color && (
@@ -231,22 +251,62 @@ function GroupRow({
               />
             )}
             <span>{group.name}</span>
+            {!active && (
+              <span className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+                비활성
+              </span>
+            )}
             <span className="text-xs text-gray-400">@{group.slug}</span>
           </div>
           {group.description && (
-            <div className="mt-1 text-sm text-gray-500">{group.description}</div>
+            <div className="mt-1 text-sm text-gray-500">
+              {group.description}
+            </div>
           )}
         </div>
-        <ButtonBase
-          className="rounded-md border border-red-200 px-2 py-1 text-xs text-red-500 hover:bg-red-50"
-          onClick={() => deleteMutation.mutate()}
-          disabled={deleteMutation.isPending}
-        >
-          <Trash2 size={14} />
-        </ButtonBase>
+        <div className="ml-auto flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={toggle.isPending || deleteMutation.isPending}
+            onClick={() => {
+              if (
+                window.confirm(
+                  active
+                    ? `‘${group.name}’ 그룹을 비활성화할까요? 멤버와 원고 설정은 유지되고, 이 그룹으로 부여한 열람 권한이 중지돼요.`
+                    : `‘${group.name}’ 그룹을 다시 활성화할까요? 기존 멤버가 이 그룹에 허용된 내용을 다시 볼 수 있어요.`,
+                )
+              )
+                toggle.mutate();
+            }}
+          >
+            {active ? "비활성화" : "다시 활성화"}
+          </Button>
+          <ButtonBase
+            aria-label={`${group.name} 그룹 삭제`}
+            className="rounded-md border border-red-200 px-2 py-1 text-xs text-red-500 hover:bg-red-50"
+            onClick={() => {
+              if (
+                window.confirm(
+                  `‘${group.name}’ 그룹과 멤버 연결을 삭제할까요? 글이나 판본에 사용한 그룹은 삭제할 수 없어요.`,
+                )
+              )
+                deleteMutation.mutate();
+            }}
+            disabled={deleteMutation.isPending || toggle.isPending}
+          >
+            <Trash2 size={14} />
+          </ButtonBase>
+        </div>
       </div>
 
       <div className="space-y-2">
+        {!active && (
+          <p className="text-sm text-muted-foreground">
+            이 그룹을 통한 열람과 멤버 추가가 중지됐어요. 기존 원고의 공개
+            범위는 유지돼요.
+          </p>
+        )}
         <div className="text-sm font-medium">
           멤버 ({group.memberships?.length ?? 0})
         </div>
@@ -278,6 +338,7 @@ function GroupRow({
         )}
         <div className="flex items-center gap-2">
           <Input
+            disabled={!active || toggle.isPending}
             placeholder="추가할 userId"
             value={memberUserId}
             onChange={(e) => setMemberUserId(e.target.value)}
@@ -287,7 +348,7 @@ function GroupRow({
             variant="outline"
             size="sm"
             onClick={handleAddMember}
-            disabled={addMember.isPending}
+            disabled={addMember.isPending || !active || toggle.isPending}
           >
             <UserPlus size={14} className="mr-1" />
             추가

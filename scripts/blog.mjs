@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { JSDOM } from "jsdom";
 import { parse } from "yaml";
+import { publicDraftAccess } from "../src/utils/postVisibility.ts";
 import {
   splitLinesIntoParagraphs,
   isEmptyParagraphMarker,
@@ -15,15 +16,16 @@ const [, header, body] =
   readFileSync(file, "utf8")
     .replaceAll("\r\n", "\n")
     .match(/^---\n([\s\S]*?)\n---\n([\s\S]+)$/) || [];
+const frontmatter = parse(header);
+const postAccess = publicDraftAccess(frontmatter);
 const {
   title,
   previewText,
-  readPermission,
   thumbnailUrl,
   editSource = "unknown",
   agents = [],
   changeNote,
-} = parse(header);
+} = frontmatter;
 if (
   !["manual", "ai_assisted", "ai_generated", "unknown"].includes(editSource) ||
   !Array.isArray(agents) ||
@@ -33,13 +35,8 @@ if (
     (typeof changeNote !== "string" || changeNote.length > 500))
 )
   throw Error("Invalid revision metadata");
-if (
-  !title ||
-  !previewText ||
-  readPermission !== null ||
-  !/^[1-9]\d*$/.test(category)
-)
-  throw Error("Expected public draft and category ID");
+if (!title || !previewText || !postAccess || !/^[1-9]\d*$/.test(category))
+  throw Error("Expected a fully public draft and category ID");
 const { window } = new JSDOM();
 for (const key of [
   "window",
@@ -93,7 +90,8 @@ const dto = {
   previewText,
   categoryId: Number(category),
   tagIds: [],
-  readPermission,
+  postAccess,
+  blockAudienceMap: {},
   thumbnailUrl: thumbnailUrl || undefined,
   content: JSON.stringify(blocks),
   clientRequestId: hash.replace(

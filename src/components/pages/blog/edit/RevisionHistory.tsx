@@ -31,7 +31,7 @@ import {
   type Revision,
   type RevisionSummary,
 } from "@/utils/postRevisions";
-import { restorePostAccess } from "@/utils/postVisibility";
+import { currentPreset } from "@/utils/postVisibility";
 import { cn } from "@/utils/cn";
 import RevisionStyleReport from "@/components/pages/blog/RevisionStyleReport";
 import { sourceLabel } from "./RevisionFields";
@@ -210,10 +210,12 @@ function HistoryPanel({
   const blocks = item && readBlocks(item.content);
   const restricted =
     !original ||
-    original.readPermission !== null ||
+    !original.postAccess ||
+    currentPreset(original.postAccess) !== "public" ||
     hasRestrictions(original.content, original.blockAudienceMap ?? {}) ||
     !blocks ||
-    item?.readPermission !== null ||
+    !item ||
+    currentPreset(item.postAccess) !== "public" ||
     hasRestrictions(blocks, item.blockAudienceMap);
   const [before, after] =
     item && right.data && item.revisionNo > right.data.revisionNo
@@ -246,7 +248,7 @@ function HistoryPanel({
   };
   async function restore() {
     if (
-      !original ||
+      !original?.postAccess ||
       !item ||
       !blocks ||
       stale ||
@@ -277,7 +279,7 @@ function HistoryPanel({
         Date.now(),
       );
       setBlockAudienceMap(item.blockAudienceMap);
-      setPostAccess(restorePostAccess(original));
+      setPostAccess(original.postAccess);
       setRevision({
         postId,
         editVersion: revision.editVersion,

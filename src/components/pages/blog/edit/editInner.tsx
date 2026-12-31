@@ -31,6 +31,7 @@ import {
   postUploadS3,
   postUploadExternalImage,
 } from "@/services/api/blog/edit";
+import { useAuth } from "@/contexts/AuthContext";
 import { BlogEditorProvider } from "@/contexts/BlogEditorContext";
 import AudienceMarkerLayer, {
   AudienceMarkerSpec,
@@ -52,7 +53,7 @@ import useModalStore from "@/store/modal";
 import CommonModal from "@/components/modal/type/common";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { defaultPostAccess, restorePostAccess } from "@/utils/postVisibility";
+import { visibilityPreset } from "@/utils/postVisibility";
 import { usePageLeavePrevent } from "@/hooks/usePageLeavePrevent";
 import { useAutoSave } from "@/hooks/useAutoSave";
 import { DraftData } from "@/lib/indexedDB";
@@ -93,7 +94,11 @@ export default function BlogEditInner(props: BlogEditInnerProps) {
   const setOriginal = useEditStore((s) => s.setAllEditState);
   const ready =
     !id ||
-    (entry === "toUpdate" && String(sourceId) === id && !!draft?.editVersion);
+    (entry === "toUpdate" &&
+      String(sourceId) === id &&
+      !!draft?.editVersion &&
+      !!draft.postAccess &&
+      !!draft.blockAudienceMap);
   const query = useQuery({
     queryKey: ["posts", "editor", id],
     queryFn: () => getBlogAuthenticatedDetail(id!),
@@ -109,6 +114,7 @@ export default function BlogEditInner(props: BlogEditInnerProps) {
       !post ||
       String(post.id) !== id ||
       !post.editVersion ||
+      !post.postAccess ||
       !post.blockAudienceMap ||
       post.maskedBlockIds?.length
     )
@@ -224,7 +230,10 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
   const [title, setTitle] = useState("");
   const [draftId, setDraftId] = useState(() => Date.now());
   const [revision, setRevision] = useState<RevisionDraft>({});
-  const [postAccess, setPostAccess] = useState(() => defaultPostAccess(null));
+  const { user } = useAuth();
+  const [postAccess, setPostAccess] = useState(() =>
+    visibilityPreset(user?.role === "guest" ? "info" : "public"),
+  );
 
   // ------------- AUDIENCE 상태 -------------
   // 블록별 audience (block.id → groupId[]). 키 없거나 빈 배열은 공개.
@@ -271,9 +280,9 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
     const out: AudienceMarkerSpec[] = [];
     for (const [blockId, ids] of Object.entries(blockAudienceMap)) {
       if (!ids || ids.length === 0) continue;
-      const names = ids
-        .map((id) => groupNameById.get(id))
-        .filter((n): n is string => !!n);
+      const names = groups.length
+        ? ids.map((id) => groupNameById.get(id) ?? "#" + id)
+        : [];
       const label =
         names.length > 0 ? formatAudienceLabel(names) : `${ids.length}개 그룹`;
       out.push({ blockId, label });
@@ -419,7 +428,7 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
       selectedCategory,
       selectedTags,
       lastUpdatedAt: new Date().toISOString(),
-      ...postAccess,
+      postAccess,
       blockAudienceMap,
     };
   }, [
@@ -569,7 +578,7 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
           postId: Number(queryId),
           editVersion: editDraft.editVersion,
         });
-      setPostAccess(restorePostAccess(editDraft));
+      if (editDraft.postAccess) setPostAccess(editDraft.postAccess);
       setBlockAudienceMap(editDraft.blockAudienceMap ?? {});
     };
 

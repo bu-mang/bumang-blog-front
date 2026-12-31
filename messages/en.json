@@ -500,43 +500,78 @@
       "noGroup": "No Group",
       "noCategory": "No Category",
       "noImage": "No image",
-      "readPermission": {
-        "label": "Who can read this post",
-        "types": {
-          "anon": "Everyone",
-          "guest": "Guest and up",
-          "member": "Member and up",
-          "host": "Host only"
-        },
-        "userOnly": "Guests can only select Guest and up."
-      },
       "missingOriginal": "The original access settings are unavailable. Reopen the editor from the post.",
       "visibility": {
-        "label": "What readers without access can see",
-        "advanced": "Advanced settings",
+        "presetsLabel": "Presets",
+        "label": "Access by field",
+        "custom": "Custom",
+        "applied": "{name} applied",
+        "undo": "Undo",
+        "jump": "Reader preview",
+        "help": "Choose the lowest reader level that can see each field.",
+        "limits": {
+          "guest": "Guests can choose Guest+ for the body and Everyone or Guest+ for other fields.",
+          "member": "Members can choose access levels up to Member+."
+        },
+        "invalidAccess": "Some access levels are unavailable for your account.",
+        "actual": "Effective {level}",
+        "listedHelp": "Post access sets the minimum level for finding the post in lists or opening its link. Readers below that level cannot see the post.",
+        "limited": "Post access limits {count, plural, one {# field} other {# fields}} to {level}. Your individual choices are preserved.",
         "presets": {
+          "public": "Public",
           "info": "Show details",
           "masked": "Mask text",
-          "hidden": "Hide post",
-          "custom": "Custom"
+          "hidden": "Hide post"
         },
         "summary": {
-          "public": "Everyone can read this post and see all its details in lists.",
-          "info": "Show all details in lists and keep the body locked.",
-          "masked": "Hide the title and preview in lists. Show all other details.",
-          "hidden": "Exclude the post from lists, related posts, series and post counts.",
-          "custom": "Show only the selected details in lists. The body stays locked."
+          "public": "Everyone can see every field",
+          "info": "Only the body requires Guest+",
+          "masked": "Body, title and preview require Member+",
+          "hidden": "Only the host sees the post"
         },
         "fields": {
-          "listed": "Show in lists",
-          "thumbnail": "Thumbnail",
-          "title": "Title",
+          "body": "Body",
           "preview": "Preview",
+          "title": "Title",
+          "thumbnail": "Thumbnail",
           "tags": "Tags",
           "category": "Category",
           "date": "Publish date",
-          "views": "View count"
-        }
+          "views": "View count",
+          "listed": "Post access"
+        },
+        "levels": {
+          "public": "Everyone",
+          "guest": "Guest+",
+          "member": "Member+",
+          "host": "Host only"
+        },
+        "readers": {
+          "public": "Visitor",
+          "guest": "Guest",
+          "member": "Member",
+          "host": "Host"
+        },
+        "readerTitle": "Reader view",
+        "readerRole": "Reader level",
+        "live": "Preview",
+        "notListed": "Hidden from lists",
+        "noLink": "The post is also unavailable by direct link.",
+        "processing": "Checking images and text…",
+        "emptyTitle": "Untitled",
+        "emptyPreview": "No preview",
+        "lockedPreview": "Preview access · {level}",
+        "publishDate": "Date set on publication",
+        "detail": "Post detail",
+        "lockedBody": "Body access · {level}",
+        "readable": "This reader can read the post.",
+        "restricted": "This sample omits paragraphs with additional block or inline restrictions.",
+        "hiddenPost": "Hidden from lists and direct links",
+        "hidden": "Hidden fields · {fields}",
+        "visible": "All fields visible.",
+        "exposure": "Readers without body access can still see these fields.",
+        "acknowledge": "I checked that this audience can see the text or image taken from the post.",
+        "needsReview": "Review who can see the excerpt or image taken from the post."
       },
       "submit": "Publish",
       "cancel": "Cancel"
@@ -580,7 +615,7 @@
   },
   "alert": {
     "noPermission": {
-      "maskedTitle": "This post is restricted",
+      "maskedTitle": "Title hidden",
       "maskedPreview": "You need permission to read this post preview.",
       "title": "Oh Snap! Autorization Failed.",
       "desc": "It can be read by... ",
