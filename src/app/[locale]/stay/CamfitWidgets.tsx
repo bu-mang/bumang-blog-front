@@ -4,7 +4,12 @@ import { useTheme } from "next-themes";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 
-type WidgetType = "banners" | "exhibitions" | "bookings" | "coupons";
+type WidgetType =
+  | "banners"
+  | "exhibitions"
+  | "places"
+  | "bookings"
+  | "coupons";
 interface CamfitSdk {
   init(options: {
     key: string;
@@ -39,6 +44,7 @@ const KEY =
 const SECTIONS: { type: WidgetType; title?: string }[] = [
   { type: "banners" },
   { type: "exhibitions", title: "기획전" },
+  { type: "places", title: "숙소 예약" },
   { type: "bookings", title: "예약 내역" },
   { type: "coupons", title: "쿠폰" },
 ];
