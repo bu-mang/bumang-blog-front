@@ -29,14 +29,19 @@ jobs:
           file: Dockerfile.prod
           platforms: linux/arm64
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/bumang-blog-frontend:latest
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/bumang-blog-frontend:${{ github.sha }}
+            ${{ secrets.DOCKER_USERNAME }}/bumang-blog-frontend:latest
           build-args: |
             NEXT_PUBLIC_API_BASE_URL=https://api.bumang.xyz
             NEXT_PUBLIC_S3_DOMAIN=bumang-blog-s3-storage.s3.ap-northeast-2.amazonaws.com
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # DB 전환과 함께 배포할 때는 API와 프론트의 준비가 모두 끝난 뒤 직접 교체한다.
       - name: Deploy Frontend to EC2 via SSH
+        if: ${{ !contains(github.event.head_commit.message, '[build-only]') }}
         uses: appleboy/ssh-action@v0.1.10
         with:
           host: ${{ secrets.EC2_HOST }}
