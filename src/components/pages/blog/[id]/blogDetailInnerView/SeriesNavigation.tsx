@@ -22,6 +22,7 @@ function Episode({
   current: boolean;
 }) {
   const allowed = useCheckPermission(item.readPermisson);
+  const showTitle = item.visibility?.title ?? allowed;
   const t = useTranslations("alert.noPermission");
   const label = (
     <>
@@ -29,7 +30,7 @@ function Episode({
         {item.episode}
       </span>
       <span className="line-clamp-2 min-w-0 break-words">
-        {allowed ? item.title : <MaskedPostTitle />}
+        {showTitle ? item.title : <MaskedPostTitle />}
       </span>
     </>
   );
@@ -50,7 +51,7 @@ function Episode({
     <Link
       href={"/blog/" + item.id}
       prefetch={false}
-      title={allowed ? item.title : undefined}
+      title={showTitle ? item.title : undefined}
       aria-current={current ? "page" : undefined}
       className={cn(
         row,

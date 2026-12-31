@@ -13,6 +13,7 @@ import { PostDetailResponseDto } from "@/types/dto/blog/[id]";
 export const getBlogDetail = cache(async (id: string) => {
   const res = await serverFetch<PostDetailResponseDto>(
     process.env.NEXT_PUBLIC_API_BASE_URL + END_POINTS.GET_BLOG_DETAIL(id),
+    { cache: "no-store" },
   );
 
   return res;

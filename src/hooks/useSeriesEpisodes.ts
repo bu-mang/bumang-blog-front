@@ -20,7 +20,8 @@ export function useSeriesEpisodes(
         )
       ).data,
     enabled: enabled && !!seriesId,
-    staleTime: Infinity,
+    // 목차를 다시 열 때 게시자가 바꾼 공개 범위를 다시 조회한다.
+    staleTime: 0,
     retry: false,
   });
 }

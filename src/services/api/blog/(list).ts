@@ -14,6 +14,7 @@ export const getGroupedCategoryTree = async () => {
   const res = await serverFetch<GroupType[]>(
     process.env.NEXT_PUBLIC_API_BASE_URL +
       END_POINTS.GET_GROUP_CATEGORY_MENU_TREE,
+    { cache: "no-store" },
   );
 
   return res;
@@ -23,6 +24,7 @@ export const getGroupedCategoryTree = async () => {
 export const getAllTags = async () => {
   const res = await serverFetch<TagType[]>(
     process.env.NEXT_PUBLIC_API_BASE_URL + END_POINTS.GET_ALL_TAGS,
+    { cache: "no-store" },
   );
 
   return res;

@@ -1,4 +1,5 @@
 import { RoleType } from "@/types/user";
+import type { PostVisibility } from "@/utils/postVisibility";
 
 export interface PostDetailResponseDto {
   id: number;
@@ -14,6 +15,7 @@ export interface PostDetailResponseDto {
   updatedAt: string; // Date;
   authorNickname: string;
   readPermission: RoleType | null;
+  postVisibility?: PostVisibility;
   /** block.id → groupId[]. 작성자/owner에게만 응답에 포함된다 (편집용). */
   blockAudienceMap?: Record<string, number[]>;
   /** block.id → group name[]. 모든 viewer에게 옴 (블러 옆 자물쇠 라벨용).

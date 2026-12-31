@@ -22,6 +22,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { IoClose } from "react-icons/io5";
 import { useBlogEditorContext } from "@/contexts/BlogEditorContext";
+import { restorePostAccess } from "@/utils/postVisibility";
 import {
   getAllDrafts,
   saveDraft as saveIndexedDBDraft,
@@ -46,6 +47,8 @@ const DraftController = ({ className }: DraftControllerProps) => {
     selectedCategory,
     selectedTags,
     onSerialize,
+    postAccess,
+    setPostAccess,
     blockAudienceMap,
     setBlockAudienceMap,
   } = useBlogEditorContext();
@@ -71,6 +74,7 @@ const DraftController = ({ className }: DraftControllerProps) => {
       selectedCategory,
       selectedTags,
       lastUpdatedAt: new Date().toISOString(),
+      ...postAccess,
       blockAudienceMap,
     }),
     [
@@ -80,6 +84,7 @@ const DraftController = ({ className }: DraftControllerProps) => {
       selectedGroup,
       selectedCategory,
       selectedTags,
+      postAccess,
       blockAudienceMap,
     ],
   );
@@ -176,6 +181,7 @@ const DraftController = ({ className }: DraftControllerProps) => {
       targetDraftId,
     );
     setBlockAudienceMap(draft.blockAudienceMap ?? {});
+    setPostAccess(restorePostAccess(draft, postAccess));
   };
 
   // 현재 내용으로 덮어쓰기
@@ -227,13 +233,10 @@ const DraftController = ({ className }: DraftControllerProps) => {
     );
   };
 
-  // 초기 로딩 - IndexedDB에서 draft 목록 불러오기
+  // 자동 저장된 공개 설정까지 반영해 임시저장 목록을 연다.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
     loadDraftsFromDB();
-    // eslint-disable-next-line
-  }, []);
+  }, [isDraftOpen, loadDraftsFromDB]);
 
   return (
     <Popover open={isDraftOpen} onOpenChange={handleDraftOpen}>
@@ -311,7 +314,6 @@ const DraftController = ({ className }: DraftControllerProps) => {
                     <ButtonBase
                       onClick={(e) => {
                         e.stopPropagation();
-                        deleteDraft(draft.id);
                         overwriteDraft(draft.id);
                       }}
                       className="shrink-0 rounded-sm bg-gray-10 text-gray-400 active:scale-90"

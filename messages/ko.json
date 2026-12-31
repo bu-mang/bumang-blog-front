@@ -495,13 +495,14 @@
       "saveChanges": "수정 저장",
       "backToEdit": "글로 돌아가기",
       "missingSeries": "시리즈명 확인 필요",
+      "missingOriginal": "원래 공개 설정을 확인할 수 없어요. 글 상세에서 수정을 다시 열어 주세요.",
       "noTitle": "제목 없음",
       "noDesc": "본문 없음",
       "noGroup": "그룹 미선택",
       "noCategory": "카테고리 미선택",
       "noImage": "이미지 없음",
       "readPermission": {
-        "label": "공개 범위",
+        "label": "본문 읽기 권한",
         "types": {
           "anon": "전체 공개",
           "guest": "게스트 이상",
@@ -509,6 +510,33 @@
           "host": "주인만"
         },
         "userOnly": "게스트는 게스트 이상에게만 공개할 수 있어요."
+      },
+      "visibility": {
+        "label": "읽기 권한이 없는 독자에게 보이는 정보",
+        "advanced": "고급 설정",
+        "presets": {
+          "info": "정보 공개",
+          "masked": "마스킹",
+          "hidden": "완전 숨김",
+          "custom": "사용자 지정"
+        },
+        "summary": {
+          "public": "전체 공개 글은 누구나 읽을 수 있고 목록에 모든 정보가 표시돼요.",
+          "info": "목록에 모든 정보를 표시하고 본문만 잠가요.",
+          "masked": "목록에서 제목과 미리보기를 가리고 나머지 정보는 표시해요.",
+          "hidden": "목록, 관련 글, 시리즈 목차와 글 수에서 제외해요.",
+          "custom": "목록에 직접 선택한 항목만 표시해요. 본문은 잠겨 있어요."
+        },
+        "fields": {
+          "listed": "목록에 표시",
+          "thumbnail": "썸네일",
+          "title": "제목",
+          "preview": "미리보기",
+          "tags": "태그",
+          "category": "카테고리",
+          "date": "작성일",
+          "views": "조회수"
+        }
       },
       "submit": "게시하기",
       "cancel": "취소"

@@ -4,9 +4,10 @@
 
 import { BlogPartialBlock } from "@/components/editor/blogBlockNoteSchema";
 import { CategoryType, GroupType, TagType } from "@/types";
+import type { PostAccess } from "@/utils/postVisibility";
 
 // Draft 타입 (BlockNote 전용)
-export interface DraftData {
+export interface DraftData extends Partial<PostAccess> {
   id: number;
   title: string;
   content: BlogPartialBlock[]; // BlockNote document

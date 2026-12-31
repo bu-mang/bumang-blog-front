@@ -1,16 +1,15 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { PartialBlock } from "@blocknote/core";
-import { RoleType } from "@/types/user";
+import type { PostAccess } from "@/utils/postVisibility";
 
-interface EditDraftType {
+interface EditDraftType extends Partial<PostAccess> {
   title: string;
   thumbnailUrl?: string | null;
   content: PartialBlock[] | undefined;
   selectedGroup: { id: number; label: string } | null;
   selectedCategory: { id: number; label: string } | null;
   selectedTags: { id: number; label: string }[];
-  readPermission?: RoleType;
   blockAudienceMap?: Record<string, number[]>;
 }
 

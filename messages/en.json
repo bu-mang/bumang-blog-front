@@ -501,7 +501,7 @@
       "noCategory": "No Category",
       "noImage": "No image",
       "readPermission": {
-        "label": "Visibility",
+        "label": "Who can read this post",
         "types": {
           "anon": "Everyone",
           "guest": "Guest and up",
@@ -509,6 +509,34 @@
           "host": "Host only"
         },
         "userOnly": "Guests can only select Guest and up."
+      },
+      "missingOriginal": "The original access settings are unavailable. Reopen the editor from the post.",
+      "visibility": {
+        "label": "What readers without access can see",
+        "advanced": "Advanced settings",
+        "presets": {
+          "info": "Show details",
+          "masked": "Mask text",
+          "hidden": "Hide post",
+          "custom": "Custom"
+        },
+        "summary": {
+          "public": "Everyone can read this post and see all its details in lists.",
+          "info": "Show all details in lists and keep the body locked.",
+          "masked": "Hide the title and preview in lists. Show all other details.",
+          "hidden": "Exclude the post from lists, related posts, series and post counts.",
+          "custom": "Show only the selected details in lists. The body stays locked."
+        },
+        "fields": {
+          "listed": "Show in lists",
+          "thumbnail": "Thumbnail",
+          "title": "Title",
+          "preview": "Preview",
+          "tags": "Tags",
+          "category": "Category",
+          "date": "Publish date",
+          "views": "View count"
+        }
       },
       "submit": "Publish",
       "cancel": "Cancel"

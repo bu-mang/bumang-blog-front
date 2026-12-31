@@ -1,39 +1,14 @@
 "use client";
 
-import { ButtonBase, Tag } from "@/components/common";
-import { RoleType } from "@/types";
-import { TagCompactType } from "@/types/tag";
+import { Tag } from "@/components/common";
+import type { BlogCardProps } from "./index";
 import { cn } from "@/utils/cn";
-import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
+import BlogItemImage from "./blogItemImage";
 import { formatViewCount } from "@/utils/formatViewCount";
 import { useTranslations } from "next-intl";
 import { format } from "date-fns";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { MouseEventHandler } from "react";
 import { LuEye, LuLockKeyhole, LuMoveRight } from "react-icons/lu";
-
-interface BlogListItemProps {
-  index: number;
-  id: number;
-  title: React.ReactNode;
-  previewText: React.ReactNode;
-  categoryLabel: string;
-  groupLabel: string;
-  groupSlug: string | null;
-  tags: TagCompactType[];
-  date: string;
-  thumbnailUrl: string | null;
-  size?: "lg" | "sm";
-  readPermisson: null | RoleType;
-  handleNavigate: MouseEventHandler<HTMLAnchorElement>;
-
-  author: string;
-  authorRole: null | RoleType;
-  view?: number;
-
-  isLastItem?: boolean;
-}
 
 export default function BlogListItem({
   index,
@@ -43,7 +18,8 @@ export default function BlogListItem({
   groupLabel,
   groupSlug,
   tags,
-  date,
+  createdAt: date,
+  hideThumbnail,
   id,
   thumbnailUrl,
   size = "sm",
@@ -51,13 +27,11 @@ export default function BlogListItem({
   handleNavigate,
   isLastItem,
 
-  author,
-  authorRole,
   view,
-}: BlogListItemProps) {
+}: BlogCardProps) {
   const t = useTranslations("blog");
   const tagWrapperStyle = "flex flex-wrap gap-1 mt-1.5";
-  const formattedDate = format(date, "yyyy. MM. dd.");
+  const formattedDate = date && format(date, "yyyy. MM. dd.");
 
   return (
     <Link
@@ -95,29 +69,24 @@ export default function BlogListItem({
           {previewText}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-y-1">
-          <div className="flex max-w-full flex-wrap gap-1 text-xs font-normal text-[#757579] dark:text-[#92929c]">
-            <ButtonBase>
-              <span className="truncate text-ellipsis">{groupLabel}:</span>
-            </ButtonBase>
-
-            <ButtonBase onClick={() => {}}>
-              <span className="truncate text-ellipsis">{categoryLabel}</span>
-            </ButtonBase>
-          </div>
-
-          <div className="mx-2.5 h-2.5 w-[1px] bg-gray-300" />
-
-          <span className="truncate text-xs font-normal text-[#757579] dark:text-[#92929c]">
-            {formattedDate}
-          </span>
-
-          <div className="mx-2.5 h-2.5 w-[1px] bg-gray-300" />
-
-          <span className="flex items-center gap-1 text-xs font-normal text-[#757579] dark:text-[#92929c]">
-            <LuEye size={12} />
-            {formatViewCount(view, t("viewsUnderTen"))}
-          </span>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {categoryLabel && (
+            <span className="truncate text-xs text-muted-foreground">
+              {groupLabel && groupLabel + ": "}
+              {categoryLabel}
+            </span>
+          )}
+          {formattedDate && (
+            <span className="truncate text-xs text-muted-foreground">
+              {formattedDate}
+            </span>
+          )}
+          {view != null && (
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <LuEye size={12} />
+              {formatViewCount(view, t("viewsUnderTen"))}
+            </span>
+          )}
 
           {readPermisson && (
             <div className="ml-1.5 flex items-center gap-0.5 transition-colors group-hover:text-destructive">
@@ -133,29 +102,29 @@ export default function BlogListItem({
         </div>
 
         {/* TAGS */}
-        <div className={cn(tagWrapperStyle, "mt-3 gap-2")}>
-          {tags?.map((tag) => (
-            <Tag
-              key={tag.id}
-              id={tag.id}
-              title={tag.title}
-              size={size}
-              type="button"
-              isActivated={false}
-            />
-          ))}
-        </div>
+        {tags.length > 0 && (
+          <div className={cn(tagWrapperStyle, "mt-3 gap-2")}>
+            {tags?.map((tag) => (
+              <Tag
+                key={tag.id}
+                id={tag.id}
+                title={tag.title}
+                size={size}
+                type="button"
+                isActivated={false}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* IMAGE */}
       <div className="relative flex aspect-video w-1/3 max-w-[240px] shrink-0 cursor-pointer items-center overflow-hidden rounded-lg bg-secondary">
-        <Image
-          src={thumbnailUrl || getThumbnailByGroup(groupSlug, "blogItem")}
-          alt="postImage"
-          className="object-cover"
-          sizes="(max-width: 768px) 300px, 400px"
-          priority={index <= 6}
-          fill
+        <BlogItemImage
+          index={index}
+          thumbnailUrl={thumbnailUrl}
+          groupSlug={groupSlug}
+          hideThumbnail={hideThumbnail}
         />
       </div>
     </Link>

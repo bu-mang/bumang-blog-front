@@ -51,6 +51,8 @@ import { useEditStore } from "@/store/edit";
 import useModalStore from "@/store/modal";
 import CommonModal from "@/components/modal/type/common";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { defaultPostAccess, restorePostAccess } from "@/utils/postVisibility";
 import { usePageLeavePrevent } from "@/hooks/usePageLeavePrevent";
 import { useAutoSave } from "@/hooks/useAutoSave";
 import { DraftData } from "@/lib/indexedDB";
@@ -147,6 +149,7 @@ export default function BlogEditInner({
 
   const [title, setTitle] = useState("");
   const [draftId, setDraftId] = useState(() => Date.now());
+  const [postAccess, setPostAccess] = useState(() => defaultPostAccess(null));
 
   // ------------- AUDIENCE 상태 -------------
   // 블록별 audience (block.id → groupId[]). 키 없거나 빈 배열은 공개.
@@ -340,6 +343,7 @@ export default function BlogEditInner({
       selectedCategory,
       selectedTags,
       lastUpdatedAt: new Date().toISOString(),
+      ...postAccess,
       blockAudienceMap,
     };
   }, [
@@ -349,6 +353,7 @@ export default function BlogEditInner({
     selectedCategory,
     selectedTags,
     editor,
+    postAccess,
     blockAudienceMap,
   ]);
 
@@ -419,9 +424,14 @@ export default function BlogEditInner({
   const editDraft = useEditStore((state) => state.editDraft);
   const entryPoint = useEditStore((state) => state.entryPoint);
   const setAllEditState = useEditStore((state) => state.setAllEditState);
+  const queryId = useSearchParams().get("id");
+  const loadedDraft = useRef<typeof editDraft>(null);
 
   useEffect(() => {
-    if (!editDraft) return;
+    if (!editDraft || loadedDraft.current === editDraft) return;
+    if (queryId ? String(editId) !== queryId : entryPoint !== "new") return;
+    // 목록이 갱신돼도 이미 편집 중인 내용과 공개 설정을 원본으로 덮지 않는다.
+    loadedDraft.current = editDraft;
 
     const title =
       locale === "ko" ? "작성하던 글이 존재해요." : "A Draft Exists";
@@ -429,7 +439,7 @@ export default function BlogEditInner({
       locale === "ko" ? "불러오시겠어요?" : "Would you like to load it?";
 
     const handleLoadDraft = async () => {
-      if (entryPoint === "new") {
+      if (!queryId) {
         const res = await openModal(CommonModal, {
           title,
           desc,
@@ -480,15 +490,23 @@ export default function BlogEditInner({
         selectedTags,
       );
 
-      // audience 상태 복원
-      if (editDraft.blockAudienceMap) {
-        setBlockAudienceMap(editDraft.blockAudienceMap);
-      }
+      setPostAccess(restorePostAccess(editDraft));
+      setBlockAudienceMap(editDraft.blockAudienceMap ?? {});
     };
 
     handleLoadDraft();
-    // eslint-disable-next-line
-  }, [editId, editDraft, groupLists, tagLists]);
+  }, [
+    editId,
+    editDraft,
+    queryId,
+    entryPoint,
+    groupLists,
+    tagLists,
+    locale,
+    loadDraftToEditor,
+    openModal,
+    setAllEditState,
+  ]);
 
   // ------------- 페이지 이탈 방지 -------------
 
@@ -528,6 +546,7 @@ export default function BlogEditInner({
       isDraftOpen,
       saveStatus,
       lastSavedAt,
+      postAccess,
       blockAudienceMap,
       audienceTargetBlockId,
     }),
@@ -542,6 +561,7 @@ export default function BlogEditInner({
       isDraftOpen,
       saveStatus,
       lastSavedAt,
+      postAccess,
       blockAudienceMap,
       audienceTargetBlockId,
     ],
@@ -554,6 +574,7 @@ export default function BlogEditInner({
       handleSwitchTags,
       handleDraftOpen,
       setDraftId,
+      setPostAccess,
       loadDraftToEditor,
       onSerialize: getSerializeContent,
       onDeserialize: getDeserializeContent,

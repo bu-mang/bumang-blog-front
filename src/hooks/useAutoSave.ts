@@ -66,6 +66,12 @@ export function useAutoSave({
     }
   }, [getData, onSaveSuccess, onSaveError]);
 
+  // 최대 대기 타이머가 처음 예약된 뒤에도 현재 초안과 공개 설정을 저장한다.
+  const latestSave = useRef(performSave);
+  useEffect(() => {
+    latestSave.current = performSave;
+  }, [performSave]);
+
   /**
    * 긴급 저장 (Error Boundary에서 호출용)
    * Debounce 무시하고 즉시 저장
@@ -109,10 +115,11 @@ export function useAutoSave({
     // Max wait 타이머 설정 (처음 한 번만)
     if (!maxWaitTimerRef.current) {
       maxWaitTimerRef.current = setTimeout(() => {
+        maxWaitTimerRef.current = null;
         if (debounceTimerRef.current) {
           clearTimeout(debounceTimerRef.current);
         }
-        performSave();
+        latestSave.current();
       }, maxWaitMs);
     }
   }, [enabled, debounceMs, maxWaitMs, performSave]);
@@ -142,6 +149,7 @@ export function useAutoSave({
       }
       if (maxWaitTimerRef.current) {
         clearTimeout(maxWaitTimerRef.current);
+        maxWaitTimerRef.current = null;
       }
     };
   }, []);

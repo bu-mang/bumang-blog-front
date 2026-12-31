@@ -264,7 +264,8 @@ export default function BlogDetailInnerView({ post }: BlogDetailInnerProps) {
         selectedCategory: post.category,
         selectedTags: post.tags,
         readPermission: post.readPermission,
-        blockAudienceMap: post.blockAudienceMap ?? {},
+        postVisibility: post.postVisibility,
+        blockAudienceMap: post.blockAudienceMap,
       },
       "toUpdate",
     );

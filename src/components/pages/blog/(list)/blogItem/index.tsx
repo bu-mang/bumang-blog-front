@@ -1,8 +1,7 @@
 "use client";
 
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
-import { RoleType } from "@/types";
-import { TagCompactType } from "@/types/tag";
+import type { PostListItemType } from "@/types";
 import { useCheckPermission } from "@/utils/canReadArticle";
 import { Link, useRouter } from "@/i18n/navigation";
 import { MouseEventHandler } from "react";
@@ -14,27 +13,29 @@ import MaskedPostTitle from "@/components/pages/blog/MaskedPostTitle";
 import BlogListItem from "./blogListItem";
 import BlogThumbnailItem from "./blogThumbnailItem";
 
-interface BlogItemProps {
+interface BlogItemProps extends PostListItemType {
   compact?: boolean;
-  episode?: number | null;
   index: number;
-  id: number;
-  title: string;
-  previewText: string;
-  categoryLabel: string;
-  categorySlug: string | null;
-  groupLabel: string;
-  groupSlug: string | null;
-  author: string;
-  tags: TagCompactType[];
-  date: string;
-  thumbnailUrl: string | null;
   itemViewType: "thumbnail" | "list";
   size?: "lg" | "sm";
-  readPermisson: null | RoleType;
-  authorRole: null | RoleType;
-  view?: number;
   isLastItem?: boolean;
+}
+
+export interface BlogCardProps
+  extends Omit<
+    BlogItemProps,
+    | "title"
+    | "previewText"
+    | "itemViewType"
+    | "visibility"
+    | "compact"
+    | "categoryId"
+    | "groupId"
+  > {
+  title: React.ReactNode;
+  previewText: React.ReactNode;
+  hideThumbnail: boolean;
+  handleNavigate: MouseEventHandler<HTMLAnchorElement>;
 }
 
 const BlogItem = ({
@@ -50,12 +51,13 @@ const BlogItem = ({
   author,
   authorRole,
   tags,
-  date,
+  createdAt,
   id,
   thumbnailUrl,
   itemViewType,
   size = "sm",
   readPermisson,
+  visibility,
   view,
   isLastItem,
 }: BlogItemProps) => {
@@ -63,8 +65,12 @@ const BlogItem = ({
 
   // 권한 체크 및 네비게이팅 막기
   const canRead = useCheckPermission(readPermisson);
-  const displayTitle = canRead ? title : <MaskedPostTitle />;
+  const showTitle = visibility?.title ?? canRead;
+  const showPreview = visibility?.preview ?? canRead;
+  const displayTitle = showTitle ? title : <MaskedPostTitle />;
   const router = useRouter();
+
+  if (visibility?.listed === false) return null;
 
   const handleNavigate: MouseEventHandler<HTMLAnchorElement> = (e) => {
     if (!canRead) {
@@ -97,7 +103,7 @@ const BlogItem = ({
         </span>
         <span
           className="min-w-0 flex-1 truncate text-foreground/75 transition-colors duration-150 group-hover/episode:text-foreground group-focus-visible/episode:text-foreground motion-reduce:transition-none"
-          title={canRead ? title : undefined}
+          title={showTitle ? title : undefined}
         >
           {displayTitle}
           {readPermisson && " · " + readPermisson}
@@ -110,26 +116,27 @@ const BlogItem = ({
     index,
     id,
     title: displayTitle,
-    previewText: canRead ? (
+    previewText: showPreview ? (
       previewText
     ) : (
       <span className="audience-blocked inline-block" aria-hidden="true">
         {t("noPermission.maskedPreview")}
       </span>
     ),
-    categoryLabel,
-    categorySlug,
-    groupLabel,
-    groupSlug,
-    tags,
-    date,
-    thumbnailUrl,
+    categoryLabel: visibility?.category === false ? null : categoryLabel,
+    categorySlug: visibility?.category === false ? null : categorySlug,
+    groupLabel: visibility?.category === false ? null : groupLabel,
+    groupSlug: visibility?.category === false ? null : groupSlug,
+    tags: visibility?.tags === false ? [] : tags,
+    createdAt: visibility?.date === false ? null : createdAt,
+    hideThumbnail: visibility?.thumbnail === false,
+    thumbnailUrl: visibility?.thumbnail === false ? null : thumbnailUrl,
     size,
     readPermisson,
     handleNavigate,
     author,
     authorRole,
-    view,
+    view: visibility?.views === false ? null : view,
   };
 
   switch (itemViewType) {

@@ -14,7 +14,8 @@ import {
 import { LuPlaneTakeoff as PublishPlaneIcon } from "react-icons/lu";
 import { getButtonColorStyle } from "@/utils/styles/filButtonManager";
 import { ReadPermissionSelector } from "../../../../common";
-import { RoleType } from "@/types";
+import { defaultPostAccess } from "@/utils/postVisibility";
+import { PostVisibilityField } from "./PostVisibilityField";
 import { cn } from "@/utils/cn";
 import { toast } from "react-toastify";
 import { leaveSavedEditor } from "@/hooks/usePageLeavePrevent";
@@ -50,6 +51,8 @@ export function PublishDrawer() {
     selectedTags,
     onSerialize,
     onDisablePrevent,
+    postAccess,
+    setPostAccess,
     blockAudienceMap,
   } = useBlogEditorContext();
 
@@ -64,12 +67,13 @@ export function PublishDrawer() {
   const params = useSearchParams();
   const queryId = params.get("id");
 
-  const [readPermission, setReadPermission] = useState<RoleType>(
-    queryId && editDraft?.readPermission !== undefined
-      ? editDraft.readPermission
-      : null,
-  );
   const editId = useEditStore((state) => state.id);
+  // 구버전 상세 응답도 편집자에게만 blockAudienceMap을 보낸다.
+  const missingOriginal =
+    !!queryId &&
+    (String(editId) !== queryId ||
+      editDraft?.readPermission === undefined ||
+      (!editDraft.postVisibility && !editDraft.blockAudienceMap));
   const savedThumbnail =
     queryId && String(editId) === queryId ? editDraft?.thumbnailUrl : undefined;
   const [{ candidates, selected: selectedKey }, setSelection] = useState(() =>
@@ -161,13 +165,6 @@ export function PublishDrawer() {
     onError: handleMutationError("Failed to publish post"),
   });
 
-  // 수정 모드일 때 기존 readPermission 값 로드
-  useEffect(() => {
-    if (queryId && editDraft?.readPermission !== undefined) {
-      setReadPermission(editDraft.readPermission);
-    }
-  }, [queryId, editDraft]);
-
   const updateMutation = useMutation({
     mutationFn: ({ queryId, ...rest }: CreatePostDto & { queryId: string }) =>
       patchUpdatePost(queryId, rest),
@@ -222,7 +219,7 @@ export function PublishDrawer() {
   // PUBLISH!!
   const seriesData = user?.role === "host" ? seriesPayload(series) : undefined;
   const handlePublish = () => {
-    if (seriesData === null) return;
+    if (seriesData === null || missingOriginal) return;
     // BlockNote content를 직렬화
     const content = onSerialize();
     const trimmedContent = trimBlockNoteContent(content);
@@ -269,7 +266,7 @@ export function PublishDrawer() {
       previewText: trimmedPreviewText,
       categoryId,
       tagIds,
-      readPermission,
+      ...postAccess,
       thumbnailUrl,
       blockAudienceMap,
     };
@@ -435,6 +432,7 @@ export function PublishDrawer() {
     updateMutation.isPending;
 
   const missing = [
+    missingOriginal && t("missingOriginal"),
     !title.trim() && t("noTitle"),
     !previewText.trim() && !processingImages && t("noDesc"),
     !selectedCategory && t("noCategory"),
@@ -576,11 +574,21 @@ export function PublishDrawer() {
             </section>
             <fieldset disabled={saving} className="min-w-0 py-5">
               <ReadPermissionSelector
-                value={readPermission}
-                onChange={setReadPermission}
+                value={postAccess.readPermission}
+                onChange={(permission) =>
+                  setPostAccess(defaultPostAccess(permission))
+                }
                 userRole={user?.role ?? null}
               />
             </fieldset>
+            <PostVisibilityField
+              value={postAccess.postVisibility}
+              isPublic={postAccess.readPermission === null}
+              saving={saving}
+              onChange={(postVisibility) =>
+                setPostAccess({ ...postAccess, postVisibility })
+              }
+            />
             {open && user?.role === "host" && (
               <fieldset disabled={saving} className="min-w-0 py-5">
                 <SeriesField

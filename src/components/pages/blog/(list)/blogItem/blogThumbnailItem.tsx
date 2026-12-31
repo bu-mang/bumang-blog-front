@@ -1,38 +1,14 @@
 "use client";
 
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
-import { RoleType } from "@/types";
-import { TagCompactType } from "@/types/tag";
+import type { BlogCardProps } from "./index";
 import { cn } from "@/utils/cn";
-import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
+import BlogItemImage from "./blogItemImage";
 import { formatViewCount } from "@/utils/formatViewCount";
 import { useTranslations } from "next-intl";
 import { format } from "date-fns";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { MouseEventHandler } from "react";
 import { LuEye, LuLockKeyhole, LuMoveRight } from "react-icons/lu";
-
-interface BlogThumbnailItemProps {
-  index: number;
-  id: number;
-  title: React.ReactNode;
-  previewText: React.ReactNode;
-  categoryLabel: string;
-  categorySlug: string | null;
-  groupLabel: string;
-  groupSlug: string | null;
-  tags: TagCompactType[];
-  date: string;
-  thumbnailUrl: string | null;
-  size?: "lg" | "sm";
-  readPermisson: null | RoleType;
-  handleNavigate: MouseEventHandler<HTMLAnchorElement>;
-
-  author: string;
-  authorRole: null | RoleType;
-  view?: number;
-}
 
 export default function BlogThumbnailItem({
   index,
@@ -43,21 +19,21 @@ export default function BlogThumbnailItem({
   groupLabel,
   groupSlug,
   tags,
-  date,
+  createdAt: date,
+  hideThumbnail,
   id,
   thumbnailUrl,
   size = "sm",
   readPermisson,
   handleNavigate,
-  author,
   authorRole,
   view,
-}: BlogThumbnailItemProps) {
+}: BlogCardProps) {
   const t = useTranslations("blog");
   const contentStyle =
     "line-clamp-1 flex-1 flex-nowrap text-sm font-normal text-foreground/75";
   const tagWrapperStyle = "flex flex-wrap gap-1 mt-1.5";
-  const formattedDate = format(date, "yyyy.MM.dd.");
+  const formattedDate = date && format(date, "yyyy.MM.dd.");
 
   return (
     <div className="group">
@@ -65,13 +41,12 @@ export default function BlogThumbnailItem({
       <Link href={"/blog/" + id} className="block" onClick={handleNavigate}>
         {/* IMAGE */}
         <div className="relative aspect-video w-full cursor-pointer overflow-hidden rounded-lg bg-secondary">
-          <Image
-            src={thumbnailUrl || getThumbnailByGroup(groupSlug, "blogItem")}
-            alt="postImage"
-            className="object-cover object-top transition-all group-hover:scale-110"
-            sizes="(max-width: 768px) 300px, 400px"
-            priority={index <= 6}
-            fill
+          <BlogItemImage
+            index={index}
+            thumbnailUrl={thumbnailUrl}
+            groupSlug={groupSlug}
+            hideThumbnail={hideThumbnail}
+            grid
           />
         </div>
 
@@ -90,50 +65,58 @@ export default function BlogThumbnailItem({
 
       {/* GROUP & CATEGORY → 필터 이동 (호버 언더라인) */}
       <div className="mb-1.5 mt-3 flex flex-col text-xs font-normal text-[#757579] dark:text-[#92929c]">
-        <span className="line-clamp-1">
-          {groupSlug != null ? (
-            <Link
-              href={`${PATHNAME.BLOG}?group=${groupSlug}`}
-              className="hover:text-gray-500 hover:underline"
-            >
-              {groupLabel}
-            </Link>
-          ) : (
-            groupLabel
-          )}
-          {": "}
-          {categorySlug != null ? (
-            <Link
-              href={`${PATHNAME.BLOG}?category=${categorySlug}`}
-              className="hover:text-gray-500 hover:underline"
-            >
-              {categoryLabel}
-            </Link>
-          ) : (
-            categoryLabel
-          )}
-        </span>
+        {categoryLabel && (
+          <span className="line-clamp-1">
+            {groupSlug != null ? (
+              <Link
+                href={`${PATHNAME.BLOG}?group=${groupSlug}`}
+                className="hover:text-gray-500 hover:underline"
+              >
+                {groupLabel}
+              </Link>
+            ) : (
+              groupLabel
+            )}
+            {groupLabel && ": "}
+            {categorySlug != null ? (
+              <Link
+                href={`${PATHNAME.BLOG}?category=${categorySlug}`}
+                className="hover:text-gray-500 hover:underline"
+              >
+                {categoryLabel}
+              </Link>
+            ) : (
+              categoryLabel
+            )}
+          </span>
+        )}
         <div
           className={cn(
             "flex flex-wrap items-center gap-1",
             !readPermisson && "justify-between",
           )}
         >
-          <div className="flex items-center gap-1.5">
-            <div
-              className={cn(
-                "shrink-0 tabular-nums",
-                authorRole === "guest" && "text-red-400",
+          {(formattedDate || view != null) && (
+            <div className="flex items-center gap-1.5">
+              {formattedDate && (
+                <div
+                  className={cn(
+                    "shrink-0 tabular-nums",
+                    authorRole === "guest" && "text-red-400",
+                  )}
+                >
+                  {authorRole === "guest" ? `deleted at 00:00` : formattedDate}
+                </div>
               )}
-            >
-              {authorRole === "guest" ? `deleted at 00:00` : formattedDate}
-            </div>
 
-            <span className="flex items-center gap-1 tabular-nums">
-              <LuEye size={11} />
-              {formatViewCount(view, t("viewsUnderTen"))}
-            </span>
-          </div>
+              {view != null && (
+                <span className="flex items-center gap-1 tabular-nums">
+                  <LuEye size={11} />
+                  {formatViewCount(view, t("viewsUnderTen"))}
+                </span>
+              )}
+            </div>
+          )}
 
           {/* 잠금 */}
           {!readPermisson ? (
@@ -155,17 +138,19 @@ export default function BlogThumbnailItem({
         </div>
       </div>
       {/* TAGS → 필터 이동 (호버 배경·글자 진하게) */}
-      <div className={tagWrapperStyle}>
-        {tags?.map((tag) => (
-          <Link
-            key={tag.id}
-            href={`${PATHNAME.BLOG}?tag=${tag.slug}`}
-            className="h-fit shrink-0 truncate rounded-3xs bg-gray-1 px-1 py-0.5 text-xs font-normal text-gray-200 shadow-sm transition-all hover:bg-gray-5 hover:text-gray-500 dark:bg-gray-700 dark:hover:bg-gray-600 dark:hover:text-white"
-          >
-            {tag.title}
-          </Link>
-        ))}
-      </div>
+      {tags.length > 0 && (
+        <div className={tagWrapperStyle}>
+          {tags?.map((tag) => (
+            <Link
+              key={tag.id}
+              href={`${PATHNAME.BLOG}?tag=${tag.slug}`}
+              className="h-fit shrink-0 truncate rounded-3xs bg-gray-1 px-1 py-0.5 text-xs font-normal text-gray-200 shadow-sm transition-all hover:bg-gray-5 hover:text-gray-500 dark:bg-gray-700 dark:hover:bg-gray-600 dark:hover:text-white"
+            >
+              {tag.title}
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

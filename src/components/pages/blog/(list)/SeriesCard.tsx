@@ -86,7 +86,6 @@ export default function SeriesCard({
     return (
       <BlogItem
         {...item}
-        date={item.createdAt}
         index={index}
         isLastItem={isLast}
         itemViewType={view}
@@ -120,7 +119,7 @@ export default function SeriesCard({
     >
       {!expandedInline && (
         <>
-          {grid && (
+          {grid && cover.visibility?.thumbnail !== false && (
             <div
               className="pointer-events-none absolute inset-x-0 top-0 aspect-video"
               aria-hidden

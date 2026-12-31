@@ -6,7 +6,7 @@ import { getBlogDetail } from "@/services/api/blog/[id].server";
 import { PostDetailResponseDto } from "@/types/dto/blog/[id]";
 import { isAxiosError } from "axios";
 import { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { blogPosting, postAlternates, type BlogLocale } from "@/utils/blogSeo";
 
@@ -122,7 +122,7 @@ export default async function BlogDetail({ params }: BlogDetailPageProps) {
     console.log("catch");
 
     if (err instanceof Error) {
-      console.log("err", err.message);
+      if ("status" in err && err.status === 404) notFound();
       if ("status" in err && (err.status === 401 || err.status === 403)) {
         redirect(PATHNAME.BLOG + "?error=unauthorized");
       }

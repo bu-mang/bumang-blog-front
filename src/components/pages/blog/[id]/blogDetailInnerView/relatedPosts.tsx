@@ -132,52 +132,11 @@ function RelatedAndAdjacentPostInner({ id }: RelatedPostInnerProps) {
         </div>
 
         {relatedPosts.length > 0 ? (
-          relatedPosts.map(
-            (
-              {
-                id,
-                title,
-                previewText,
-                createdAt,
-                categoryLabel,
-                groupLabel,
-                tags,
-                author,
-                authorRole,
-                thumbnailUrl,
-                readPermisson,
-                view,
-                categorySlug,
-                groupSlug,
-              },
-              index,
-            ) => {
-              return (
-                <div className="group col-span-full md:col-span-3" key={id}>
-                  <BlogItem
-                    index={index}
-                    key={id}
-                    id={id}
-                    title={title}
-                    previewText={previewText}
-                    author={author}
-                    // category & group
-                    groupLabel={groupLabel}
-                    categoryLabel={categoryLabel}
-                    groupSlug={groupSlug}
-                    categorySlug={categorySlug}
-                    tags={tags}
-                    date={createdAt}
-                    thumbnailUrl={thumbnailUrl}
-                    readPermisson={readPermisson}
-                    view={view}
-                    itemViewType="thumbnail"
-                    authorRole={authorRole}
-                  />
-                </div>
-              );
-            },
-          )
+          relatedPosts.map((item, index) => (
+            <div className="group col-span-full md:col-span-3" key={item.id}>
+              <BlogItem {...item} index={index} itemViewType="thumbnail" />
+            </div>
+          ))
         ) : (
           <div
             className={
