@@ -146,6 +146,10 @@
   inset: var(--outer-top) 0 var(--outer-bottom) auto;
 }
 
+:global([data-badge-style="NOTCH"][data-badge-position^="TOP_"]) .badge > * {
+  transform: translateY(-2px);
+}
+
 :global([data-badge-style="NOTCH"][data-badge-position^="BOTTOM_"]) .badge {
   --top: auto;
   --bottom: -1px;
