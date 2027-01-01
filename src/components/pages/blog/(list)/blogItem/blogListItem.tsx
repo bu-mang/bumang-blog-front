@@ -8,9 +8,11 @@ import { formatViewCount } from "@/utils/formatViewCount";
 import { useTranslations } from "next-intl";
 import { format } from "date-fns";
 import { Link } from "@/i18n/navigation";
-import { LuEye, LuLockKeyhole, LuMoveRight } from "react-icons/lu";
+import { LuEye, LuMoveRight } from "react-icons/lu";
 
 export default function BlogListItem({
+  thumbnailBadge,
+  draftStatus,
   index,
   title,
   previewText,
@@ -87,18 +89,6 @@ export default function BlogListItem({
               {formatViewCount(view, t("viewsUnderTen"))}
             </span>
           )}
-
-          {bodyLevel !== "public" && (
-            <div className="ml-1.5 flex items-center gap-0.5 transition-colors group-hover:text-destructive">
-              <LuLockKeyhole
-                size={10}
-                className="transition-colors group-hover:text-destructive dark:text-gray-100"
-              />
-              <span className="text-xs font-normal capitalize text-muted-foreground transition-colors group-hover:text-destructive dark:text-gray-100">
-                {bodyLevel}
-              </span>
-            </div>
-          )}
         </div>
 
         {/* TAGS */}
@@ -119,13 +109,16 @@ export default function BlogListItem({
       </div>
 
       {/* IMAGE */}
-      <div className="relative flex aspect-video w-1/3 max-w-[240px] shrink-0 cursor-pointer items-center overflow-hidden rounded-lg bg-secondary">
+      <div className="relative flex aspect-video w-1/3 min-w-[120px] max-w-[240px] shrink-0 cursor-pointer items-center overflow-hidden [container-type:inline-size]">
         <BlogItemImage
           index={index}
+          draftStatus={draftStatus}
+          bodyLevel={bodyLevel}
           thumbnailUrl={thumbnailUrl}
           groupSlug={groupSlug}
           hideThumbnail={hideThumbnail}
         />
+        {thumbnailBadge}
       </div>
     </Link>
   );

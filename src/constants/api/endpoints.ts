@@ -10,6 +10,8 @@ export const END_POINTS = {
   // USER
   GET_USER_PROFILE: "/users/me",
 
+  APPEARANCE: "/appearance",
+
   // BLOG
   GET_GROUP_CATEGORY_MENU_TREE: "/categories/groups/menu",
   GET_ALL_TAGS: "/tags",

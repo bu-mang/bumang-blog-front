@@ -587,7 +587,7 @@
     "seriesError": "회차를 불러오지 못했습니다.",
     "seriesRetry": "다시 시도",
     "seriesHide": "접기",
-    "seriesPart": "{number}화",
+    "seriesPart": "{number}편",
     "viewsUnderTen": "10회 미만",
     "noPost": {
       "title": "죄송합니다. 포스트를 찾을 수 없어요.",

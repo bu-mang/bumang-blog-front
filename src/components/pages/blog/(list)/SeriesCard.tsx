@@ -11,6 +11,7 @@ import type { SeriesLayout } from "@/constants/blogSeries";
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
 import { cn } from "@/utils/cn";
 import BlogItem from "./blogItem";
+import styles from "./blogItem/CardBadge.module.css";
 
 interface Props {
   cover: PostListItemType;
@@ -41,6 +42,15 @@ export default function SeriesCard({
   const { seriesId } = cover;
   const restoredTop = useRef<number | undefined>(undefined);
   useEffect(() => {
+    if (
+      process.env.NODE_ENV === "development" &&
+      seriesId &&
+      location.hash === `#series-${seriesId}`
+    ) {
+      setOpen(true);
+      toggle.current?.scrollIntoView({ block: "center" });
+      return;
+    }
     const saved = history.state?.blogFeed;
     if (!seriesId || total < 2 || saved?.href !== location.href) return;
     const top = saved.expanded[seriesId];
@@ -82,7 +92,12 @@ export default function SeriesCard({
     return () => observer.disconnect();
   }, [inline, open, episodes, grid]);
 
-  function post(item: PostListItemType, compact = false, isLast = last) {
+  function post(
+    item: PostListItemType,
+    compact = false,
+    isLast = last,
+    part?: number,
+  ) {
     return (
       <BlogItem
         {...item}
@@ -90,6 +105,18 @@ export default function SeriesCard({
         isLastItem={isLast}
         itemViewType={view}
         compact={compact}
+        thumbnailBadge={
+          inline && part ? (
+            <span
+              className={cn(
+                styles.series,
+                "pointer-events-none bg-black/75 font-semibold tabular-nums",
+              )}
+            >
+              {t("seriesPart", { number: part })}
+            </span>
+          ) : undefined
+        }
       />
     );
   }
@@ -113,8 +140,10 @@ export default function SeriesCard({
     <section
       className={cn(
         "relative min-w-0 self-start",
-        expandedInline &&
+        expandedInline && [
+          styles.expanded,
           "col-span-full rounded-xl border bg-secondary/30 p-3 md:p-5",
+        ],
       )}
     >
       {!expandedInline && (
@@ -154,11 +183,14 @@ export default function SeriesCard({
           )}
           {post(cover)}
           {grid && (
-            <div className="pointer-events-none absolute inset-x-0 top-0 aspect-video">
+            <div className="pointer-events-none absolute inset-x-0 top-0 aspect-video [container-type:inline-size]">
               <button
                 type="button"
                 {...trigger}
-                className="pointer-events-auto absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-black/80 px-2 py-1 text-xs font-normal text-white hover:bg-black"
+                className={cn(
+                  styles.series,
+                  "pointer-events-auto flex min-h-6 items-center gap-1 bg-black/80 font-normal hover:bg-black",
+                )}
               >
                 <LuLayers aria-hidden />
                 {t("seriesCount", { count })}
@@ -233,12 +265,7 @@ export default function SeriesCard({
             >
               {episodes.map((item, i) => (
                 <li key={item.id} className="min-w-0">
-                  {inline && (
-                    <div className="mb-1 pt-2 text-xs font-medium text-muted-foreground">
-                      {t("seriesPart", { number: item.episode ?? i + 1 })}
-                    </div>
-                  )}
-                  {post(item, !inline, i === count - 1)}
+                  {post(item, !inline, i === count - 1, item.episode ?? i + 1)}
                 </li>
               ))}
             </ol>

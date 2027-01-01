@@ -66,23 +66,23 @@ function resolveServerUrl(url: string): { url: string; internal: boolean } {
   return { url, internal: false };
 }
 
-// lib/serverFetch.ts
-export default async function serverFetch<T>(
-  url: string,
-  options: RequestInit & { skipAuth?: boolean } = {},
-): Promise<T> {
-  const { skipAuth, ...fetchOptions } = options;
-  const target = resolveServerUrl(url);
+// shared는 모든 독자에게 같은 GET 전용이다. skipAuth는 감사용 헤더를 보존한다.
+type FetchOptions =
+  | (RequestInit & { scope?: "visitor"; skipAuth?: boolean })
+  | (Pick<RequestInit, "next" | "signal" | "cache"> & { scope: "shared" });
 
-  // 헤더 설정
-  let headersToUse: Headers;
-  if (fetchOptions.headers instanceof Headers) {
-    headersToUse = new Headers(fetchOptions.headers);
-  } else if (fetchOptions.headers) {
-    headersToUse = new Headers(fetchOptions.headers);
-  } else {
-    headersToUse = new Headers();
+function requestOptions(
+  target: ReturnType<typeof resolveServerUrl>,
+  options: FetchOptions,
+): RequestInit {
+  if (options.scope === "shared") {
+    // 쿠키·방문자 헤더를 읽지 않고, 캐시 키에 섞이지 않을 옵션만 전달한다.
+    const { next, signal, cache } = options;
+    return { next, signal, cache, credentials: "omit" };
   }
+
+  const { scope, skipAuth, ...fetchOptions } = options;
+  const headersToUse = new Headers(fetchOptions.headers);
 
   // 방문자 신원 헤더를 그대로 이어 넘긴다(호출부가 명시한 값이 있으면 그쪽 우선).
   // headers()는 요청 스코프 밖(정적 생성 등)에서 던질 수 있으므로 실패해도 그냥 넘어간다.
@@ -127,13 +127,15 @@ export default async function serverFetch<T>(
     }
   }
 
-  const finalOptions = {
-    ...fetchOptions,
-    headers: headersToUse,
-  };
+  return { ...fetchOptions, headers: headersToUse };
+}
 
-  // 초기 요청
-  let response = await fetch(target.url, finalOptions);
+export default async function serverFetch<T>(
+  url: string,
+  options: FetchOptions = {},
+): Promise<T> {
+  const target = resolveServerUrl(url);
+  const response = await fetch(target.url, requestOptions(target, options));
 
   if (!response.ok) {
     // body는 한 번만 읽을 수 있다. json()이 실패한 뒤 text()를 부르면 "Body is unusable"

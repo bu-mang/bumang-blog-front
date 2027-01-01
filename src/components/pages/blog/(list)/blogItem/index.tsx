@@ -16,6 +16,7 @@ import BlogThumbnailItem from "./blogThumbnailItem";
 
 interface BlogItemProps extends PostListItemType {
   compact?: boolean;
+  thumbnailBadge?: React.ReactNode;
   index: number;
   itemViewType: "thumbnail" | "list";
   size?: "lg" | "sm";
@@ -43,6 +44,7 @@ const BlogItem = ({
   compact,
   episode,
   draftStatus,
+  thumbnailBadge,
   index,
   title,
   previewText,
@@ -116,17 +118,11 @@ const BlogItem = ({
   }
 
   const commonProps = {
+    thumbnailBadge,
+    draftStatus,
     index,
     id,
-    title: (
-      <>
-        <DraftStatusBadge
-          status={draftStatus}
-          className="mr-1.5 align-middle"
-        />
-        {displayTitle}
-      </>
-    ),
+    title: displayTitle,
     previewText: showPreview ? (
       previewText
     ) : (

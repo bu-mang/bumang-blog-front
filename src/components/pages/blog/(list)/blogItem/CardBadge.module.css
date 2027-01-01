@@ -1,0 +1,219 @@
+.badge,
+.series {
+  --offset: 8px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 24px;
+  white-space: nowrap;
+  color: white;
+}
+
+.series {
+  position: absolute;
+  right: var(--offset);
+  bottom: var(--offset);
+}
+
+.badge {
+  --space: 14px;
+  --round: 13px;
+  --cut: 12px;
+  --draft: #ffdf88;
+  --ready: #a5ddff;
+  position: relative;
+  margin: var(--offset);
+  margin-right: auto;
+  height: 24px;
+  background: #121723ce;
+  backdrop-filter: blur(5px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  gap: 5px;
+}
+
+.badge,
+.access {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  line-height: 1;
+}
+
+.access {
+  gap: 4px;
+}
+
+.divider {
+  width: 1px;
+  height: 1em;
+  margin-inline: 2px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.access > span[aria-hidden],
+.badge [data-status] {
+  text-box: trim-both cap alphabetic;
+  padding-top: 1px;
+}
+
+.badge [data-status="DRAFT"] {
+  color: var(--draft);
+}
+
+.badge [data-status="READY"] {
+  color: var(--ready);
+}
+
+/* 노치 위아래를 바꿀 때 바깥으로 뻗는 두 곡선의 원점도 함께 뒤집는다. */
+:global([data-badge-style="NOTCH"]) .badge {
+  --surface: var(--badge-surface, hsl(var(--background)));
+  --draft: var(--notch-draft, #945607);
+  --ready: var(--notch-ready, #07547d);
+  /* 16:9 이미지가 소수 픽셀에 걸려도 경계에서 원본 색이 비치지 않게 1px 겹친다. */
+  --top: -1px;
+  --bottom: auto;
+  --outer-top: calc(100% - 1px);
+  --outer-bottom: auto;
+  --bleed: -1px;
+  --origin-y: bottom;
+  --radius-l: var(--round);
+  --radius-r: var(--round);
+  margin: 0;
+  padding-inline: var(--space);
+  height: 28px;
+  border-radius: 0 0 var(--radius-r) var(--radius-l);
+  color: hsl(var(--foreground));
+  background: var(--surface);
+  box-shadow: 0 var(--bleed) var(--surface);
+  backdrop-filter: none;
+  gap: 4px;
+}
+
+:global([data-badge-style="NOTCH"]) .badge::before,
+:global([data-badge-style="NOTCH"]) .badge::after {
+  content: "";
+  position: absolute;
+  top: var(--top);
+  bottom: var(--bottom);
+  width: var(--cut);
+  height: var(--cut);
+  background: radial-gradient(
+    circle at var(--origin-x) var(--origin-y),
+    transparent calc(var(--cut) - 0.5px),
+    var(--surface) var(--cut)
+  );
+}
+
+.badge::before {
+  --origin-x: left;
+  right: calc(100% - 1px);
+}
+
+.badge::after {
+  --origin-x: right;
+  left: calc(100% - 1px);
+}
+
+:global([data-badge-style="NOTCH"][data-badge-position$="_CENTER"]) .badge {
+  /* 가운데에서는 양옆의 곡선이 모두 이미지 안에 들어간다. */
+  --cut: clamp(5px, 5cqi - 2px, 12px);
+  margin-inline: auto;
+}
+
+:global([data-badge-style="NOTCH"][data-badge-position$="_LEFT"]) .badge {
+  --radius-l: 0px;
+  margin-right: auto;
+  padding-left: calc(var(--space) - 4px);
+}
+
+:global([data-badge-style="NOTCH"][data-badge-position$="_LEFT"])
+  .badge::before {
+  --origin-x: right;
+  inset: var(--outer-top) auto var(--outer-bottom) 0;
+}
+
+:global([data-badge-style="NOTCH"][data-badge-position$="_RIGHT"]) .badge {
+  --radius-r: 0px;
+  padding-right: calc(var(--space) + 4px);
+}
+
+:global([data-badge-style="NOTCH"][data-badge-position$="_RIGHT"])
+  .badge::after {
+  --origin-x: left;
+  inset: var(--outer-top) 0 var(--outer-bottom) auto;
+}
+
+:global([data-badge-style="NOTCH"][data-badge-position^="BOTTOM_"]) .badge {
+  --top: auto;
+  --bottom: -1px;
+  --outer-top: auto;
+  --outer-bottom: calc(100% - 1px);
+  --bleed: 1px;
+  --origin-y: top;
+  align-self: flex-end;
+  border-radius: var(--radius-l) var(--radius-r) 0 0;
+}
+
+:global([data-badge-style="NOTCH"][data-badge-position^="BOTTOM_"]) .series {
+  top: var(--offset);
+  bottom: auto;
+}
+
+:global(.dark) .badge {
+  --notch-draft: #ffdf88;
+  --notch-ready: #a5ddff;
+}
+
+@supports (color: color-mix(in srgb, white, black)) {
+  .expanded {
+    --badge-surface: color-mix(
+      in srgb,
+      hsl(var(--secondary)) 30%,
+      hsl(var(--background))
+    );
+  }
+}
+
+/* 목록, 연관 글, 펼친 시리즈는 같은 화면에서도 이미지 폭이 다르다. */
+@container (max-width: 168px) {
+  .series,
+  .badge {
+    --offset: 4px;
+    font-size: min(10px, 8.5cqi);
+    line-height: 18px;
+    padding-inline: 4px;
+    border-radius: 4px;
+  }
+
+  .badge {
+    --space: 9px;
+    --round: 9px;
+    --cut: 7px;
+    height: 18px;
+    line-height: 1;
+  }
+
+  :global([data-badge-style="NOTCH"]) .badge {
+    height: 22px;
+  }
+
+  .access,
+  .badge,
+  :global([data-badge-style="NOTCH"]) .badge {
+    gap: 2px;
+  }
+
+  .divider {
+    margin-inline: 1px;
+  }
+}
+
+@container (max-width: 132px) {
+  .badge {
+    --space: 6px;
+    --cut: 5px;
+  }
+}

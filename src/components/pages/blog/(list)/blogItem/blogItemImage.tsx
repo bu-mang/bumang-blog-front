@@ -1,22 +1,41 @@
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
 import Image from "next/image";
-import { LuLockKeyhole } from "react-icons/lu";
+import { LuImageOff } from "react-icons/lu";
+import CardBadge from "./CardBadge";
 import type { BlogCardProps } from "./index";
 
-type Props = Pick<
+type ImageProps = Pick<
   BlogCardProps,
   "index" | "thumbnailUrl" | "groupSlug" | "hideThumbnail"
 > & {
   grid?: boolean;
 };
 
+type Props = ImageProps & Pick<BlogCardProps, "draftStatus" | "bodyLevel">;
+
 export default function BlogItemImage({
+  draftStatus,
+  bodyLevel,
+  ...image
+}: Props) {
+  return (
+    <>
+      {/* 노치까지 함께 잘라내면 둥근 모서리에 가느다란 이미지 테두리가 남는다. */}
+      <div className="absolute inset-0 overflow-hidden rounded-lg bg-secondary">
+        <Thumbnail {...image} />
+      </div>
+      <CardBadge bodyLevel={bodyLevel} draftStatus={draftStatus} />
+    </>
+  );
+}
+
+function Thumbnail({
   index,
   thumbnailUrl,
   groupSlug,
   hideThumbnail,
   grid,
-}: Props) {
+}: ImageProps) {
   // 이미지 자체가 없는 경우와 구분한다. 비공개 썸네일에는 그룹별 기본 이미지도 쓰지 않는다.
   if (hideThumbnail) {
     return (
@@ -24,7 +43,7 @@ export default function BlogItemImage({
         aria-hidden="true"
         className="absolute inset-0 grid place-items-center bg-muted text-muted-foreground"
       >
-        <LuLockKeyhole className="size-6" />
+        <LuImageOff className="size-6" />
       </div>
     );
   }

@@ -8,9 +8,11 @@ import { formatViewCount } from "@/utils/formatViewCount";
 import { useTranslations } from "next-intl";
 import { format } from "date-fns";
 import { Link } from "@/i18n/navigation";
-import { LuEye, LuLockKeyhole, LuMoveRight } from "react-icons/lu";
+import { LuEye, LuMoveRight } from "react-icons/lu";
 
 export default function BlogThumbnailItem({
+  thumbnailBadge,
+  draftStatus,
   index,
   title,
   previewText,
@@ -40,14 +42,17 @@ export default function BlogThumbnailItem({
       {/* 이미지·제목·본문 → 글로 이동 */}
       <Link href={"/blog/" + id} className="block" onClick={handleNavigate}>
         {/* IMAGE */}
-        <div className="relative aspect-video w-full cursor-pointer overflow-hidden rounded-lg bg-secondary">
+        <div className="relative aspect-video w-full cursor-pointer overflow-hidden [container-type:inline-size]">
           <BlogItemImage
             index={index}
+            draftStatus={draftStatus}
+            bodyLevel={bodyLevel}
             thumbnailUrl={thumbnailUrl}
             groupSlug={groupSlug}
             hideThumbnail={hideThumbnail}
             grid
           />
+          {thumbnailBadge}
         </div>
 
         {/* TITLE */}
@@ -90,12 +95,7 @@ export default function BlogThumbnailItem({
             )}
           </span>
         )}
-        <div
-          className={cn(
-            "flex flex-wrap items-center gap-1",
-            bodyLevel === "public" && "justify-between",
-          )}
-        >
+        <div className="flex flex-wrap items-center justify-between gap-1">
           {(formattedDate || view != null) && (
             <div className="flex items-center gap-1.5">
               {formattedDate && (
@@ -118,22 +118,11 @@ export default function BlogThumbnailItem({
             </div>
           )}
 
-          {/* 잠금 */}
-          {bodyLevel === "public" ? (
+          {bodyLevel === "public" && (
             <LuMoveRight
               size={10}
               className="animate-arrow text-gray-200 opacity-0 transition-all duration-500 group-hover:opacity-100"
             />
-          ) : (
-            <div className="flex items-center gap-0.5 transition-colors group-hover:text-destructive">
-              <LuLockKeyhole
-                size={10}
-                className="my-1.5 text-gray-200 transition-colors group-hover:text-destructive"
-              />
-              <span className="capitalize transition-colors group-hover:text-destructive">
-                {bodyLevel}
-              </span>
-            </div>
           )}
         </div>
       </div>

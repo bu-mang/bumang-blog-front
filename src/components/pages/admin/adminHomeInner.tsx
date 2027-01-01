@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ScrollText, Users, ChevronRight } from "lucide-react";
+import { PanelsTopLeft, ScrollText, Users, ChevronRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,6 +15,12 @@ type AdminSection = {
 
 // 새 어드민 페이지를 추가하면 여기에 한 줄만 더하면 홈에 자동 노출된다.
 const SECTIONS: AdminSection[] = [
+  {
+    href: "/admin/appearance",
+    title: "외관 설정",
+    description: "글 카드의 배지 모양과 노치 위치를 설정합니다.",
+    icon: PanelsTopLeft,
+  },
   {
     href: "/admin/groups",
     title: "유저 그룹",
