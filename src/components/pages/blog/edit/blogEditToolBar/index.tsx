@@ -14,11 +14,9 @@ import {
 } from "@/components/common";
 import { useRouter } from "@/i18n/navigation";
 import { GroupType, CategoryType } from "@/types";
-import DraftController from "./draftController";
-import { PublishDrawer } from "@/components/pages/blog/edit/blogEditToolBar/publishDrawer";
+import { EditorPanel } from "./EditorPanel";
 import { useTranslations } from "next-intl";
 import { editorReturnPath } from "@/hooks/usePageLeavePrevent";
-import { useTheme } from "next-themes";
 import { useBlogEditorContext } from "@/contexts/BlogEditorContext";
 
 const BlogEditorToolBar = () => {
@@ -32,14 +30,11 @@ const BlogEditorToolBar = () => {
     selectedTags,
     unselectedTags,
     handleSwitchTags,
-    // saveStatus,
-    // lastSavedAt,
   } = useBlogEditorContext();
 
   // i18n
   const t = useTranslations("blogEdit");
   const [mounted, setMounted] = useState(false);
-  const { setTheme } = useTheme();
 
   useEffect(() => {
     setMounted(true);
@@ -88,57 +83,6 @@ const BlogEditorToolBar = () => {
     if (window.history.state?.blogEditGuard) router.back();
     else router.replace(editorReturnPath());
   };
-
-  /**
-   * @Auto-save_상태_포맷팅
-   */
-  // const formatSaveTime = (date: Date | null | undefined) => {
-  //   if (!date) return "";
-
-  //   const now = new Date();
-  //   const diff = Math.floor((now.getTime() - date.getTime()) / 1000); // 초 단위
-
-  //   if (diff < 60) {
-  //     return t("header.autoSave.justNow");
-  //   } else if (diff < 3600) {
-  //     const minutes = Math.floor(diff / 60);
-  //     return t("header.autoSave.minutesAgo", { minutes });
-  //   } else {
-  //     const hours = Math.floor(diff / 3600);
-  //     return t("header.autoSave.hoursAgo", { hours });
-  //   }
-  // };
-
-  // const renderAutoSaveStatus = () => {
-  //   if (!saveStatus || saveStatus === "idle") return null;
-
-  //   const statusConfig = {
-  //     saving: {
-  //       icon: <LoaderIcon className="h-3 w-3 animate-spin text-gray-400" />,
-  //       text: t("header.autoSave.saving"),
-  //       color: "text-gray-400",
-  //     },
-  //     saved: {
-  //       icon: <CheckIcon className="h-3 w-3 text-green-500" />,
-  //       text: formatSaveTime(lastSavedAt),
-  //       color: "text-gray-400",
-  //     },
-  //     error: {
-  //       icon: <AlertCircleIcon className="h-3 w-3 text-red-500" />,
-  //       text: t("header.autoSave.error"),
-  //       color: "text-red-500",
-  //     },
-  //   };
-
-  //   const config = statusConfig[saveStatus];
-
-  //   return (
-  //     <div className="flex items-center gap-1.5 text-xs">
-  //       {config.icon}
-  //       <span className={config.color}>{config.text}</span>
-  //     </div>
-  //   );
-  // };
 
   return (
     <div className="fixed left-0 top-0 z-10 flex h-14 w-full border-b-[1px] border-gray-5 bg-background shadow-sm max-lg:h-auto max-lg:flex-wrap max-lg:pt-1">
@@ -192,18 +136,9 @@ const BlogEditorToolBar = () => {
         />
       </div>
 
-      {/* AUTO-SAVE STATUS */}
-      {/* <div className="flex items-center px-4">
-        {renderAutoSaveStatus()}
-      </div> */}
-
       {/* RIGHT MODULE */}
       <div className="flex flex-1 items-center justify-end pr-1 sm:pr-4">
-        <DraftController className="ml-2" />
-        <Divider className="ml-3" />
-
-        {/* 발행 버튼 */}
-        <PublishDrawer />
+        <EditorPanel />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { TagCompactType } from "@/types/tag";
 import { RoleType } from "@/types/user";
+import type { DraftStatus } from "@/services/api/blog/drafts";
 import type { AccessLevel, PostVisibilityFlags } from "@/utils/postVisibility";
 
 export interface PaginatedResponseDto<T> {
@@ -22,6 +23,7 @@ export interface PostListFilter {
 
 export interface PostListItemType {
   id: number;
+  draftStatus?: DraftStatus | null;
   /** 서버가 이번 독자에게 허용한 항목. 이전 응답은 제목·미리보기 마스킹을 유지한다. */
   visibility?: PostVisibilityFlags;
   seriesCount?: number | null;

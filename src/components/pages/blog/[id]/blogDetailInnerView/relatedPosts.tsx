@@ -12,6 +12,7 @@ import BlogItem, { BlogItemFallback } from "../../(list)/blogItem";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LuCircleAlert } from "react-icons/lu";
 import { useTranslations } from "next-intl";
+import DraftStatusBadge from "@/components/pages/blog/DraftStatusBadge";
 
 interface RelatedPostInnerProps {
   id: number;
@@ -100,6 +101,10 @@ function RelatedAndAdjacentPostInner({ id }: RelatedPostInnerProps) {
             </div>
 
             <div className="w-full max-w-64 truncate text-left font-medium group-hover:underline">
+              <DraftStatusBadge
+                status={adjacentPosts.next.draftStatus}
+                className="mr-1.5 align-middle"
+              />
               {adjacentPosts.next.title}
             </div>
           </Link>
@@ -119,6 +124,10 @@ function RelatedAndAdjacentPostInner({ id }: RelatedPostInnerProps) {
             </div>
 
             <div className="max-w-64 truncate text-right font-medium group-hover:underline">
+              <DraftStatusBadge
+                status={adjacentPosts.previous.draftStatus}
+                className="mr-1.5 align-middle"
+              />
               {adjacentPosts.previous.title}
             </div>
           </Link>

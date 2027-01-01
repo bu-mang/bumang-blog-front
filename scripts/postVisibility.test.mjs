@@ -13,6 +13,7 @@ import {
   listPost,
   isPostAccess,
   publicDraftAccess,
+  readerDraftBadge,
   revisionPost,
   effectiveLevel,
   needsExcerptReview,
@@ -29,6 +30,18 @@ const visible = Object.fromEntries(visibilityFields.map((key) => [key, true]));
 const everyone = Array(9).fill("public");
 const publicPost = visibilityPreset("public");
 const hidden = visibilityPreset("hidden");
+
+test("독자에게는 작성 중·발행 대기만 표시하고, 발행 완료와 미지정은 일반 글로 보인다", () => {
+  const states = [undefined, null, "DRAFT", "READY", "PUBLISHED"];
+  assert.deepEqual(
+    states.map((s) => readerDraftBadge(s, true)),
+    [null, null, "작성 중", "발행 대기", null],
+  );
+  assert.deepEqual(
+    states.map((s) => readerDraftBadge(s, false)),
+    [null, null, "Draft", "Ready", null],
+  );
+});
 
 test("4개 프리셋이 본문 포함 9개 행을 모두 채우며 프리셋 이름은 저장하지 않는다", () => {
   assert.deepEqual(accessRows, [
@@ -244,6 +257,30 @@ test("전환 중인 API는 같은 최종 본문 등급의 별칭만 허용하고
     }).postAccess,
     undefined,
   );
+});
+
+test("글 표시를 선택해도 목록과 상세의 열람 권한은 유지한다", () => {
+  const item = {
+    bodyLevel: "member",
+    visibility: { ...visible, title: false, preview: false },
+  };
+  for (const read of [listPost, detailPost]) {
+    const original = read(item);
+    assert.equal("draftStatus" in original, false);
+    for (const draftStatus of [null, "DRAFT", "READY", "PUBLISHED"]) {
+      assert.deepEqual(read({ ...item, draftStatus }), {
+        ...original,
+        draftStatus,
+      });
+    }
+    assert.deepEqual(read({ ...item, draftStatus: "unknown" }), {
+      ...original,
+      draftStatus: null,
+    });
+    assert.throws(() =>
+      read({ ...item, draftStatus: "PUBLISHED", bodyLevel: "bad" }),
+    );
+  }
 });
 
 test("구형 목록·상세·판본 응답도 같은 내부 권한으로 변환하고 편집용 원본을 분리한다", () => {

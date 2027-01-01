@@ -33,6 +33,14 @@ export const END_POINTS = {
   },
 
   // BLOG/EDIT
+  POST_DRAFTS: "/post-drafts",
+  POST_DRAFT_SCHEMA: "/post-drafts/schema",
+  CURRENT_POST_DRAFT: (postId: number) => `/post-drafts/current/${postId}`,
+  POST_DRAFT: (id: string) => `/post-drafts/${encodeURIComponent(id)}`,
+  DRAFT_CHECKPOINTS: (id: string) =>
+    `/post-drafts/${encodeURIComponent(id)}/checkpoints`,
+  PUBLISH_DRAFT: (id: string) =>
+    `/post-drafts/${encodeURIComponent(id)}/publish`,
   GET_POST_SERIES: "/posts/series",
   POST_CREATE_POST: "/posts",
   POST_IMAGE_PRESIGNED_URL: "/s3/presigned-url",

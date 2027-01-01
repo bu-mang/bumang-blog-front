@@ -1,4 +1,5 @@
 import type { PostListItemType } from "@/types/dto/blog/(list)";
+import type { DraftStatus } from "@/services/api/blog/drafts";
 import type { PostDetailResponseDto } from "@/types/dto/blog/[id]";
 import type { Revision } from "@/utils/postRevisions";
 
@@ -266,12 +267,27 @@ interface WireAccess {
   postAccess?: unknown;
 }
 
-export type WireListPost = Omit<PostListItemType, "bodyLevel"> & WireAccess;
+interface WirePost extends WireAccess {
+  draftStatus?: unknown;
+}
+
+// 편집용 원본 값은 유지하고 독자 화면에서만 진행 중인 두 상태를 표시한다.
+export function readerDraftBadge(
+  status: DraftStatus | null | undefined,
+  ko: boolean,
+) {
+  if (status === "DRAFT") return ko ? "작성 중" : "Draft";
+  if (status === "READY") return ko ? "발행 대기" : "Ready";
+  return null;
+}
+
+export type WireListPost = Omit<PostListItemType, "bodyLevel" | "draftStatus"> &
+  WirePost;
 export type WireDetailPost = Omit<
   PostDetailResponseDto,
-  "bodyLevel" | "postAccess"
+  "bodyLevel" | "postAccess" | "draftStatus"
 > &
-  WireAccess;
+  WirePost;
 export type WireRevision = Omit<Revision, "postAccess"> & WireAccess;
 
 function validFlags(flags: unknown): flags is PostVisibilityFlags {
@@ -317,6 +333,18 @@ function stripAccess<T extends WireAccess>(source: T) {
   return content;
 }
 
+// 글 표시가 없는 구형 응답과 모르는 배지 값도 기존 읽기 권한을 그대로 적용한다.
+function postContent<T extends WirePost>(source: T) {
+  const { draftStatus, ...content } = stripAccess(source);
+  if (draftStatus === undefined) return content;
+  const value: unknown = draftStatus;
+  const badge: DraftStatus | null =
+    value === "DRAFT" || value === "READY" || value === "PUBLISHED"
+      ? value
+      : null;
+  return { ...content, draftStatus: badge };
+}
+
 const publicFields: PostVisibilityFlags = {
   listed: true,
   title: true,
@@ -340,7 +368,7 @@ export function listPost(source: WireListPost): PostListItemType {
     throw Error("Invalid list access");
   const visibility =
     source.visibility ?? (bodyLevel === "public" ? publicFields : undefined);
-  return { ...stripAccess(source), bodyLevel, visibility };
+  return { ...postContent(source), bodyLevel, visibility };
 }
 
 export function detailPost(source: WireDetailPost): PostDetailResponseDto {
@@ -362,7 +390,7 @@ export function detailPost(source: WireDetailPost): PostDetailResponseDto {
         !(record(source.postVisibility) && "version" in source.postVisibility)
       ? publicFields
       : undefined;
-  const post = { ...stripAccess(source), bodyLevel, publicVisibility };
+  const post = { ...postContent(source), bodyLevel, publicVisibility };
   if (!source.blockAudienceMap || !source.editVersion) return post;
   const postAccess = restorePostAccess(
     legacy ? source : { postAccess: source.postAccess, bodyLevel },

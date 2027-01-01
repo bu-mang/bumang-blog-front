@@ -1,18 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
-import { LuPlaneTakeoff as PublishPlaneIcon } from "react-icons/lu";
-import { getButtonColorStyle } from "@/utils/styles/filButtonManager";
+import { DialogClose } from "@/components/ui/dialog";
 import {
   canAssignAccess,
   effectiveLevel,
@@ -25,15 +14,11 @@ import { cn } from "@/utils/cn";
 import { toast } from "react-toastify";
 import { leaveSavedEditor } from "@/hooks/usePageLeavePrevent";
 import { useRouter, useSearchParams } from "next/navigation";
-import { seriesPayload, type SeriesChange } from "./seriesDraft";
+import { seriesPayload } from "./seriesDraft";
 import { SeriesField, seriesKey } from "./SeriesField";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
-import {
-  postCreatePost,
-  patchUpdatePost,
-  postUploadExternalImage,
-} from "@/services/api/blog/edit";
+import { postUploadExternalImage } from "@/services/api/blog/edit";
 import { isAxiosError } from "axios";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEditStore } from "@/store/edit";
@@ -41,8 +26,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { imageIdentity, thumbnailSelection } from "@/utils/thumbnailSelection";
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { CreatePostDto } from "@/types/dto/blog/edit";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { DraftDocument } from "@/services/api/blog/drafts";
 import { useLocale, useTranslations } from "next-intl";
 import { RevisionFields } from "../RevisionFields";
 import {
@@ -56,7 +41,7 @@ import {
 } from "@/utils/postRevisions";
 import { useBlogEditorContext } from "@/contexts/BlogEditorContext";
 
-export function PublishDrawer() {
+export function PublishSettings() {
   // Context에서 모든 값 가져오기
   const {
     title,
@@ -71,18 +56,22 @@ export function PublishDrawer() {
     blockAudienceMap,
     revision,
     setRevision,
-    draftId,
+    serverDrafts,
+    setDraftStatus,
+    series,
+    setSeries,
+    thumbnailUrl: chosenThumbnail,
+    setThumbnailUrl,
   } = useBlogEditorContext();
+  const draftId = serverDrafts.id;
   const ko = useLocale() === "ko";
   const [reviewed, setReviewed] = useState(false);
   const restoring = !!revision.restoredFromId;
-  const [omitThumbnail, setOmitThumbnail] = useState(false);
+  const [omitThumbnail, setOmitThumbnail] = useState(chosenThumbnail === null);
   const metadata = revisionPayload(revision, reviewed);
 
   const readerPanel = useRef<HTMLElement>(null);
   const t = useTranslations("blogEdit.publish");
-  const { fillStyle: DarkFillStyle, textStyle: DarkTextStyle } =
-    getButtonColorStyle("dark");
 
   const { user } = useAuth();
   const editDraft = useEditStore((state) => state.editDraft);
@@ -98,11 +87,7 @@ export function PublishDrawer() {
       !editDraft?.postAccess ||
       !sameOrigin(revision, Number(queryId), editDraft.editVersion) ||
       !editDraft.blockAudienceMap);
-  const savedThumbnail = restoring
-    ? revision.thumbnailUrl
-    : queryId && String(editId) === queryId
-      ? editDraft?.thumbnailUrl
-      : undefined;
+  const savedThumbnail = chosenThumbnail;
   const [{ candidates, selected: selectedKey }, setSelection] = useState(() =>
     thumbnailSelection(savedThumbnail, []),
   );
@@ -119,13 +104,12 @@ export function PublishDrawer() {
   const [restrictedSample, setRestrictedSample] = useState(false);
   const [excerptReviewed, setExcerptReviewed] = useState(false);
 
-  const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [processingImages, setProcessingImages] = useState(false);
+  const [processingImages, setProcessingImages] = useState(true);
 
   useEffect(() => {
     setExcerptReviewed(false);
-  }, [draftId, open, postAccess, previewText, thumbnailUrl]);
+  }, [draftId, postAccess, previewText, thumbnailUrl]);
 
   const originalAccess = queryId ? editDraft?.postAccess : undefined;
   const exposed = (["preview", "thumbnail"] as const).filter(
@@ -155,18 +139,6 @@ export function PublishDrawer() {
 
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [series, setSeries] = useState<SeriesChange>();
-  useEffect(() => {
-    setSeries(undefined);
-    setReviewed(false);
-    setSelection(thumbnailSelection(savedThumbnail, []));
-    setOmitThumbnail(!!queryId && !savedThumbnail);
-  }, [queryId, restoring, draftId, savedThumbnail]);
-
-  // 생성(POST) 요청의 멱등 키. 자동 재시도/사용자 재클릭 시에도 동일한 키를 보내
-  // 백엔드가 중복 글을 만들지 않도록 한다. 한 번 만든 키는 일부러 리셋하지 않는다.
-  const createRequestIdRef = useRef<string | null>(null);
-
   // 성공 후 이동. router 전환이 실패하는 환경(오래 열어둔 탭에서 빌드 불일치 등)을
   // 대비해, 잠시 후에도 에디터에 그대로면 하드 네비게이션으로 폴백한다.
   const navigateAfterSuccess = useCallback(
@@ -198,7 +170,9 @@ export function PublishDrawer() {
       // 응답 자체가 없으면(timeout / 네트워크 단절) 서버엔 이미 반영됐을 수 있다.
       if (!error.response) {
         toast.error(
-          "응답이 지연되고 있어요. 변경사항이 저장됐을 수 있으니 블로그에서 확인해 주세요.",
+          ko
+            ? "응답이 지연되고 있어요. 변경사항이 저장됐을 수 있으니 블로그에서 확인해 주세요."
+            : "The server is slow to respond. Check your blog before trying again.",
         );
         console.error(
           "No response (timeout/network):",
@@ -218,33 +192,31 @@ export function PublishDrawer() {
       toast.error(errorMessage);
       console.error("Mutation error:", error.response.status);
     },
-    [queryClient],
+    [ko, queryClient],
   );
 
-  const postMutation = useMutation({
-    mutationFn: postCreatePost,
-    onSuccess: () => {
-      console.log("Post created successfully!");
-      toast.success("Post published successfully!");
-      navigateAfterSuccess(PATHNAME.BLOG);
+  const publication = useMutation({
+    mutationFn: (value: Partial<DraftDocument>) =>
+      serverDrafts.publish(value, reviewed),
+    onSuccess: ({ postId }) => {
+      toast.success(ko ? "발행했어요." : "Post published.");
+      navigateAfterSuccess(
+        queryId ? PATHNAME.BLOG + "/" + postId : PATHNAME.BLOG,
+      );
     },
-    onError: handleMutationError("Failed to publish post"),
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ queryId, ...rest }: CreatePostDto & { queryId: string }) =>
-      patchUpdatePost(queryId, rest),
-    onSuccess: (_data, variables) => {
-      console.log("Post updated successfully!");
-      toast.success("Post updated successfully!");
-      navigateAfterSuccess(PATHNAME.BLOG + `/${variables.queryId}`);
-    },
-    onError: handleMutationError("Failed to update post"),
+    onError: handleMutationError(
+      ko
+        ? "원고 저장 또는 발행에 실패했어요. 내 원고에서 저장 상태를 확인해 주세요."
+        : "Draft save or publication failed. Check My drafts.",
+    ),
   });
 
   const handleChangeThumbnailIndex = (value: -1 | 1) => {
     const selected = thumbnails[thumbnailIndex + value];
-    if (selected) setSelection({ candidates, selected });
+    if (selected) {
+      setSelection({ candidates, selected });
+      setThumbnailUrl(candidates.get(selected));
+    }
     setReviewed(false);
   };
 
@@ -275,33 +247,39 @@ export function PublishDrawer() {
 
     // 로그인을 안 했을 때
     if (!user?.role) {
-      toast.error("You didn't login.");
+      toast.error(
+        ko ? "로그인한 뒤 다시 시도해 주세요." : "Sign in and try again.",
+      );
       return;
     }
 
     // 카테고리 미선택 시
     if (categoryId === undefined) {
-      toast.error("Category and Group needed, Me!");
+      toast.error(
+        ko
+          ? "그룹과 카테고리를 선택해 주세요."
+          : "Choose a group and category.",
+      );
       return;
     }
 
     // 타이틀 미입력 시
     if (!trimmedTitle) {
-      toast.error("Write Some Title, Me!");
+      toast.error(ko ? "제목을 입력해 주세요." : "Enter a title.");
       return;
     }
 
     // 본문 미입력 시
     if (!serializedHTML || !trimmedPreviewText) {
-      toast.error("Write Some Contents, Me!");
+      toast.error(
+        ko ? "본문과 미리보기를 입력해 주세요." : "Enter the body and preview.",
+      );
       return;
     }
 
-    setIsLoading(true);
-
-    const payload: CreatePostDto = {
+    // 복원 확인은 현재 발행 요청에서만 유효하다. 원고에는 저장하지 않는다.
+    const payload: Partial<DraftDocument> = {
       ...seriesData,
-      ...metadata,
       title: trimmedTitle,
       content: serializedHTML,
       previewText: trimmedPreviewText,
@@ -311,21 +289,8 @@ export function PublishDrawer() {
       thumbnailUrl,
       blockAudienceMap: audienceForBlocks(trimmedContent, blockAudienceMap),
     };
-
-    // 성공 시 redirect / 에러 처리는 각 mutation의 onSuccess/onError 콜백에서 담당한다.
-    if (queryId) {
-      updateMutation.mutate({ queryId, ...payload });
-      return;
-    }
-
-    // 생성: 멱등 키를 최초 1회만 만들어 이후 재시도에도 동일하게 보낸다.
-    if (!createRequestIdRef.current) {
-      createRequestIdRef.current = crypto.randomUUID();
-    }
-    postMutation.mutate({
-      ...payload,
-      clientRequestId: createRequestIdRef.current,
-    });
+    setIsLoading(true);
+    publication.mutate(payload);
   };
 
   // 외부 URL 이미지를 S3로 업로드 (프록시 API 사용)
@@ -357,82 +322,89 @@ export function PublishDrawer() {
   };
 
   // 외부 이미지를 S3로 업로드하고 에디터 업데이트
-  const uploadExternalImagesAndUpdateEditor = useCallback(async () => {
-    if (!editor) return;
+  const uploadExternalImagesAndUpdateEditor = useCallback(
+    async (isActive: () => boolean) => {
+      if (!editor) return;
 
-    const blocks = editor.document;
-    let hasExternalImages = false;
+      const blocks = editor.document;
+      let hasExternalImages = false;
 
-    // 외부 이미지 찾기
-    for (const block of blocks) {
-      if (block.type === "image" && block.props?.url) {
-        const url = block.props.url as string;
-        if (!isS3Url(url)) {
-          hasExternalImages = true;
-          console.log("🔄 Uploading external image:", url);
+      // 외부 이미지 찾기
+      for (const block of blocks) {
+        if (block.type === "image" && block.props?.url) {
+          const url = block.props.url as string;
+          if (!isS3Url(url)) {
+            hasExternalImages = true;
+            console.log("🔄 Uploading external image:", url);
 
-          // 외부 이미지를 S3로 업로드
-          const newUrl = await uploadExternalImage(url);
+            // 외부 이미지를 S3로 업로드
+            const newUrl = await uploadExternalImage(url);
+            if (!isActive()) return;
 
-          // 에디터에서 URL 업데이트
-          if (newUrl !== url) {
-            editor.updateBlock(block, {
-              type: "image",
-              props: { ...block.props, url: newUrl },
-            });
+            // 에디터에서 URL 업데이트
+            if (newUrl !== url) {
+              editor.updateBlock(block, {
+                type: "image",
+                props: { ...block.props, url: newUrl },
+              });
+            }
           }
         }
       }
-    }
 
-    if (hasExternalImages) {
-      console.log("✅ All external images uploaded");
-    }
-  }, [editor, uploadExternalImage]);
+      if (hasExternalImages) {
+        console.log("✅ All external images uploaded");
+      }
+    },
+    [editor, uploadExternalImage],
+  );
 
   useEffect(() => {
     let active = true;
     const processImages = async () => {
-      if (open) {
-        // 1. 외부 이미지를 S3로 업로드하고 에디터 업데이트
-        await uploadExternalImagesAndUpdateEditor();
+      // StrictMode에서 정리된 화면은 업로드를 시작하지 않는다.
+      await Promise.resolve();
+      if (!active) return;
+      // 1. 외부 이미지를 S3로 업로드하고 에디터 업데이트
+      await uploadExternalImagesAndUpdateEditor(() => active);
 
-        // 2. 썸네일과 미리보기 텍스트 설정
-        if (!active) return;
-        const blocks = editor?.document ?? [];
-        const restricted = hasRestrictions(blocks, blockAudienceMap);
-        const { safeThumbnail, images } = previewImages(
-          blocks,
-          blockAudienceMap,
-          savedThumbnail,
-          imageIdentity,
-        );
-        if (safeThumbnail !== savedThumbnail) setOmitThumbnail(true);
-        setSelection((prev) =>
-          thumbnailSelection(safeThumbnail, images, prev.selected),
-        );
-        const generated = safePreview(blocks, blockAudienceMap);
-        setBodySample(generated);
-        setRestrictedSample(restricted);
-        const originalPreview = restoring
-          ? revision.previewText
-          : queryId &&
-              editDraft?.content &&
-              safePreview(editDraft.content, blockAudienceMap) === generated
-            ? editDraft.previewText
-            : undefined;
-        setGeneratedPreview(
-          !restricted && originalPreview ? originalPreview : generated,
-        );
-        setReviewed(false);
-      }
+      // 2. 썸네일과 미리보기 텍스트 설정
+      if (!active) return;
+      const blocks = editor?.document ?? [];
+      const restricted = hasRestrictions(blocks, blockAudienceMap);
+      const { safeThumbnail, images } = previewImages(
+        blocks,
+        blockAudienceMap,
+        savedThumbnail,
+        imageIdentity,
+      );
+      if (safeThumbnail !== savedThumbnail) setOmitThumbnail(true);
+      setSelection((prev) =>
+        thumbnailSelection(safeThumbnail, images, prev.selected),
+      );
+      const generated = safePreview(blocks, blockAudienceMap);
+      setBodySample(generated);
+      setRestrictedSample(restricted);
+      const originalPreview = restoring
+        ? revision.previewText
+        : queryId &&
+            editDraft?.content &&
+            safePreview(editDraft.content, blockAudienceMap) === generated
+          ? editDraft.previewText
+          : undefined;
+      setGeneratedPreview(
+        !restricted && originalPreview ? originalPreview : generated,
+      );
+      setReviewed(false);
     };
 
-    if (!open) return;
     setProcessingImages(true);
     processImages()
       .catch(() => {
-        if (active) toast.error("이미지를 처리하지 못했습니다.");
+        if (active)
+          toast.error(
+            ko ? "이미지를 처리하지 못했습니다." : "Could not process images.",
+          );
       })
       .finally(() => {
         if (active) setProcessingImages(false);
@@ -441,7 +413,7 @@ export function PublishDrawer() {
       active = false;
     };
   }, [
-    open,
+    ko,
     savedThumbnail,
     queryId,
     editDraft,
@@ -454,10 +426,7 @@ export function PublishDrawer() {
 
   // 로딩 상태 확인
   const isActionLoading =
-    processingImages ||
-    isLoading ||
-    postMutation.isPending ||
-    updateMutation.isPending;
+    processingImages || isLoading || publication.isPending || serverDrafts.busy;
 
   const missing = [
     missingOriginal && t("missingOriginal"),
@@ -484,299 +453,289 @@ export function PublishDrawer() {
     !selectedCategory && t("noCategory"),
     seriesData === null && t("missingSeries"),
   ].filter(Boolean);
-  const saving =
-    isLoading || postMutation.isPending || updateMutation.isPending;
+  const saving = isLoading || publication.isPending || serverDrafts.busy;
 
   return (
-    <Drawer
-      open={open}
-      onOpenChange={(value) => {
-        setReviewed(false);
-        setOpen(value);
-      }}
-      dismissible={!saving}
-    >
-      {/* TRIGGER */}
-      <DrawerTrigger asChild className="ml-2 lg:ml-8">
-        <Button
-          variant="outline"
-          className={cn(DarkFillStyle, "flex items-center")}
-        >
-          <PublishPlaneIcon className={DarkTextStyle} />
-          <span className={DarkTextStyle}>
-            {queryId ? t("button.update") : t("button.publish")}
-          </span>
-          {queryId && (
-            <span className="hidden text-xs text-primary-foreground sm:inline">
-              id: {queryId}
-            </span>
-          )}
-        </Button>
-      </DrawerTrigger>
-
-      <DrawerContent className="max-h-[92dvh] overflow-clip [&>div:first-child]:h-1 [&>div:first-child]:w-10 [&>div:first-child]:shrink-0">
-        <div className="mx-auto flex min-h-0 w-full max-w-[1232px] flex-col px-4 sm:px-8">
-          <DrawerHeader className="flex shrink-0 items-center justify-between px-0 py-4 text-left">
-            <DrawerTitle className="text-lg font-semibold">
-              {queryId ? t("editTitle") : t("title")}
-            </DrawerTitle>
-            <DrawerDescription className="sr-only">
-              {t("desc")}
-            </DrawerDescription>
-            <DrawerClose asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                disabled={saving}
-                aria-label={t("cancel")}
-              >
-                <X aria-hidden />
-              </Button>
-            </DrawerClose>
-          </DrawerHeader>
-
-          <div
-            className="min-h-0 overflow-y-auto overscroll-contain border-t"
-            data-lenis-prevent=""
-            data-vaul-no-drag=""
-          >
-            <div className="grid min-w-0 items-start gap-5 pb-4 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,30%)] lg:py-4">
-              <div className="min-w-0 divide-y lg:rounded-2xl lg:border lg:bg-card lg:px-6 lg:shadow-sm">
-                <section
-                  aria-label={t("preview")}
-                  className="flex items-start gap-3 py-5 sm:gap-5"
-                >
-                  <div className="w-[34%] max-w-52 shrink-0">
-                    <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-secondary">
-                      {thumbnailUrl || selectedGroup ? (
-                        <Image
-                          src={
-                            thumbnailUrl ??
-                            getThumbnailByGroup(selectedGroup?.slug, "blogItem")
-                          }
-                          alt={t("thumbnail")}
-                          fill
-                          className="object-cover object-top"
-                          unoptimized
-                        />
-                      ) : (
-                        <span className="p-1 text-center text-xs text-muted-foreground">
-                          {t("noImage")}
-                        </span>
+    <>
+      <div
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6"
+        data-lenis-prevent=""
+      >
+        <div className="min-w-0 pb-5">
+          <div className="min-w-0 divide-y">
+            <fieldset
+              className="min-w-0 space-y-2 py-4"
+              disabled={isActionLoading}
+            >
+              <legend className="float-left mb-2 w-full text-sm font-medium">
+                {ko ? "집필 상태" : "Writing status"}
+              </legend>
+              <div className="clear-both grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:grid-cols-4">
+                {([null, "DRAFT", "READY", "PUBLISHED"] as const).map(
+                  (value, i) => (
+                    <button
+                      key={value ?? "none"}
+                      type="button"
+                      aria-pressed={serverDrafts.status === value}
+                      className={cn(
+                        "min-h-10 rounded-lg px-1 text-sm text-muted-foreground hover:text-foreground",
+                        serverDrafts.status === value &&
+                          "bg-background font-medium text-foreground shadow-sm",
                       )}
-                    </div>
-                    {thumbnails.length > 0 && (
-                      <label className="mt-2 flex items-center gap-2 text-xs">
-                        <input
-                          type="checkbox"
-                          checked={omitThumbnail}
-                          disabled={isActionLoading}
-                          onChange={(e) => {
-                            setOmitThumbnail(e.target.checked);
-                            setReviewed(false);
-                          }}
-                        />
-                        {ko ? "기본 이미지" : "Default image"}
-                      </label>
-                    )}
-                    {!omitThumbnail && thumbnails.length > 1 && (
-                      <div className="mt-1 flex items-center justify-between">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="size-8"
-                          aria-label={t("prevImage")}
-                          onClick={() => handleChangeThumbnailIndex(-1)}
-                          disabled={isActionLoading || thumbnailIndex <= 0}
-                        >
-                          <ChevronLeft aria-hidden />
-                        </Button>
-                        <span
-                          aria-live="polite"
-                          className="whitespace-nowrap text-xs tabular-nums text-muted-foreground"
-                        >
-                          {thumbnailIndex + 1}/{thumbnails.length}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="size-8"
-                          aria-label={t("nextImage")}
-                          onClick={() => handleChangeThumbnailIndex(1)}
-                          disabled={
-                            isActionLoading ||
-                            thumbnailIndex >= thumbnails.length - 1
-                          }
-                        >
-                          <ChevronRight aria-hidden />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1 break-words">
-                    <p className="mb-1 truncate text-xs text-muted-foreground">
-                      {selectedGroup?.label || t("noGroup")}{" "}
-                      <span className="mx-1 opacity-60">/</span>{" "}
-                      {selectedCategory?.label || t("noCategory")}
-                    </p>
-                    <h3
-                      className="line-clamp-2 text-base font-medium leading-snug"
-                      title={title}
+                      onClick={() => setDraftStatus(value)}
                     >
-                      {title.trim() || t("noTitle")}
-                    </h3>
-                    <textarea
-                      className="mt-2 w-full resize-y rounded-md border bg-background p-2 text-sm leading-5"
-                      aria-label={t("preview")}
-                      rows={restoring ? 5 : 3}
-                      maxLength={200}
-                      value={previewText}
-                      disabled={isActionLoading}
-                      onChange={(e) => {
-                        setRevision({
-                          ...revision,
-                          customPreview: e.target.value,
-                        });
-                        setReviewed(false);
-                      }}
-                      placeholder={
-                        processingImages ? t("processing") : t("noDesc")
+                      {
+                        (ko
+                          ? ["표시 없음", "작성 중", "발행 대기", "발행 완료"]
+                          : ["No label", "Draft", "Ready", "Published"])[i]
                       }
-                    />
-                    {revision.customPreview !== undefined && (
-                      <button
-                        type="button"
-                        disabled={isActionLoading}
-                        className="text-xs text-muted-foreground underline"
-                        onClick={() => {
-                          setRevision({
-                            ...revision,
-                            customPreview: undefined,
-                          });
-                          setReviewed(false);
-                        }}
-                      >
-                        {ko ? "기본 미리보기로 되돌리기" : "Reset preview"}
-                      </button>
-                    )}
-                    {selectedTags.length > 0 && (
-                      <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-                        {selectedTags.map((tag) => (
-                          <span key={tag.id}>#{tag.title}</span>
-                        ))}
-                      </p>
-                    )}
-                  </div>
-                </section>
-                <RevisionFields
-                  saving={isActionLoading}
-                  reviewed={reviewed}
-                  onReview={setReviewed}
-                />
-                <PostVisibilityField
-                  key={draftId}
-                  value={postAccess}
-                  userRole={user?.role ?? null}
-                  disabled={saving || restoring}
-                  onChange={setPostAccess}
-                  showReader={() => {
-                    readerPanel.current?.focus({ preventScroll: true });
-                    readerPanel.current?.scrollIntoView({ block: "start" });
-                  }}
-                />
-                {!processingImages && exposed.length > 0 && (
-                  <div className="py-4">
-                    <div className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                      <p>{t("visibility.exposure")}</p>
-                      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium">
-                        {exposed.map((field) => (
-                          <li key={field}>
-                            {t(`visibility.fields.${field}`)} ·{" "}
-                            {t(
-                              `visibility.levels.${effectiveLevel(postAccess, field)}`,
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                      {reviewExcerpt && (
-                        <label className="flex cursor-pointer items-start gap-2 pt-1">
-                          <input
-                            type="checkbox"
-                            checked={excerptReviewed}
-                            disabled={saving}
-                            className="mt-1.5 shrink-0"
-                            onChange={(event) =>
-                              setExcerptReviewed(event.target.checked)
-                            }
-                          />
-                          {t("visibility.acknowledge")}
-                        </label>
-                      )}
-                    </div>
-                  </div>
-                )}
-                {open && !restoring && user?.role === "host" && (
-                  <fieldset disabled={saving} className="min-w-0 py-5">
-                    <SeriesField
-                      postId={Number(queryId)}
-                      title={title}
-                      value={series}
-                      onChange={setSeries}
-                    />
-                  </fieldset>
+                    </button>
+                  ),
                 )}
               </div>
-              <aside
-                ref={readerPanel}
-                tabIndex={-1}
-                aria-label={t("visibility.readerTitle")}
-                className="min-w-0 rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:sticky lg:top-0 lg:max-h-[calc(92dvh-10rem)] lg:overflow-y-auto"
-              >
-                <ReaderPreview
-                  thumbnailUrl={thumbnailUrl}
-                  previewText={previewText}
-                  bodySample={bodySample}
-                  restricted={restrictedSample}
-                  processing={processingImages}
-                />
-              </aside>
-            </div>
-          </div>
-          <DrawerFooter className="shrink-0 flex-row flex-wrap items-center justify-end border-t px-0 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            {missing.length > 0 && (
-              <p
-                role="status"
-                className="mr-auto w-full text-sm text-destructive sm:w-auto sm:flex-1"
-              >
-                {missing.join(" · ")}
+              <p className="text-xs leading-5 text-muted-foreground">
+                {ko
+                  ? "독자에게는 ‘작성 중’과 ‘발행 대기’만 표시돼요. 상태를 바꿔도 발행 여부와 읽기 권한은 그대로예요."
+                  : "Readers only see Draft and Ready labels. Changing this status leaves publication and access unchanged."}
               </p>
-            )}
-            <DrawerClose asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                className="h-10"
-                disabled={saving}
-              >
-                {t("backToEdit")}
-              </Button>
-            </DrawerClose>
-            <Button
-              type="button"
-              className="h-10 min-w-28"
-              disabled={isActionLoading || missing.length > 0}
-              onClick={handlePublish}
-              isLoading={isActionLoading}
-              loadingText={processingImages ? t("processing") : t("saving")}
+            </fieldset>
+            <section
+              aria-label={t("preview")}
+              className="flex items-start gap-3 py-5 max-[420px]:flex-col sm:gap-5"
             >
-              {queryId ? t("saveChanges") : t("submit")}
-            </Button>
-          </DrawerFooter>
+              <div className="w-[34%] max-w-52 shrink-0 max-[420px]:w-full">
+                <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-secondary">
+                  {thumbnailUrl || selectedGroup ? (
+                    <Image
+                      src={
+                        thumbnailUrl ??
+                        getThumbnailByGroup(selectedGroup?.slug, "blogItem")
+                      }
+                      alt={t("thumbnail")}
+                      fill
+                      className="object-cover object-top"
+                      unoptimized
+                    />
+                  ) : (
+                    <span className="p-1 text-center text-xs text-muted-foreground">
+                      {t("noImage")}
+                    </span>
+                  )}
+                </div>
+                {thumbnails.length > 0 && (
+                  <label className="mt-2 flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={omitThumbnail}
+                      disabled={isActionLoading}
+                      onChange={(e) => {
+                        setOmitThumbnail(e.target.checked);
+                        setThumbnailUrl(
+                          e.target.checked
+                            ? null
+                            : selectedKey
+                              ? candidates.get(selectedKey)
+                              : undefined,
+                        );
+                        setReviewed(false);
+                      }}
+                    />
+                    {ko ? "기본 이미지" : "Default image"}
+                  </label>
+                )}
+                {!omitThumbnail && thumbnails.length > 1 && (
+                  <div className="mt-1 flex items-center justify-between">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8"
+                      aria-label={t("prevImage")}
+                      onClick={() => handleChangeThumbnailIndex(-1)}
+                      disabled={isActionLoading || thumbnailIndex <= 0}
+                    >
+                      <ChevronLeft aria-hidden />
+                    </Button>
+                    <span
+                      aria-live="polite"
+                      className="whitespace-nowrap text-xs tabular-nums text-muted-foreground"
+                    >
+                      {thumbnailIndex + 1}/{thumbnails.length}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8"
+                      aria-label={t("nextImage")}
+                      onClick={() => handleChangeThumbnailIndex(1)}
+                      disabled={
+                        isActionLoading ||
+                        thumbnailIndex >= thumbnails.length - 1
+                      }
+                    >
+                      <ChevronRight aria-hidden />
+                    </Button>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 break-words max-[420px]:w-full">
+                <p className="mb-1 truncate text-xs text-muted-foreground">
+                  {selectedGroup?.label || t("noGroup")}{" "}
+                  <span className="mx-1 opacity-60">/</span>{" "}
+                  {selectedCategory?.label || t("noCategory")}
+                </p>
+                <h3
+                  className="line-clamp-2 text-base font-medium leading-snug"
+                  title={title}
+                >
+                  {title.trim() || t("noTitle")}
+                </h3>
+                <textarea
+                  className="mt-2 w-full resize-y rounded-md border bg-background p-2 text-base leading-5 sm:text-sm"
+                  aria-label={t("preview")}
+                  rows={restoring ? 5 : 3}
+                  maxLength={200}
+                  value={previewText}
+                  disabled={isActionLoading}
+                  onChange={(e) => {
+                    setRevision({
+                      ...revision,
+                      customPreview: e.target.value,
+                    });
+                    setReviewed(false);
+                  }}
+                  placeholder={processingImages ? t("processing") : t("noDesc")}
+                />
+                {revision.customPreview !== undefined && (
+                  <button
+                    type="button"
+                    disabled={isActionLoading}
+                    className="text-xs text-muted-foreground underline"
+                    onClick={() => {
+                      setRevision({
+                        ...revision,
+                        customPreview: undefined,
+                      });
+                      setReviewed(false);
+                    }}
+                  >
+                    {ko ? "기본 미리보기로 되돌리기" : "Reset preview"}
+                  </button>
+                )}
+                {selectedTags.length > 0 && (
+                  <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                    {selectedTags.map((tag) => (
+                      <span key={tag.id}>#{tag.title}</span>
+                    ))}
+                  </p>
+                )}
+              </div>
+            </section>
+            <RevisionFields
+              saving={isActionLoading}
+              reviewed={reviewed}
+              onReview={setReviewed}
+            />
+            <PostVisibilityField
+              key={draftId}
+              value={postAccess}
+              userRole={user?.role ?? null}
+              disabled={saving || restoring}
+              onChange={setPostAccess}
+              showReader={() => {
+                readerPanel.current?.focus({ preventScroll: true });
+                readerPanel.current?.scrollIntoView({ block: "start" });
+              }}
+            />
+            {!processingImages && exposed.length > 0 && (
+              <div className="py-4">
+                <div className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                  <p>{t("visibility.exposure")}</p>
+                  <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium">
+                    {exposed.map((field) => (
+                      <li key={field}>
+                        {t(`visibility.fields.${field}`)} ·{" "}
+                        {t(
+                          `visibility.levels.${effectiveLevel(postAccess, field)}`,
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {reviewExcerpt && (
+                    <label className="flex cursor-pointer items-start gap-2 pt-1">
+                      <input
+                        type="checkbox"
+                        checked={excerptReviewed}
+                        disabled={saving}
+                        className="mt-1.5 shrink-0"
+                        onChange={(event) =>
+                          setExcerptReviewed(event.target.checked)
+                        }
+                      />
+                      {t("visibility.acknowledge")}
+                    </label>
+                  )}
+                </div>
+              </div>
+            )}
+            {!restoring && user?.role === "host" && (
+              <fieldset disabled={saving} className="min-w-0 py-5">
+                <SeriesField
+                  postId={Number(queryId)}
+                  title={title}
+                  value={series}
+                  onChange={setSeries}
+                />
+              </fieldset>
+            )}
+          </div>
+          <aside
+            ref={readerPanel}
+            tabIndex={-1}
+            aria-label={t("visibility.readerTitle")}
+            className="min-w-0 rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <ReaderPreview
+              thumbnailUrl={thumbnailUrl}
+              previewText={previewText}
+              bodySample={bodySample}
+              restricted={restrictedSample}
+              processing={processingImages}
+            />
+          </aside>
         </div>
-      </DrawerContent>
-    </Drawer>
+      </div>
+      <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+        {missing.length > 0 && (
+          <p
+            role="status"
+            className="mr-auto max-h-[18dvh] w-full overflow-y-auto text-sm text-red-700 dark:text-red-400 sm:w-auto sm:flex-1"
+          >
+            {missing.join(" · ")}
+          </p>
+        )}
+        <DialogClose asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-10"
+            disabled={saving}
+          >
+            {t("backToEdit")}
+          </Button>
+        </DialogClose>
+        <Button
+          type="button"
+          className="h-10 min-w-28"
+          disabled={isActionLoading || missing.length > 0}
+          onClick={() => handlePublish()}
+          isLoading={isActionLoading}
+          loadingText={processingImages ? t("processing") : t("saving")}
+        >
+          {queryId ? t("saveChanges") : t("submit")}
+        </Button>
+      </footer>
+    </>
   );
 }

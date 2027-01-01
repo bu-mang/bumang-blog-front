@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import ReadPermissionSelector from "@/components/common/readPermissionSelector";
+import DraftStatusBadge from "@/components/pages/blog/DraftStatusBadge";
 import { useBlogEditorState } from "@/contexts/BlogEditorContext";
 import { useEditStore } from "@/store/edit";
 import { cn } from "@/utils/cn";
@@ -40,6 +41,7 @@ export function ReaderPreview({
   const [viewer, setViewer] = useState<AccessLevel>("public");
   const {
     postAccess,
+    serverDrafts,
     title,
     selectedGroup,
     selectedCategory,
@@ -122,6 +124,10 @@ export function ReaderPreview({
                   can("title") && "text-foreground",
                 )}
               >
+                <DraftStatusBadge
+                  status={serverDrafts.status}
+                  className="mr-1.5 align-middle"
+                />
                 {can("title")
                   ? title.trim() || t("emptyTitle")
                   : permission("maskedTitle")}

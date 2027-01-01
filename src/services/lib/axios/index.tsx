@@ -39,7 +39,9 @@ ClientInstance.interceptors.response.use(
 
     // 갱신(또는 갱신 실패) 후 다시 보낸 요청도 401이면 로그인이 필요한 요청이다.
     if (error.config._retry) {
-      window.location.href = "/";
+      // 자동저장 인증이 만료돼도 미저장 원고를 내보낼 수 있게 편집기는 유지한다.
+      if (!error.config.url?.startsWith(END_POINTS.POST_DRAFTS))
+        window.location.href = "/";
       return Promise.reject(error);
     }
     error.config._retry = true;

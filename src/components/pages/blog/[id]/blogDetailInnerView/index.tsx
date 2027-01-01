@@ -8,6 +8,7 @@ import {
   TagWrapper,
 } from "@/components/common";
 import { PostDetailResponseDto } from "@/types/dto/blog/[id]";
+import DraftStatusBadge from "@/components/pages/blog/DraftStatusBadge";
 import dynamic from "next/dynamic";
 import { format } from "date-fns";
 import {
@@ -271,6 +272,7 @@ export default function BlogDetailInnerView({
       post.id,
       {
         title: post.title,
+        draftStatus: post.draftStatus ?? null,
         createdAt: post.createdAt,
         views: post.views,
         editVersion: post.editVersion,
@@ -362,6 +364,7 @@ export default function BlogDetailInnerView({
 
         {/* INFORMATIONS */}
         <div className="mb-12 flex flex-wrap items-center justify-center">
+          <DraftStatusBadge status={post.draftStatus} className="mx-2" />
           {showCategory && post.group && (
             <Link
               href={PATHNAME.BLOG + `?group=${post.group.slug}`}

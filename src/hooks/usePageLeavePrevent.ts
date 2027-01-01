@@ -11,6 +11,7 @@ export function editorReturnPath() {
 interface UsePageLeavePreventOptions {
   /** 페이지 이탈 방지 활성화 여부 */
   enabled: boolean;
+  shouldWarn?: () => boolean;
   /** 확인 메시지 (기본값 제공) */
   title?: string;
   /** 확인 메시지 (기본값 제공) */
@@ -28,6 +29,7 @@ interface UsePageLeavePreventOptions {
  */
 export function usePageLeavePrevent({
   enabled,
+  shouldWarn,
   title,
   desc,
   allowedPaths,
@@ -43,27 +45,32 @@ export function usePageLeavePrevent({
     isPreventingRef.current = true;
 
     // 1. 브라우저 새로고침, 탭 닫기 방지
-    const handleBeforeUnload = async (e: BeforeUnloadEvent) => {
-      if (!isPreventingRef.current) return; // undefined 반환이면 unload로 이어짐
-
-      e.preventDefault(); // preventDefault로 인해 unload가 방지됨.
-      return "preventLeave"; // 구형브라우저는 꼭 truthy값을 리턴해줘야 방지됨.
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!isPreventingRef.current || shouldWarn?.() === false) return;
+      e.preventDefault();
+      e.returnValue = true;
     };
 
     const armGuard = () => {
       if (window.history.state?.blogEditGuard) return;
-      window.history.pushState({ blogEditGuard: true }, "", window.location.href);
+      window.history.pushState(
+        { blogEditGuard: true },
+        "",
+        window.location.href,
+      );
     };
 
     // 2. 브라우저 뒤로가기/앞으로가기 방지
     const handlePopState = () => {
       if (!isPreventingRef.current) return;
 
-      const confirmLeave = window.confirm(
-        locale === "ko"
-          ? "정말 페이지를 벗어나시겠습니까? 저장하지 않은 수정 내역은 사라집니다."
-          : "Are you sure you want to leave? Unsaved changes will be lost.",
-      );
+      const confirmLeave =
+        shouldWarn?.() === false ||
+        window.confirm(
+          locale === "ko"
+            ? "정말 페이지를 벗어나시겠습니까? 저장하지 않은 수정 내역은 사라집니다."
+            : "Are you sure you want to leave? Unsaved changes will be lost.",
+        );
 
       if (!confirmLeave) {
         armGuard();
@@ -86,7 +93,7 @@ export function usePageLeavePrevent({
       window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("popstate", handlePopState);
     };
-  }, [enabled, title, desc, allowedPaths, router, locale]);
+  }, [enabled, shouldWarn, title, desc, allowedPaths, router, locale]);
 
   // 수동으로 이탈 방지 해제하는 함수
   const disablePrevent = () => {

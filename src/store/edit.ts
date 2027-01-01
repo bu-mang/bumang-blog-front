@@ -1,9 +1,11 @@
+import type { DraftStatus } from "@/services/api/blog/drafts";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { PartialBlock } from "@blocknote/core";
 import type { PostAccess } from "@/utils/postVisibility";
 
 interface EditDraftType {
+  draftStatus?: DraftStatus | null;
   postAccess?: PostAccess;
   title: string;
   thumbnailUrl?: string | null;

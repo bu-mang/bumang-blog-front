@@ -1,3 +1,4 @@
+import type { DraftStatus } from "@/services/api/blog/drafts";
 import type {
   AccessLevel,
   PostAccess,
@@ -6,6 +7,7 @@ import type {
 
 export interface PostDetailResponseDto {
   id: number;
+  draftStatus?: DraftStatus | null;
   currentEdition: number;
   currentRevision?: number;
   editVersion?: number;

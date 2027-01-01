@@ -111,7 +111,7 @@ export function PostVisibilityField({
         <button
           type="button"
           onClick={showReader}
-          className="min-h-9 rounded-md text-xs font-semibold text-emerald-800 focus-visible:ring-2 focus-visible:ring-ring dark:text-emerald-300 lg:hidden"
+          className="min-h-9 rounded-md text-xs font-semibold text-emerald-800 focus-visible:ring-2 focus-visible:ring-ring dark:text-emerald-300"
         >
           {t("jump")} ↓
         </button>

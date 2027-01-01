@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import CustomNotification from "@/components/common/customNotification";
 import { Skeleton } from "@/components/ui/skeleton";
 import MaskedPostTitle from "@/components/pages/blog/MaskedPostTitle";
+import DraftStatusBadge from "@/components/pages/blog/DraftStatusBadge";
 import BlogListItem from "./blogListItem";
 import BlogThumbnailItem from "./blogThumbnailItem";
 
@@ -41,6 +42,7 @@ export interface BlogCardProps
 const BlogItem = ({
   compact,
   episode,
+  draftStatus,
   index,
   title,
   previewText,
@@ -108,6 +110,7 @@ const BlogItem = ({
           {displayTitle}
           {bodyLevel !== "public" && " · " + bodyLevel}
         </span>
+        <DraftStatusBadge status={draftStatus} />
       </Link>
     );
   }
@@ -115,7 +118,15 @@ const BlogItem = ({
   const commonProps = {
     index,
     id,
-    title: displayTitle,
+    title: (
+      <>
+        <DraftStatusBadge
+          status={draftStatus}
+          className="mr-1.5 align-middle"
+        />
+        {displayTitle}
+      </>
+    ),
     previewText: showPreview ? (
       previewText
     ) : (

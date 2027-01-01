@@ -1,177 +1,129 @@
-/**
- * IndexedDB utility for managing blog drafts
- */
+import type {
+  DraftDocument,
+  DraftSchema,
+  DraftSummary,
+  SavedDraft,
+} from "@/services/api/blog/drafts";
+import type { Fields } from "@/utils/editorDraft";
 
-import { BlogPartialBlock } from "@/components/editor/blogBlockNoteSchema";
-import { CategoryType, GroupType, TagType } from "@/types";
-import type { RevisionDraft } from "@/utils/postRevisions";
-import type { PostAccess } from "@/utils/postVisibility";
+export type Snapshot = { fields: Fields; override?: Partial<DraftDocument> };
+export type LocalDraft = DraftSummary & { localToken: string; body: Blob };
+export type DraftJob =
+  | { type: "list"; authorId: number }
+  | { type: "read"; authorId: number; id: string }
+  | { type: "latest"; authorId: number; postId: number; editVersion: number }
+  | {
+      type: "start";
+      session: string;
+      schema: DraftSchema;
+      original?: DraftDocument;
+      snapshot: Snapshot;
+    }
+  | { type: "stop"; session: string }
+  | {
+      type: "save";
+      session: string;
+      id: string;
+      version: number;
+      serverUpdatedAt?: string;
+      token?: string;
+      snapshot: Snapshot;
+      force: boolean;
+    }
+  | {
+      type: "ack";
+      authorId: number;
+      id: string;
+      token: string;
+      session: string;
+      saved: DraftSummary;
+    }
+  | { type: "remove"; authorId: number; id: string; token: string }
+  | { type: "pending"; authorId: number; id: string; token: string };
 
-// Draft 타입 (BlockNote 전용)
-export interface DraftData {
-  postAccess?: PostAccess;
-  id: number;
-  title: string;
-  content: BlogPartialBlock[]; // BlockNote document
-  selectedGroup: GroupType | null;
-  selectedCategory: CategoryType | null;
-  selectedTags: TagType[];
-  lastUpdatedAt: string;
-  revision?: RevisionDraft;
-  /** block.id → groupId[]. 키 없거나 빈 배열은 공개. */
-  blockAudienceMap?: Record<string, number[]>;
+let worker: Worker | undefined;
+let sequence = 0;
+const pending = new Map<
+  number,
+  { resolve: (value: unknown) => void; reject: (error: Error) => void }
+>();
+
+// 탭마다 워커 하나를 공유한다. 저장, 확인 응답, 삭제는 워커가 접수 순서대로 실행한다.
+function background() {
+  if (worker) return worker;
+  const port = new Worker(new URL("./draft.worker.ts", import.meta.url));
+  port.onmessage = ({ data: { key, value, error } }) => {
+    const task = pending.get(key);
+    pending.delete(key);
+    if (error) task?.reject(new Error(error));
+    else task?.resolve(value);
+  };
+  port.onerror = port.onmessageerror = () => {
+    for (const task of pending.values())
+      task.reject(new Error("Draft storage unavailable"));
+    pending.clear();
+    port.terminate();
+    worker = undefined;
+  };
+  worker = port;
+  return port;
 }
 
-const DB_NAME = "BumangBlogDB";
-const DB_VERSION = 1;
-const STORE_NAME = "drafts";
-
-let dbInstance: IDBDatabase | null = null;
-
-/**
- * IndexedDB 초기화
- */
-export const initDB = (): Promise<IDBDatabase> => {
-  return new Promise((resolve, reject) => {
-    if (dbInstance) {
-      resolve(dbInstance);
-      return;
+function request<T>(job: DraftJob) {
+  return new Promise<T>((resolve, reject) => {
+    const key = ++sequence;
+    pending.set(key, { resolve: (value) => resolve(value as T), reject });
+    try {
+      background().postMessage({ key, job });
+    } catch (error) {
+      pending.delete(key);
+      reject(error);
     }
-
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-    request.onerror = () => {
-      reject(new Error("IndexedDB 초기화 실패"));
+  });
+}
+export const localDrafts = {
+  read: (authorId: number, id: string) =>
+    request<SavedDraft | null>({ type: "read", authorId, id }),
+  latest: (authorId: number, postId: number, editVersion: number) =>
+    request<SavedDraft | null>({
+      type: "latest",
+      authorId,
+      postId,
+      editVersion,
+    }),
+  list: (authorId: number) =>
+    request<DraftSummary[]>({ type: "list", authorId }),
+  remove: (authorId: number, id: string, token: string) =>
+    request<void>({ type: "remove", authorId, id, token }),
+  pending: (authorId: number, id: string, token: string) =>
+    request<LocalDraft>({ type: "pending", authorId, id, token }),
+  bind(schema: DraftSchema, id: string, original?: DraftDocument) {
+    const session = crypto.randomUUID();
+    const authorId = schema.authorId;
+    return {
+      start: (snapshot: Snapshot) =>
+        request<void>({ type: "start", session, schema, original, snapshot }),
+      stop: () => request<void>({ type: "stop", session }).catch(() => {}),
+      persist: (
+        snapshot: Snapshot,
+        version: number,
+        token: string | undefined,
+        force: boolean,
+        serverUpdatedAt?: string,
+      ) =>
+        request<LocalDraft | null>({
+          type: "save",
+          session,
+          id,
+          snapshot,
+          version,
+          token,
+          force,
+          serverUpdatedAt,
+        }),
+      ack: (token: string, saved: DraftSummary) =>
+        request<void>({ type: "ack", authorId, id, session, token, saved }),
+      recover: (token: string) => localDrafts.pending(authorId, id, token),
     };
-
-    request.onsuccess = () => {
-      dbInstance = request.result;
-      resolve(dbInstance);
-    };
-
-    request.onupgradeneeded = (event) => {
-      const db = (event.target as IDBOpenDBRequest).result;
-
-      // drafts store가 없으면 생성
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const objectStore = db.createObjectStore(STORE_NAME, {
-          keyPath: "id",
-        });
-
-        // lastUpdatedAt으로 인덱스 생성 (정렬용)
-        objectStore.createIndex("lastUpdatedAt", "lastUpdatedAt", {
-          unique: false,
-        });
-      }
-    };
-  });
-};
-
-/**
- * Draft 저장
- */
-export const saveDraft = async (draft: DraftData): Promise<void> => {
-  const db = await initDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], "readwrite");
-    const store = transaction.objectStore(STORE_NAME);
-
-    store.put({
-      ...draft,
-      lastUpdatedAt: new Date().toISOString(),
-    });
-
-    // 복원 전 원고 교체는 트랜잭션이 실제로 커밋된 뒤에만 진행한다.
-    transaction.oncomplete = () => resolve();
-    transaction.onabort = () => reject(new Error("Draft 저장 실패"));
-  });
-};
-
-/**
- * Draft ID로 조회
- */
-export const getDraft = async (id: number): Promise<DraftData | null> => {
-  const db = await initDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], "readonly");
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.get(id);
-
-    request.onsuccess = () => {
-      resolve(request.result || null);
-    };
-
-    request.onerror = () => reject(new Error("Draft 조회 실패"));
-  });
-};
-
-/**
- * 모든 Draft 조회 (최신순)
- */
-export const getAllDrafts = async (): Promise<DraftData[]> => {
-  const db = await initDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], "readonly");
-    const store = transaction.objectStore(STORE_NAME);
-    const index = store.index("lastUpdatedAt");
-
-    // 최신순으로 가져오기
-    const request = index.openCursor(null, "prev");
-    const drafts: DraftData[] = [];
-
-    request.onsuccess = (event) => {
-      const cursor = (event.target as IDBRequest).result;
-      if (cursor) {
-        drafts.push(cursor.value);
-        cursor.continue();
-      } else {
-        resolve(drafts);
-      }
-    };
-
-    request.onerror = () => reject(new Error("Draft 목록 조회 실패"));
-  });
-};
-
-/**
- * Draft 삭제
- */
-export const deleteDraft = async (id: number): Promise<void> => {
-  const db = await initDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], "readwrite");
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.delete(id);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(new Error("Draft 삭제 실패"));
-  });
-};
-
-/**
- * 모든 Draft 삭제
- */
-export const clearAllDrafts = async (): Promise<void> => {
-  const db = await initDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], "readwrite");
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.clear();
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(new Error("모든 Draft 삭제 실패"));
-  });
-};
-
-/**
- * 가장 최근 Draft 조회
- */
-export const getLatestDraft = async (): Promise<DraftData | null> => {
-  const drafts = await getAllDrafts();
-  return drafts.length > 0 ? drafts[0] : null;
+  },
 };

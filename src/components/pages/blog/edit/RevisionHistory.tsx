@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/dialog";
 import { useBlogEditorContext } from "@/contexts/BlogEditorContext";
 import { useEditStore } from "@/store/edit";
-import { saveDraft } from "@/lib/indexedDB";
 import {
   getRevision,
   getRevisions,
@@ -130,14 +129,7 @@ function HistoryPanel({
   busy: (value: boolean) => void;
 }) {
   const ko = useLocale() === "ko";
-  const {
-    revision,
-    setRevision,
-    getDraftData,
-    loadDraftToEditor,
-    setBlockAudienceMap,
-    setPostAccess,
-  } = useBlogEditorContext();
+  const { revision, serverDrafts } = useBlogEditorContext();
   const original = useEditStore((s) => s.editDraft);
   const [selected, setSelected] = useState<number>();
   const [compare, setCompare] = useState<number>();
@@ -259,8 +251,8 @@ function HistoryPanel({
     if (
       !window.confirm(
         ko
-          ? "지금 작성 중인 내용을 이 브라우저에 임시저장하고 선택한 원고를 불러올까요? 발행할 때까지 게시물은 그대로예요."
-          : "Save your current draft in this browser and load this revision? The published post will stay unchanged.",
+          ? "지금 작성 중인 내용을 서버에 저장하고 선택한 원고를 불러올까요? 발행할 때까지 게시물은 그대로예요."
+          : "Save your current draft on the server and load this revision? The published post will stay unchanged.",
       )
     )
       return;
@@ -268,35 +260,12 @@ function HistoryPanel({
     setRestoring(true);
     setMessage("");
     try {
-      const current = getDraftData();
-      await saveDraft(current);
-      loadDraftToEditor(
-        item.title,
-        blocks,
-        current.selectedGroup,
-        current.selectedCategory,
-        current.selectedTags,
-        Date.now(),
-      );
-      setBlockAudienceMap(item.blockAudienceMap);
-      setPostAccess(original.postAccess);
-      setRevision({
-        postId,
-        editVersion: revision.editVersion,
-        restoredFromId: item.id,
-        restoredFromNo: item.revisionNo,
-        thumbnailUrl: item.thumbnailUrl,
-        previewText: item.previewText ?? "",
-        changeNote: ko
-          ? "r" + item.revisionNo + "에서 복원"
-          : "Restored from r" + item.revisionNo,
-      });
-      close();
+      if (await serverDrafts.restore(item)) close();
     } catch {
       setMessage(
         ko
-          ? "복원하지 못했어요. 브라우저 저장 공간이나 본문 형식을 확인해 주세요."
-          : "Unable to restore. Check browser storage and content format.",
+          ? "복원하지 못했어요. 서버 연결이나 본문 형식을 확인해 주세요."
+          : "Unable to restore. Check the server connection and content format.",
       );
     } finally {
       setRestoring(false);

@@ -2,6 +2,7 @@
 
 import SeriesSkeleton from "@/components/pages/blog/SeriesSkeleton";
 import MaskedPostTitle from "@/components/pages/blog/MaskedPostTitle";
+import DraftStatusBadge from "@/components/pages/blog/DraftStatusBadge";
 import { LuLayers } from "react-icons/lu";
 import { ArrowLeft, ChevronDown, LockKeyhole } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -30,6 +31,10 @@ function Episode({
         {item.episode}
       </span>
       <span className="line-clamp-2 min-w-0 break-words">
+        <DraftStatusBadge
+          status={item.draftStatus}
+          className="mr-1.5 align-middle"
+        />
         {showTitle ? item.title : <MaskedPostTitle />}
       </span>
     </>

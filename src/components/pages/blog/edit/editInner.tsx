@@ -49,14 +49,17 @@ import {
   splitLinesIntoParagraphs,
 } from "@/utils/markdownParagraphs";
 import { useEditStore } from "@/store/edit";
-import useModalStore from "@/store/modal";
-import CommonModal from "@/components/modal/type/common";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { visibilityPreset } from "@/utils/postVisibility";
-import { usePageLeavePrevent } from "@/hooks/usePageLeavePrevent";
-import { useAutoSave } from "@/hooks/useAutoSave";
-import { DraftData } from "@/lib/indexedDB";
+import { localDrafts } from "@/lib/indexedDB";
+import { readDraft, revisionOf, seriesOf } from "@/utils/editorDraft";
+import type { SeriesChange } from "./blogEditToolBar/seriesDraft";
+import {
+  draftsApi,
+  type DraftSchema,
+  type SavedDraft,
+} from "@/services/api/blog/drafts";
+import { downloadDraft, useServerDrafts } from "@/hooks/useServerDrafts";
 import { getBlogAuthenticatedDetail } from "@/services/api/blog/[id]";
 import { parseBlockNoteContent } from "@/utils/contentFormat";
 import type { RevisionDraft } from "@/utils/postRevisions";
@@ -86,8 +89,26 @@ interface BlogEditInnerProps {
 // 새로고침 또는 편집 링크 직접 진입 시, 작성자 전용 데이터가 준비되기 전에
 // 빈 원고를 자동 저장하거나 뒤늦은 응답으로 작업 중인 글을 덮어쓰지 않는다.
 export default function BlogEditInner(props: BlogEditInnerProps) {
-  const id = useSearchParams().get("id");
+  const params = useSearchParams();
+  const id = params.get("id");
   const ko = useLocale() === "ko";
+  // 첫 저장 후 주소에 원고 ID를 붙여도 작성 중인 에디터를 다시 초기화하지 않는다.
+  // 원고 전환은 useServerDrafts.move에서 새 문서로 이동한다.
+  const [draftId] = useState(() => params.get("draft"));
+  const { user } = useAuth();
+  const options = {
+    retry: false,
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  };
+  const schemaQuery = useQuery({
+    ...options,
+    queryKey: ["post-drafts", "schema", user?.id],
+    queryFn: ({ signal }) => draftsApi.schema(signal),
+    enabled: !!user,
+  });
   const sourceId = useEditStore((s) => s.id);
   const draft = useEditStore((s) => s.editDraft);
   const entry = useEditStore((s) => s.entryPoint);
@@ -131,6 +152,88 @@ export default function BlogEditInner(props: BlogEditInnerProps) {
       "toUpdate",
     );
   }, [ready, query.data, id, setOriginal]);
+  // 내 원고에서 선택한 원고를 우선하고, 수정하기로 들어오면 같은 발행본의
+  // 최근 미발행 원고를 찾는다. 조회 실패를 '원고 없음'으로 처리하지 않는다.
+  const resumeVersion =
+    id && ready && draftId === null ? draft?.editVersion : undefined;
+  const lookup = !!draftId || !!resumeVersion;
+  const snapshot = useQuery({
+    ...options,
+    queryKey: ["post-drafts", "read", user?.id, draftId, id, resumeVersion],
+    queryFn: async ({ signal }) => {
+      const authorId = user!.id;
+      if (draftId) {
+        const pending = await localDrafts.read(authorId, draftId);
+        return pending ?? draftsApi.read(draftId, signal);
+      }
+      const pending = await localDrafts.latest(
+        authorId,
+        Number(id),
+        resumeVersion!,
+      );
+      return pending ?? draftsApi.current(Number(id), resumeVersion!, signal);
+    },
+    enabled: !!user && lookup,
+  });
+  const schema = schemaQuery.data;
+  const initial = snapshot.data ?? undefined;
+  const hydrated =
+    initial && schema
+      ? readDraft(
+          initial,
+          schema,
+          id ? Number(id) : null,
+          props.groupLists,
+          props.tagLists,
+        )
+      : undefined;
+  if (
+    !schema ||
+    schema.authorId !== user?.id ||
+    (lookup && !snapshot.isSuccess) ||
+    (initial && !hydrated) ||
+    (draftId !== null && initial?.id !== draftId)
+  ) {
+    const loading = schemaQuery.isFetching || snapshot.isFetching;
+    return (
+      <div role="status" className="mx-auto max-w-prose space-y-4 px-6 py-24">
+        <p>
+          {loading
+            ? ko
+              ? "서버에서 원고를 준비하고 있어요…"
+              : "Loading editor…"
+            : ko
+              ? "원고 형식과 분류, 로그인 정보를 확인할 수 없어 편집을 중단했어요. 저장된 원고는 그대로예요."
+              : "Check the draft, categories and login. Your saved draft is unchanged."}
+        </p>
+        {!loading && (
+          <div className="flex flex-wrap gap-4 text-sm underline">
+            <button type="button" onClick={() => window.location.reload()}>
+              {ko ? "다시 시도" : "Retry"}
+            </button>
+            {initial && (
+              <button
+                type="button"
+                onClick={() => downloadDraft(initial, initial.id)}
+              >
+                JSON ↓
+              </button>
+            )}
+            {lookup && (
+              <button
+                type="button"
+                onClick={() =>
+                  window.location.replace(window.location.pathname)
+                }
+              >
+                {ko ? "새 글 작성" : "New post"}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
   if (!ready)
     return (
       <div role="status" className="mx-auto max-w-prose p-12">
@@ -158,23 +261,67 @@ export default function BlogEditInner(props: BlogEditInnerProps) {
         )}
       </div>
     );
-  return <Editor key={id ?? "new"} {...props} />;
+  return (
+    <Editor
+      key={schema.authorId + ":" + (initial?.id ?? id ?? "new")}
+      {...props}
+      postId={id ? Number(id) : null}
+      schema={schema}
+      initial={initial}
+      hydrated={hydrated}
+    />
+  );
 }
 
-function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
-  // i18n
+function Editor({
+  tagLists,
+  groupLists,
+  schema,
+  initial,
+  postId,
+  hydrated,
+}: BlogEditInnerProps & {
+  schema: DraftSchema;
+  initial?: SavedDraft;
+  postId: number | null;
+  hydrated?: ReturnType<typeof readDraft>;
+}) {
   const t = useTranslations("blogEdit");
   const locale = useLocale();
-
-  // ------------- 중앙부 그룹/카테고리/태그 로직 -------------
-
-  const [selectedGroup, setSelectedGroup] = useState<GroupType | null>(null);
+  const original = useEditStore((state) => (postId ? state.editDraft : null));
+  const source = initial?.document;
+  const group = hydrated
+    ? hydrated.group
+    : (groupLists.find((g) => g.id === original?.selectedGroup?.id) ?? null);
+  const category = hydrated
+    ? hydrated.category
+    : (group?.categories.find((c) => c.id === original?.selectedCategory?.id) ??
+      null);
+  const [selectedGroup, setSelectedGroup] = useState<GroupType | null>(group);
   const [selectedCategory, setSelectedCategory] = useState<CategoryType | null>(
-    null,
+    category,
   );
-  const [selectedTags, setSelectedTags] = useState<TagType[]>([]);
-  const [unselectedTags, setUnselectedTags] = useState<TagType[]>(tagLists);
-
+  const [selectedTags, setSelectedTags] = useState<TagType[]>(
+    () =>
+      hydrated?.selectedTags ??
+      tagLists.filter((t) =>
+        original?.selectedTags.some((tag) => tag.id === t.id),
+      ),
+  );
+  const [unselectedTags, setUnselectedTags] = useState<TagType[]>(() =>
+    tagLists.filter((tag) => !selectedTags.includes(tag)),
+  );
+  const [draftStatus, setDraftStatus] = useState(
+    source
+      ? source.draftStatus
+      : (original?.draftStatus ?? schema.defaults.draftStatus),
+  );
+  const [series, setSeries] = useState<SeriesChange | undefined>(() =>
+    seriesOf(source),
+  );
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null | undefined>(
+    source ? source.thumbnailUrl : original?.thumbnailUrl,
+  );
   const handleChangeSelectedGroup = useCallback((v: GroupType) => {
     setSelectedGroup(v);
   }, []);
@@ -227,19 +374,28 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
 
   // ------------- 본문 로직 -------------
 
-  const [title, setTitle] = useState("");
-  const [draftId, setDraftId] = useState(() => Date.now());
-  const [revision, setRevision] = useState<RevisionDraft>({});
-  const { user } = useAuth();
-  const [postAccess, setPostAccess] = useState(() =>
-    visibilityPreset(user?.role === "guest" ? "info" : "public"),
+  const [title, setTitle] = useState(
+    source?.title ?? original?.title ?? schema.defaults.title,
   );
-
-  // ------------- AUDIENCE 상태 -------------
-  // 블록별 audience (block.id → groupId[]). 키 없거나 빈 배열은 공개.
+  const [revision, setRevision] = useState<RevisionDraft>(() =>
+    source
+      ? revisionOf(source)
+      : postId
+        ? { postId, editVersion: original?.editVersion }
+        : {},
+  );
+  const [postAccess, setPostAccess] = useState(
+    () =>
+      source?.postAccess ?? original?.postAccess ?? schema.defaults.postAccess,
+  );
   const [blockAudienceMap, setBlockAudienceMap] = useState<
     Record<string, number[]>
-  >({});
+  >(
+    () =>
+      source?.blockAudienceMap ??
+      original?.blockAudienceMap ??
+      schema.defaults.blockAudienceMap,
+  );
   const setBlockAudience = useCallback(
     (blockId: string, groupIds: number[] | undefined) => {
       setBlockAudienceMap((prev) => {
@@ -313,7 +469,10 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
   const { resolvedTheme } = useTheme();
 
   // BlockNote 에디터 초기화 (detail 페이지와 공유하는 스키마)
+  const initialContent =
+    hydrated?.content ?? (original?.content as BlogPartialBlock[] | undefined);
   const editor = useCreateBlockNote({
+    initialContent: initialContent?.length ? initialContent : undefined,
     schema: blogBlockNoteSchema,
     // 마크다운 텍스트를 붙여넣으면 자동으로 블록으로 변환한다.
     // 코드 블록 안 / 파일 붙여넣기는 BlockNote 기본 동작을 유지한다.
@@ -414,199 +573,46 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
     },
   });
 
-  // ------------- 자동저장 로직 (새로 추가) -------------
-
-  const getDraftData = useCallback((): DraftData => {
-    const content = editor?.document || [];
-
-    return {
-      id: draftId,
-      revision,
+  const read = useCallback(
+    () => ({
+      fields: {
+        draftStatus,
+        title,
+        content: editor.document,
+        selectedGroup,
+        selectedCategory,
+        selectedTags,
+        revision,
+        postAccess,
+        blockAudienceMap,
+        series,
+        thumbnailUrl,
+      },
+    }),
+    [
+      editor,
+      draftStatus,
       title,
-      content,
       selectedGroup,
       selectedCategory,
       selectedTags,
-      lastUpdatedAt: new Date().toISOString(),
+      revision,
       postAccess,
       blockAudienceMap,
-    };
-  }, [
-    draftId,
+      series,
+      thumbnailUrl,
+    ],
+  );
+
+  const serverDrafts = useServerDrafts({
+    schema,
+    initial,
+    read,
+    status: draftStatus,
     revision,
-    title,
-    selectedGroup,
-    selectedCategory,
-    selectedTags,
-    editor,
-    postAccess,
-    blockAudienceMap,
-  ]);
-
-  const { saveStatus, lastSavedAt, emergencySave, triggerSave } = useAutoSave({
-    enabled: true,
-    getData: getDraftData,
-    debounceMs: 2000,
-    maxWaitMs: 30000,
-    onSaveSuccess: () => {
-      console.log("Auto-save successful");
-    },
-    onSaveError: (error) => {
-      console.error("Auto-save failed:", error);
-    },
+    originalAccess: original?.postAccess,
   });
-
-  // ------------- 임시저장 DRAFT 로직 -------------
-
-  const [isDraftOpen, setIsDraftOpen] = useState(false);
-  const handleDraftOpen = useCallback(
-    () => setIsDraftOpen((prev) => !prev),
-    [],
-  );
-
-  const loadDraftToEditor = useCallback(
-    (
-      title: string,
-      content: BlogPartialBlock[] | undefined,
-      group: GroupType | null,
-      category: CategoryType | null,
-      tags: TagType[],
-      nextDraftId?: number,
-    ) => {
-      // 변환 실패 시 기존 제목·분류와 임시저장 키를 그대로 둔다.
-      if (content && editor) editor.replaceBlocks(editor.document, content);
-      setTitle(title);
-      if (nextDraftId) {
-        setDraftId(nextDraftId);
-      }
-
-      setSelectedGroup(group);
-      setSelectedCategory(category);
-
-      const selected: TagType[] = [];
-      const unselected: TagType[] = [];
-      tagLists.forEach((item) => {
-        const titles = tags.map((item) => item.title);
-        if (titles.includes(item.title)) {
-          selected.push(item);
-        } else {
-          unselected.push(item);
-        }
-      });
-
-      setSelectedTags(selected);
-      setUnselectedTags(unselected);
-    },
-    [editor, tagLists],
-  );
-
-  // ------------- 수정 페이지 Draft 로드 -------------
-
-  const openModal = useModalStore((state) => state.openModal);
-  const editId = useEditStore((state) => state.id);
-  const editDraft = useEditStore((state) => state.editDraft);
-  const entryPoint = useEditStore((state) => state.entryPoint);
-  const setAllEditState = useEditStore((state) => state.setAllEditState);
-  const queryId = useSearchParams().get("id");
-  const loadedDraft = useRef<typeof editDraft>(null);
-
-  useEffect(() => {
-    if (!editDraft || loadedDraft.current === editDraft) return;
-    if (queryId ? String(editId) !== queryId : entryPoint !== "new") return;
-    // 목록이 갱신돼도 이미 편집 중인 내용과 공개 설정을 원본으로 덮지 않는다.
-    loadedDraft.current = editDraft;
-
-    const title =
-      locale === "ko" ? "작성하던 글이 존재해요." : "A Draft Exists";
-    const desc =
-      locale === "ko" ? "불러오시겠어요?" : "Would you like to load it?";
-
-    const handleLoadDraft = async () => {
-      if (!queryId) {
-        const res = await openModal(CommonModal, {
-          title,
-          desc,
-          proceedFn: () => true,
-        });
-
-        if (!res) {
-          setAllEditState(editId, null, "new");
-          return;
-        }
-      }
-
-      // Group과 Category 찾기
-      let editGroup: GroupType | null = null;
-      let editCategory: CategoryType | null = null;
-
-      if (editDraft.selectedGroup) {
-        editGroup =
-          groupLists.find(
-            (group) => group.id === editDraft.selectedGroup?.id,
-          ) ?? null;
-
-        if (editDraft.selectedCategory && editGroup) {
-          const foundCategory = editGroup.categories.find(
-            (category) => category.id === editDraft.selectedCategory?.id,
-          );
-          editCategory = foundCategory ?? null;
-        }
-      }
-
-      // Tags 찾기
-      const selectedTags: TagType[] = [];
-      if (editDraft.selectedTags) {
-        const selectedTagIds = editDraft.selectedTags.map((item) => item.id);
-        tagLists.forEach((tag) => {
-          if (selectedTagIds.includes(tag.id)) {
-            selectedTags.push(tag);
-          }
-        });
-      }
-
-      // loadDraftToEditor로 통일
-      loadDraftToEditor(
-        editDraft.title ?? "",
-        Array.isArray(editDraft.content) ? editDraft.content : undefined,
-        editGroup,
-        editCategory,
-        selectedTags,
-      );
-
-      if (queryId)
-        setRevision({
-          postId: Number(queryId),
-          editVersion: editDraft.editVersion,
-        });
-      if (editDraft.postAccess) setPostAccess(editDraft.postAccess);
-      setBlockAudienceMap(editDraft.blockAudienceMap ?? {});
-    };
-
-    handleLoadDraft();
-  }, [
-    editId,
-    editDraft,
-    queryId,
-    entryPoint,
-    groupLists,
-    tagLists,
-    locale,
-    loadDraftToEditor,
-    openModal,
-    setAllEditState,
-  ]);
-
-  // ------------- 페이지 이탈 방지 -------------
-
-  const hasContent = useMemo(
-    () => !!title || !!editor?.document,
-    [title, editor],
-  );
-
-  const { disablePrevent } = usePageLeavePrevent({
-    enabled: hasContent,
-  });
-
+  const { disablePrevent } = serverDrafts;
   // ------------- 직렬화/역직렬화 (BlockNote용) -------------
 
   const getSerializeContent = useCallback(() => {
@@ -622,52 +628,32 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
     [editor],
   );
 
-  const stateValue = useMemo(
-    () => ({
-      editor,
-      title,
-      draftId,
-      selectedGroup,
-      selectedCategory,
-      selectedTags,
-      unselectedTags,
-      isDraftOpen,
-      saveStatus,
-      lastSavedAt,
-      postAccess,
-      revision,
-      blockAudienceMap,
-      audienceTargetBlockId,
-    }),
-    [
-      editor,
-      title,
-      draftId,
-      selectedGroup,
-      selectedCategory,
-      selectedTags,
-      unselectedTags,
-      isDraftOpen,
-      saveStatus,
-      lastSavedAt,
-      postAccess,
-      revision,
-      blockAudienceMap,
-      audienceTargetBlockId,
-    ],
-  );
+  const stateValue = {
+    editor,
+    title,
+    selectedGroup,
+    selectedCategory,
+    selectedTags,
+    unselectedTags,
+    serverDrafts,
+    series,
+    thumbnailUrl,
+    postAccess,
+    revision,
+    blockAudienceMap,
+    audienceTargetBlockId,
+  };
 
   const actionsValue = useMemo(
     () => ({
       onChangeSelectedGroup: handleChangeSelectedGroup,
       onChangeSelectedCategory: handleChangeSelectedCategory,
       handleSwitchTags,
-      handleDraftOpen,
-      setDraftId,
+      setDraftStatus,
+      setSeries,
+      setThumbnailUrl,
       setRevision,
-      getDraftData,
       setPostAccess,
-      loadDraftToEditor,
       onSerialize: getSerializeContent,
       onDeserialize: getDeserializeContent,
       onDisablePrevent: disablePrevent,
@@ -681,10 +667,9 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
       handleChangeSelectedGroup,
       handleChangeSelectedCategory,
       handleSwitchTags,
-      handleDraftOpen,
-      setDraftId,
-      getDraftData,
-      loadDraftToEditor,
+      setDraftStatus,
+      setSeries,
+      setThumbnailUrl,
       getSerializeContent,
       getDeserializeContent,
       disablePrevent,
@@ -696,7 +681,7 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
   );
 
   return (
-    <EditorErrorBoundary emergencySave={emergencySave}>
+    <EditorErrorBoundary emergencySave={serverDrafts.emergencySave}>
       <BlogEditorProvider state={stateValue} actions={actionsValue}>
         <main className="flex min-h-screen w-full flex-col">
           {/* 상단 헤더 (ToolBar) */}
@@ -705,7 +690,28 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
           {/* 본문 영역 — 상세 페이지와 동일한 grid 레이아웃 */}
           <div className="grid h-fit flex-1 grid-cols-10 gap-x-[1.5vw] px-[2vw] pt-28 md:px-[6vw] lg:pt-24">
             <div className="col-span-full flex flex-col lg:col-start-3 lg:col-end-9">
-              {queryId && revision.postId && <RevisionHistory />}
+              {postId && revision.postId && <RevisionHistory />}
+              {source &&
+                postId &&
+                revision.editVersion === original?.editVersion && (
+                  <p
+                    role="status"
+                    className="mb-3 text-sm text-muted-foreground"
+                  >
+                    {locale === "ko"
+                      ? "저장한 개정 원고를 불러왔어요. 수정 저장 전까지는 기존 글이 유지돼요."
+                      : "Resuming your saved draft. Readers will see the current post until you publish your changes."}
+                  </p>
+                )}
+              {source &&
+                postId &&
+                revision.editVersion !== original?.editVersion && (
+                  <p role="alert" className="mb-4 text-sm text-destructive">
+                    {locale === "ko"
+                      ? "이 원고를 작성한 뒤 발행본이 변경됐어요. 최신 글을 확인하기 전에는 발행할 수 없어요."
+                      : "The published post changed. Review the latest version before publishing."}
+                  </p>
+                )}
               {/* INPUT */}
               <textarea
                 ref={titleRef}
@@ -732,7 +738,7 @@ function Editor({ tagLists, groupLists }: BlogEditInnerProps) {
                   editor={editor}
                   theme={resolvedTheme === "dark" ? "dark" : "light"}
                   editable={true}
-                  onChange={triggerSave}
+                  onChange={serverDrafts.triggerSave}
                   sideMenu={false}
                   slashMenu={false}
                   // 커스텀 컴포넌트를 자식으로 넣을 땐 같은 이름의 기본 메뉴를 반드시 끈다.

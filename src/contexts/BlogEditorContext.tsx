@@ -6,25 +6,24 @@ import {
   BlogPartialBlock,
 } from "@/components/editor/blogBlockNoteSchema";
 import { CategoryType, GroupType, TagType } from "@/types";
-import { SaveStatus } from "@/hooks/useAutoSave";
+import type { ServerDrafts } from "@/hooks/useServerDrafts";
+import type { SeriesChange } from "@/components/pages/blog/edit/blogEditToolBar/seriesDraft";
 import type { RevisionDraft } from "@/utils/postRevisions";
-import type { DraftData } from "@/lib/indexedDB";
 import type { PostAccess } from "@/utils/postVisibility";
 
 // State Context (자주 변경되는 값들)
 export interface BlogEditorStateContextValue {
   editor: BlogBlockNoteEditor | null;
   title: string;
-  draftId: number;
+  serverDrafts: ServerDrafts;
+  series?: SeriesChange;
+  thumbnailUrl?: string | null;
   postAccess: PostAccess;
   revision: RevisionDraft;
   selectedGroup: GroupType | null;
   selectedCategory: CategoryType | null;
   selectedTags: TagType[];
   unselectedTags: TagType[];
-  isDraftOpen: boolean;
-  saveStatus?: SaveStatus;
-  lastSavedAt?: Date | null;
   /** block.id → groupId[]. 키 없거나 빈 배열은 공개. */
   blockAudienceMap: Record<string, number[]>;
   /** 공개대상 설정 다이얼로그가 타겟으로 잡은 block.id. null이면 다이얼로그 닫힘. */
@@ -39,19 +38,11 @@ export interface BlogEditorActionsContextValue {
     targetId: number;
     from: "selectedTags" | "unselectedTags";
   }) => void;
-  handleDraftOpen: () => void;
-  setDraftId: (id: number) => void;
+  setDraftStatus: (value: ServerDrafts["status"]) => void;
+  setSeries: (value: SeriesChange | undefined) => void;
+  setThumbnailUrl: (value: string | null | undefined) => void;
   setPostAccess: (value: PostAccess) => void;
   setRevision: (value: RevisionDraft) => void;
-  getDraftData: () => DraftData;
-  loadDraftToEditor: (
-    title: string,
-    content: BlogPartialBlock[] | undefined,
-    group: GroupType | null,
-    category: CategoryType | null,
-    tags: TagType[],
-    draftId?: number,
-  ) => void;
   onSerialize: () => BlogPartialBlock[] | undefined;
   onDeserialize: (content: BlogPartialBlock[]) => void;
   onDisablePrevent: () => void;
