@@ -223,20 +223,39 @@ export function restorePostAccess(
   if (body) return legacyAccess(body, source.postVisibility);
 }
 
-// CLI는 명시적으로 전체 공개된 파일만 허용한다. 구형 설정의 모순도 발행해서는 안 된다.
-export function publicDraftAccess(source: unknown) {
+// 발행 파일에는 편집기의 선택값만 담는다. 블록 ID는 마크다운을 읽을 때 새로 생긴다.
+function readDraftAccess(source: unknown) {
   if (
     !record(source) ||
-    "bodyLevel" in source ||
+    "preset" in source ||
+    "visibilityPreset" in source ||
+    Object.keys(source).some((key) => key.endsWith("Level")) ||
     ("blockAudienceMap" in source &&
       (!record(source.blockAudienceMap) ||
         Object.keys(source.blockAudienceMap).length))
   )
     return;
+  // 구형 본문이 공개여도 항목별 숨김을 명시했다면 자동 발행하지 않는다.
   const old = source.postVisibility;
-  if (record(old) && visibilityFields.some((key) => old[key] === false)) return;
-  const access = restorePostAccess(source);
+  if (
+    "postVisibility" in source &&
+    (!record(old) || visibilityFields.some((key) => old[key] === false))
+  )
+    return;
+  return restorePostAccess(source);
+}
+
+// 구형 원고 호환용으로 명시적인 전체 공개만 허용한다.
+export function publicDraftAccess(source: unknown) {
+  const access = readDraftAccess(source);
   if (access && currentPreset(access) === "public") return access;
+}
+
+// 제한 등급은 아홉 항목을 직접 지정한 새 원고에서만 받는다.
+export function draftPostAccess(source: unknown): PostAccess | undefined {
+  return record(source) && "postAccess" in source
+    ? readDraftAccess(source)
+    : publicDraftAccess(source);
 }
 
 interface WireAccess {

@@ -9,6 +9,7 @@ import {
   canSetLevel,
   currentPreset,
   detailPost,
+  draftPostAccess,
   listPost,
   isPostAccess,
   publicDraftAccess,
@@ -273,7 +274,7 @@ test("구형 목록·상세·판본 응답도 같은 내부 권한으로 변환�
   assert.throws(() => revisionPost({ postAccess: hidden }));
 });
 
-test("CLI는 v1·v2 또는 새 형식에서 명시적으로 완전 공개된 원고만 허용한다", () => {
+test("publicDraftAccess는 v1·v2 또는 새 형식에서 명시적으로 완전 공개된 원고만 허용한다", () => {
   assert.deepEqual(publicDraftAccess({ readPermission: null }), publicPost);
   assert.deepEqual(publicDraftAccess({ postAccess: publicPost }), publicPost);
   const all = Object.fromEntries(
@@ -313,6 +314,112 @@ test("CLI는 v1·v2 또는 새 형식에서 명시적으로 완전 공개된 원
     })),
   ])
     assert.equal(publicDraftAccess(source), undefined);
+});
+
+test("발행 파일은 편집기의 프리셋과 아홉 항목의 개별 등급을 그대로 보존한다", () => {
+  for (const preset of visibilityPresets) {
+    const postAccess = visibilityPreset(preset);
+    const parsed = draftPostAccess({ postAccess, blockAudienceMap: {} });
+    assert.deepEqual(parsed, postAccess);
+    assert.equal(currentPreset(parsed), preset);
+  }
+  for (const key of accessRows) {
+    for (const level of accessLevels) {
+      const postAccess = withAccessLevel(publicPost, key, level);
+      assert.deepEqual(draftPostAccess({ postAccess }), postAccess);
+    }
+  }
+});
+
+test("발행 파일의 글 접근 하한을 반영해 미리보기와 썸네일의 실제 노출 범위를 비교한다", () => {
+  const postAccess = {
+    ...publicPost,
+    body: "member",
+    preview: "guest",
+    thumbnail: "host",
+    listed: "member",
+  };
+  const parsed = draftPostAccess({ title: "원고", postAccess });
+  assert.deepEqual(parsed, postAccess);
+  assert.equal(currentPreset(parsed), "custom");
+  assert.equal(effectiveLevel(parsed, "title"), "member");
+  assert.equal(widerThanBody(parsed, "preview"), false);
+  assert.equal(widerThanBody(parsed, "thumbnail"), false);
+  const listed = draftPostAccess({
+    postAccess: { ...postAccess, listed: "public" },
+  });
+  assert.equal(widerThanBody(listed, "preview"), true);
+  assert.equal(widerThanBody(listed, "thumbnail"), false);
+});
+
+test("구형 파일은 명시적 전체 공개만 발행하며 모순된 숨김 설정을 무시하지 않는다", () => {
+  const old = { readPermission: null };
+  const v1 = { preset: "custom", ...visible };
+  const v2 = {
+    version: 2,
+    ...Object.fromEntries(visibilityFields.map((key) => [key, "public"])),
+  };
+  assert.deepEqual(draftPostAccess(old), publicPost);
+  for (const postVisibility of [v1, v2]) {
+    assert.deepEqual(draftPostAccess({ ...old, postVisibility }), publicPost);
+    for (const readPermission of ["guest", "member", "host"]) {
+      assert.equal(
+        draftPostAccess({ readPermission, postVisibility }),
+        undefined,
+      );
+    }
+  }
+  for (const key of visibilityFields) {
+    for (const postVisibility of [
+      { ...v1, [key]: false },
+      { ...v2, [key]: "guest" },
+    ]) {
+      assert.equal(draftPostAccess({ ...old, postVisibility }), undefined);
+    }
+  }
+});
+
+test("발행 파일에서 권한 누락·오타·혼용·DB 칼럼과 기존 블록 연결을 거절한다", () => {
+  for (const source of [
+    null,
+    [],
+    {},
+    { postAcess: hidden },
+    { readPermisson: null },
+    { readPermission: "public" },
+    { readPermission: "member" },
+    { readPermission: null, postVisibility: undefined },
+    { postAccess: publicPost, readPermission: null },
+    { postAccess: publicPost, postVisibility: { preset: "info", ...visible } },
+    { postAccess: { ...publicPost, preset: "hidden" } },
+    { postAccess: { ...publicPost, listedLevel: "host" } },
+    { postAccess: { ...publicPost, body: "Member" } },
+    { postAccess: "hidden" },
+  ])
+    assert.equal(draftPostAccess(source), undefined);
+  for (const key of accessRows) {
+    const { [key]: level, ...missing } = publicPost;
+    assert.equal(draftPostAccess({ postAccess: missing }), undefined);
+    const typo = { ...missing, [key + "x"]: level };
+    assert.equal(draftPostAccess({ postAccess: typo }), undefined);
+    for (const value of ["unknown", null, 0, false, ["host"]]) {
+      const postAccess = withAccessLevel(publicPost, key, value);
+      assert.equal(draftPostAccess({ postAccess }), undefined);
+    }
+  }
+  for (const source of [{ postAccess: publicPost }, { readPermission: null }]) {
+    for (const extra of [
+      { readPermisson: null },
+      { preset: "hidden" },
+      { visibilityPreset: "hidden" },
+      ...accessRows.map((key) => ({ [key + "Level"]: "public" })),
+      ...[null, [], "invalid", { a: [] }, { a: [1] }].map(
+        (blockAudienceMap) => ({ blockAudienceMap }),
+      ),
+    ]) {
+      assert.equal(draftPostAccess({ ...source, ...extra }), undefined);
+    }
+  }
 });
 
 test("게스트·멤버 작성자는 허용 범위를 넘어서는 항목과 프리셋을 선택할 수 없다", () => {

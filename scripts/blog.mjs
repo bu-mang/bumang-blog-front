@@ -1,169 +1,93 @@
-// Node 22.18+. node scripts/blog.mjs draft.md categoryId [thumbnail.png] [--publish]
+// Node 22.18+. node scripts/blog.mjs draft.md [categoryId] [thumbnail.png] [--publish] [--reviewed-excerpts]
 import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { JSDOM } from "jsdom";
-import { parse } from "yaml";
-import { publicDraftAccess } from "../src/utils/postVisibility.ts";
-import {
-  splitLinesIntoParagraphs,
-  isEmptyParagraphMarker,
-} from "../src/utils/markdownParagraphs.ts";
+import { prepareDraft } from "./blog-draft.mjs";
+import { publish } from "./blog-publish.mjs";
 
 const args = process.argv.slice(2);
-const [file, category, image] = args.filter((x) => x !== "--publish");
-const [, header, body] =
-  readFileSync(file, "utf8")
-    .replaceAll("\r\n", "\n")
-    .match(/^---\n([\s\S]*?)\n---\n([\s\S]+)$/) || [];
-const frontmatter = parse(header);
-const postAccess = publicDraftAccess(frontmatter);
-const {
-  title,
-  previewText,
-  thumbnailUrl,
-  editSource = "unknown",
-  agents = [],
-  changeNote,
-} = frontmatter;
+const flags = args.filter((x) => x.startsWith("--"));
 if (
-  !["manual", "ai_assisted", "ai_generated", "unknown"].includes(editSource) ||
-  !Array.isArray(agents) ||
-  agents.length > 10 ||
-  agents.some((a) => typeof a !== "string" || !a.trim() || a.length > 50) ||
-  (changeNote !== undefined &&
-    (typeof changeNote !== "string" || changeNote.length > 500))
+  flags.some(
+    (x) => !["--publish", "--reviewed-excerpts", "--dry-run"].includes(x),
+  ) ||
+  new Set(flags).size !== flags.length ||
+  (flags.includes("--publish") && flags.includes("--dry-run"))
 )
-  throw Error("Invalid revision metadata");
-if (!title || !previewText || !postAccess || !/^[1-9]\d*$/.test(category))
-  throw Error("Expected a fully public draft and category ID");
-const { window } = new JSDOM();
-for (const key of [
-  "window",
-  "document",
-  "DOMParser",
-  "Node",
-  "HTMLElement",
-  "Element",
-  "DocumentFragment",
-  "MutationObserver",
-  "getComputedStyle",
-])
-  globalThis[key] = window[key];
-const { BlockNoteEditor, BlockNoteSchema, createCodeBlockSpec } = await import(
-  "@blocknote/core"
-);
-const { codeBlockOptions } = await import("@blocknote/code-block");
-const schema = BlockNoteSchema.create().extend({
-  blockSpecs: {
-    codeBlock: createCodeBlockSpec({
-      ...codeBlockOptions,
-      defaultLanguage: "typescript",
-    }),
-  },
-});
-const editor = BlockNoteEditor.create({ schema });
-const blocks = editor.tryParseMarkdownToBlocks(
-  splitLinesIntoParagraphs(body.trim()),
-);
-for (const b of blocks) {
-  if (
-    b.type === "paragraph" &&
-    b.content.length === 1 &&
-    isEmptyParagraphMarker(b.content[0].text ?? "")
-  )
-    b.content = [];
-}
-const count = (type) => blocks.filter((b) => b.type === type).length;
+  throw Error("발행 옵션을 확인하세요.");
+const files = args.filter((x) => !x.startsWith("--"));
+const file = files.shift();
+const categoryId = /^[1-9]\d*$/.test(files[0])
+  ? Number(files.shift())
+  : undefined;
+const image = files.shift();
 if (
-  !blocks.length ||
-  count("codeBlock") * 2 !== (body.match(/^```/gm) || []).length ||
-  count("table") !== (body.match(/^\|\s*:?-{3}/gm) || []).length
+  !file ||
+  files.length ||
+  (image && !image.endsWith(".png")) ||
+  (categoryId !== undefined && !Number.isSafeInteger(categoryId))
 )
-  throw Error("Check code blocks and tables");
-const hash = createHash("sha256").update(title).digest("hex");
-const dto = {
-  title,
-  editSource,
-  agents,
-  changeNote,
-  previewText,
-  categoryId: Number(category),
-  tagIds: [],
-  postAccess,
-  blockAudienceMap: {},
-  thumbnailUrl: thumbnailUrl || undefined,
-  content: JSON.stringify(blocks),
-  clientRequestId: hash.replace(
-    /^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/,
-    "$1-$2-5$3-8$4-$5",
-  ),
-};
+  throw Error(
+    "node scripts/blog.mjs draft.md [categoryId] [thumbnail.png] [--publish]",
+  );
+const { summary, review, ...draft } = await prepareDraft(
+  readFileSync(file, "utf8"),
+  { categoryId, hasImage: !!image },
+);
+const png = image ? readFileSync(image) : null;
+if (png && png.toString("hex", 0, 8) !== "89504e470d0a1a0a")
+  throw Error("Expected PNG");
+const { group, category, tags, series } = draft.taxonomy;
 console.log(
-  title,
-  blocks.length,
-  count("heading"),
-  count("table"),
-  blocks.filter((b) => b.type === "codeBlock").map((b) => b.props.language),
+  JSON.stringify(
+    {
+      group,
+      category,
+      categoryId,
+      tagCount: tags.length,
+      episode: series?.episode,
+      ...summary,
+      review,
+    },
+    null,
+    2,
+  ),
 );
-if (args.includes("--publish")) {
-  const png = image ? readFileSync(image) : null;
-  if (png && png.toString("hex", 0, 8) !== "89504e470d0a1a0a")
-    throw Error("Expected PNG");
+if (flags.includes("--publish")) {
+  if (review.length && !flags.includes("--reviewed-excerpts"))
+    throw Error(
+      "본문보다 넓게 보이는 항목과 제한 문단의 노출을 검토한 뒤 --reviewed-excerpts를 지정하세요.",
+    );
   const space = process.env.BLOG_EGO_SPACE;
   if (!space)
     throw Error(
       "Set BLOG_EGO_SPACE to an active logged-in Ego space with bumang.xyz open in p1",
     );
-  const script = `
- const task=await useTaskSpace(${JSON.stringify(space)})
- const page=task.page("p1")
- if(new URL(await page.url()).origin!=="https://bumang.xyz") throw Error("Wrong origin")
- console.log(await page.evaluate(${publish.toString()},${JSON.stringify({ dto, png: png?.toString("base64") })}))
- `;
+  const script = [
+    "const task=await useTaskSpace(" + JSON.stringify(space) + ")",
+    'const page=task.page("p1")',
+    'if(new URL(await page.url()).origin!=="https://bumang.xyz") throw Error("Wrong origin")',
+    "const result=await page.evaluate(" +
+      publish.toString() +
+      "," +
+      JSON.stringify({ ...draft, png: png?.toString("base64") }) +
+      ")",
+    'console.log("BLOG_VERIFIED "+result.id)',
+  ].join("\n");
   const result = spawnSync("ego-browser", ["nodejs"], {
     input: script,
     encoding: "utf8",
   });
   if (result.error) throw result.error;
-  console.log(result.stdout, result.stderr);
-  process.exitCode = result.status ?? 1;
-}
-
-async function publish({ dto, png }) {
-  async function api(path, data) {
-    const res = await fetch("https://api.bumang.xyz/" + path, {
-      credentials: "include",
-      ...(data
-        ? {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data),
-          }
-        : {}),
-    });
-    if (!res.ok) throw Error(path + " " + res.status);
-    return res.json();
+  // Ego의 원본 오류에 원고/서명 URL이 포함될 수 있으므로 정해진 메시지만 노출한다.
+  const receipt = result.stdout?.match(/^BLOG_VERIFIED (\d+)$/m);
+  if (result.status !== 0 || !receipt) {
+    const error = (result.stderr || "").match(
+      /Error: ([가-힣a-zA-Z0-9 .\/]+)$/m,
+    );
+    throw Error(
+      "발행 확인 실패. 재시도 전 게시 목록과 권한을 확인하세요. " +
+        (error?.[1] ?? ""),
+    );
   }
-  const menu = await api("categories/groups/menu");
-  if (!menu.some((g) => g.categories.some((c) => c.id === dto.categoryId)))
-    throw Error("Invalid category");
-  const recent = await api("posts");
-  if (recent.data.some((p) => p.title === dto.title))
-    throw Error("Already published");
-  if (png) {
-    const { url, publicUrl } = await api("s3/presigned-url", {
-      filename: dto.clientRequestId + ".png",
-      mimetype: "image/png",
-    });
-    const upload = await fetch(url, {
-      method: "PUT",
-      headers: { "Content-Type": "image/png" },
-      body: Uint8Array.from(atob(png), (c) => c.charCodeAt(0)),
-    });
-    if (!upload.ok) throw Error("Thumbnail upload " + upload.status);
-    dto.thumbnailUrl = publicUrl;
-  }
-  const post = await api("posts", dto);
-  return { id: post.id, title: post.title };
+  console.log("발행 및 권한 대조 완료", receipt[1]);
 }
