@@ -1,8 +1,10 @@
 "use client";
 
-import SeriesSkeleton from "@/components/pages/blog/SeriesSkeleton";
+import SeriesSkeleton, {
+  SERIES_THUMBNAIL_GRID,
+} from "@/components/pages/blog/SeriesSkeleton";
 import { useSeriesEpisodes } from "@/hooks/useSeriesEpisodes";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { LuChevronDown, LuLayers } from "react-icons/lu";
@@ -13,6 +15,7 @@ import { cn } from "@/utils/cn";
 import BlogItem from "./blogItem";
 import { FEED_IMAGE_SIZES } from "./blogItem/blogItemImage";
 import styles from "./blogItem/CardBadge.module.css";
+import { useSeriesLoading, useSeriesMotion } from "./useSeriesMotion";
 
 interface Props {
   cover: PostListItemType;
@@ -34,11 +37,12 @@ export default function SeriesCard({
   layout,
 }: Props) {
   const t = useTranslations("blog");
-  const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const inline = layout === "inline";
-  const expandedInline = inline && open;
+  const { card, panel, open, visible, restore, toggleOpen } =
+    useSeriesMotion(inline);
+  const expandedInline = inline && visible;
   const list = useRef<HTMLOListElement>(null);
   const { seriesId } = cover;
   const restoredTop = useRef<number | undefined>(undefined);
@@ -48,7 +52,7 @@ export default function SeriesCard({
       seriesId &&
       location.hash === `#series-${seriesId}`
     ) {
-      setOpen(true);
+      restore();
       toggle.current?.scrollIntoView({ block: "center" });
       return;
     }
@@ -57,13 +61,19 @@ export default function SeriesCard({
     const top = saved.expanded[seriesId];
     if (typeof top === "number") {
       restoredTop.current = top;
-      setOpen(true);
+      restore();
     }
-  }, [seriesId, total]);
+  }, [seriesId, total, restore]);
   const query = useSeriesEpisodes(seriesId, open && total > 1);
   const episodes = seriesId ? query.data : pageEpisodes;
   const count = total > 1 && episodes?.length ? episodes.length : total;
   const grid = view === "thumbnail";
+  const loading =
+    visible &&
+    !!seriesId &&
+    !episodes?.length &&
+    (query.isPending || query.isFetching);
+  const { placeholder, fading } = useSeriesLoading(loading, open, inline, list);
 
   useEffect(() => {
     if (!open || !episodes || restoredTop.current === undefined) return;
@@ -75,11 +85,11 @@ export default function SeriesCard({
   }, [open, episodes]);
 
   // 카드 높이와 열 수가 뷰포트에 따라 달라지므로 다섯째 행의 중간을 측정한다.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = list.current;
     if (!inline || !open || !element || !episodes) return;
     const items = Array.from(element.children) as HTMLElement[];
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const rows = items.filter(
         (item, i) => !i || item.offsetTop !== items[i - 1].offsetTop,
       );
@@ -88,7 +98,9 @@ export default function SeriesCard({
       element.style.maxHeight = fifth
         ? `${fifth.offsetTop + fifth.offsetHeight / 2}px`
         : "";
-    });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
     items.slice(0, 15).forEach((item) => observer.observe(item));
     return () => observer.disconnect();
   }, [inline, open, episodes, grid]);
@@ -132,13 +144,15 @@ export default function SeriesCard({
     "aria-label":
       seriesName + " · " + (open ? t("seriesCollapse", { count }) : showLabel),
     onClick: () => {
-      setOpen(!open);
       toggle.current?.focus({ preventScroll: true });
+      restoredTop.current = undefined;
+      toggleOpen();
     },
   };
 
   return (
     <section
+      ref={card}
       className={cn(
         "relative min-w-0 self-start",
         expandedInline && [
@@ -215,7 +229,7 @@ export default function SeriesCard({
           ref={toggle}
           {...trigger}
           className={cn(
-            "flex w-full items-center gap-1 rounded-lg py-2 pl-3 pr-2 text-left text-sm font-medium hover:bg-secondary md:gap-2 md:pr-3",
+            "flex w-full items-center gap-1 rounded-lg py-2 pl-3 pr-2 text-left text-sm font-medium transition-colors duration-200 ease-in-out hover:bg-secondary motion-reduce:transition-none md:gap-2 md:pr-3",
             expandedInline && "mb-3",
           )}
         >
@@ -226,37 +240,55 @@ export default function SeriesCard({
           <LuChevronDown
             aria-hidden
             className={cn(
-              "ml-auto shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none",
+              "ml-auto shrink-0 transition-transform duration-300 ease-in-out motion-reduce:transition-none",
               open && "rotate-180",
             )}
           />
         </button>
         <div
+          ref={panel}
           id={panelId}
-          hidden={!open}
-          className={inline ? undefined : "pb-2"}
+          hidden={!visible}
+          aria-hidden={!open}
+          className={cn("relative", !inline && "pb-2")}
         >
-          {open &&
-            !episodes?.length &&
-            (query.isError || episodes ? (
-              <div role="alert" className="p-3 text-sm">
-                {t("seriesError")}
-                <button
-                  type="button"
-                  className="ml-2 underline"
-                  disabled={query.isFetching}
-                  onClick={() => void query.refetch()}
-                >
-                  {t("seriesRetry")}
-                </button>
-              </div>
-            ) : (
-              <SeriesSkeleton feed />
-            ))}
-          {open && !!episodes?.length && (
+          {(loading || (fading && visible && !!episodes?.length)) && (
+            <div
+              ref={placeholder}
+              aria-hidden={!loading}
+              className={
+                loading
+                  ? undefined
+                  : "pointer-events-none absolute inset-x-0 top-0"
+              }
+            >
+              <SeriesSkeleton
+                variant={inline ? view : "accordion"}
+                count={Math.min(3, total)}
+                withTags={
+                  inline && pageEpisodes.some((item) => item.tags.length > 0)
+                }
+              />
+            </div>
+          )}
+          {visible && !episodes?.length && !loading && (
+            <div role="alert" className="p-3 text-sm">
+              {t("seriesError")}
+              <button
+                type="button"
+                className="ml-2 underline"
+                disabled={query.isFetching}
+                onClick={() => void query.refetch()}
+              >
+                {t("seriesRetry")}
+              </button>
+            </div>
+          )}
+          {visible && !!episodes?.length && (
             <ol
               ref={list}
-              data-series-id={seriesId}
+              data-series-accordion={!inline ? "" : undefined}
+              data-series-id={open ? seriesId : undefined}
               // 긴 목차는 Lenis가 휠을 가로채지 않도록 브라우저에 맡긴다.
               data-lenis-prevent={
                 !inline && episodes.length > 4 ? "" : undefined
@@ -265,7 +297,7 @@ export default function SeriesCard({
               aria-label={seriesName ?? showLabel}
               className={cn(
                 "relative overflow-y-auto [scrollbar-width:none] data-[lenis-prevent]:overscroll-y-contain [&::-webkit-scrollbar]:hidden",
-                inline && grid && "grid grid-cols-2 gap-4 md:grid-cols-3",
+                inline && grid && SERIES_THUMBNAIL_GRID,
                 !inline && "max-h-[12.375rem] px-2 [&>li]:h-11",
               )}
             >

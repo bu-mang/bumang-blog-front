@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 import { END_POINTS } from "@/constants/api/endpoints";
-import { badgePositions, type CardAppearance } from "@/constants/appearance";
+import {
+  badgePositions,
+  defaultCardAppearance,
+  type CardAppearance,
+} from "@/constants/appearance";
+import { seriesLayouts } from "@/constants/blogSeries";
 import serverFetch from "@/services/lib/serverFetch";
 
 const url = process.env.NEXT_PUBLIC_API_BASE_URL + END_POINTS.APPEARANCE;
@@ -9,8 +14,16 @@ export const APPEARANCE_TAG = "appearance";
 const card = z.object({
   badgeStyle: z.enum(["COMBINED", "NOTCH"]),
   badgePosition: z.enum(badgePositions),
+  seriesLayout: z.enum(seriesLayouts),
 });
-const appearance = z.object({ blog: z.object({ postCard: card }) });
+// 배포 전 응답이 캐시에 남아 있어도 기존 배지 설정은 유지한다.
+const readableCard = card.extend({
+  seriesLayout: card.shape.seriesLayout.default(
+    defaultCardAppearance.seriesLayout,
+  ),
+});
+const appearance = z.object({ blog: z.object({ postCard: readableCard }) });
+const savedAppearance = z.object({ blog: z.object({ postCard: card }) });
 
 export async function getCardAppearance(): Promise<CardAppearance | null> {
   try {
@@ -36,5 +49,5 @@ export async function updateCardAppearance(input: CardAppearance) {
     body: JSON.stringify({ blog: { postCard } }),
     signal: AbortSignal.timeout(5000),
   });
-  return appearance.parse(response).blog.postCard;
+  return savedAppearance.parse(response).blog.postCard;
 }

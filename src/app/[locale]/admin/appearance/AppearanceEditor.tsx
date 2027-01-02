@@ -1,11 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Image from "next/image";
-import { Check, RotateCcw } from "lucide-react";
+import {
+  Check,
+  ChevronUp,
+  Columns3,
+  Layers,
+  ListOrdered,
+  PanelsTopLeft,
+  RotateCcw,
+  Tag,
+} from "lucide-react";
 
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
 import CardBadge from "@/components/pages/blog/(list)/blogItem/CardBadge";
+import { useSeriesMotion } from "@/components/pages/blog/(list)/useSeriesMotion";
 import {
   badgePositions,
   type BadgePosition,
@@ -24,8 +34,18 @@ const positions: Record<BadgePosition, string> = {
 };
 
 const styles = [
-  ["COMBINED", "B", "통합 배지"],
-  ["NOTCH", "C", "곡선 노치"],
+  ["COMBINED", Tag, "통합 배지"],
+  ["NOTCH", PanelsTopLeft, "곡선 노치"],
+] as const;
+
+const layouts = [
+  ["inline", Columns3, "전체 너비", "회차별 글 카드를 목록 너비로 펼칩니다."],
+  [
+    "accordion",
+    ListOrdered,
+    "아코디언",
+    "대표 글 아래에 회차 제목만 펼칩니다.",
+  ],
 ] as const;
 
 const samples = [
@@ -35,6 +55,80 @@ const samples = [
   { bodyLevel: "public", draftStatus: "DRAFT", label: "작성 중" },
   { bodyLevel: "public", draftStatus: null, label: "표시 없음" },
 ] as const;
+
+const episodes = [
+  ["database", "읽기 권한 설계"],
+  ["backend", "API 변경"],
+  ["devops", "배포 순서"],
+];
+
+function SeriesPreview({ layout }: { layout: CardAppearance["seriesLayout"] }) {
+  const inline = layout === "inline";
+  const id = useId();
+  // 미리보기 칸은 너비가 고정이라 주변 카드는 재배치하지 않는다.
+  const { card, panel, open, visible, toggleOpen } = useSeriesMotion(
+    false,
+    true,
+  );
+  return (
+    <section
+      ref={card}
+      className={cn(
+        "mt-5 rounded-lg",
+        inline ? "border bg-secondary/30" : "bg-secondary/60",
+      )}
+    >
+      <button
+        type="button"
+        aria-controls={id}
+        aria-expanded={open}
+        onClick={toggleOpen}
+        className="flex w-full items-center gap-1.5 rounded-lg p-3 text-xs font-medium transition-colors hover:bg-secondary"
+      >
+        <Layers size={14} aria-hidden />
+        블로그 권한 개편기
+        <ChevronUp
+          className={cn(
+            "ml-auto transition-transform duration-300 ease-in-out motion-reduce:transition-none",
+            !open && "rotate-180",
+          )}
+          size={14}
+          aria-hidden
+        />
+      </button>
+      <div
+        ref={panel}
+        id={id}
+        hidden={!visible}
+        aria-hidden={!open}
+        className="px-3 pb-3"
+      >
+        <ol
+          data-series-accordion={!inline ? "" : undefined}
+          className={cn("grid gap-2", inline && "grid-cols-3")}
+        >
+          {episodes.map(([slug, title], index) => (
+            <li key={slug} className="min-w-0 text-xs">
+              {inline ? (
+                <Image
+                  src={getThumbnailByGroup(slug, "blogItem")}
+                  alt=""
+                  sizes="90px"
+                  className="mb-1.5 aspect-video h-auto w-full rounded object-cover"
+                />
+              ) : (
+                <span className="mr-2 tabular-nums text-muted-foreground">
+                  {index + 1}
+                </span>
+              )}
+              {title}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
 
 export default function AppearanceEditor({
   initial,
@@ -46,9 +140,11 @@ export default function AppearanceEditor({
   const [sample, setSample] = useState(0);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
-  const { badgeStyle, badgePosition } = value;
+  const { badgeStyle, badgePosition, seriesLayout } = value;
   const dirty =
-    badgeStyle !== saved.badgeStyle || badgePosition !== saved.badgePosition;
+    badgeStyle !== saved.badgeStyle ||
+    badgePosition !== saved.badgePosition ||
+    seriesLayout !== saved.seriesLayout;
 
   function change(next: CardAppearance) {
     setValue(next);
@@ -74,12 +170,47 @@ export default function AppearanceEditor({
 
   return (
     <section className="rounded-2xl border border-border">
-      <div className="grid md:grid-cols-2">
-        <div className="flex flex-col gap-7 p-5 sm:p-7">
+      <div className="grid min-[1140px]:grid-cols-[1.15fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-7 p-4 sm:p-7">
+          <fieldset className="min-w-0 border-b pb-7" disabled={pending}>
+            <legend className="mb-3 text-sm font-semibold">
+              시리즈 펼침 방식
+            </legend>
+            <div className="grid grid-cols-2 gap-2">
+              {layouts.map(([layout, Icon, title, description]) => (
+                <label key={layout} className="flex">
+                  <input
+                    type="radio"
+                    name="seriesLayout"
+                    value={layout}
+                    checked={seriesLayout === layout}
+                    onChange={() => change({ ...value, seriesLayout: layout })}
+                    className="peer sr-only"
+                  />
+                  <span className="flex w-full cursor-pointer flex-col gap-2 rounded-xl border p-3 transition-colors hover:bg-muted/50 peer-checked:border-foreground peer-checked:bg-muted/60 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 sm:p-4">
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+                      <Icon size={17} aria-hidden />
+                      {title}
+                      {seriesLayout === layout && (
+                        <Check
+                          size={15}
+                          aria-hidden
+                          className="ml-auto hidden sm:block"
+                        />
+                      )}
+                    </span>
+                    <span className="break-keep text-xs leading-5 text-muted-foreground">
+                      {description}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <fieldset disabled={pending}>
             <legend className="mb-3 font-semibold">글 카드 배지</legend>
             <div className="grid grid-cols-2 gap-2">
-              {styles.map(([style, letter, title]) => (
+              {styles.map(([style, Icon, title]) => (
                 <label key={style}>
                   <input
                     type="radio"
@@ -89,7 +220,7 @@ export default function AppearanceEditor({
                     className="peer sr-only"
                   />
                   <span className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border py-3 text-sm font-semibold hover:bg-muted peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
-                    <span className="opacity-65">{letter}</span>
+                    <Icon aria-hidden size={16} />
                     {title}
                   </span>
                 </label>
@@ -144,7 +275,7 @@ export default function AppearanceEditor({
           )}
         </div>
 
-        <div className="border-t border-border p-5 sm:p-7 md:border-l md:border-t-0">
+        <div className="min-w-0 border-t p-4 sm:p-7 min-[1140px]:border-l min-[1140px]:border-t-0">
           <div className="mb-5 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">미리보기</h2>
             <select
@@ -184,11 +315,15 @@ export default function AppearanceEditor({
             <p className="mt-2 text-xs text-muted-foreground">
               DevOps　·　Bumang
             </p>
+            <SeriesPreview key={seriesLayout} layout={seriesLayout} />
           </div>
         </div>
       </div>
-      <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-border px-5 py-4 sm:px-7">
-        <p role="status" className="mr-auto text-xs text-muted-foreground">
+      <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-border px-4 py-4 sm:px-7">
+        <p
+          role="status"
+          className="mr-auto w-full text-xs text-muted-foreground empty:hidden sm:w-auto"
+        >
           {message || (dirty ? "아직 저장하지 않은 변경이 있어요." : "")}
         </p>
         <button

@@ -1,3 +1,5 @@
+import type { SeriesLayout } from "./blogSeries";
+
 export const badgePositions = [
   "TOP_LEFT",
   "TOP_CENTER",
@@ -12,9 +14,11 @@ export type BadgePosition = (typeof badgePositions)[number];
 export type CardAppearance = {
   badgeStyle: "COMBINED" | "NOTCH";
   badgePosition: BadgePosition;
+  seriesLayout: SeriesLayout;
 };
 
 export const defaultCardAppearance: CardAppearance = {
   badgeStyle: "NOTCH",
   badgePosition: "TOP_RIGHT",
+  seriesLayout: "inline",
 };

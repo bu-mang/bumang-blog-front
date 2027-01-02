@@ -3,7 +3,7 @@
 import { Pagenation, LabelWithUtil } from "@/components/common";
 import SeriesCard from "./SeriesCard";
 import { groupPage } from "./series";
-import { SERIES_LAYOUT } from "@/constants/blogSeries";
+import { useSeriesLayout } from "@/contexts/BlogAppearance";
 
 import { PaginatedResponseDto, PostListItemType } from "@/types";
 import { useTranslations } from "next-intl";
@@ -118,6 +118,7 @@ function BlogListView({
   tag,
 }: BlogListViewProps) {
   const t = useTranslations("blog");
+  const seriesLayout = useSeriesLayout();
   useEffect(() => {
     const saved = history.state?.blogFeed;
     if (saved?.href !== location.href) return;
@@ -163,7 +164,7 @@ function BlogListView({
               index={index}
               last={index === cards.length - 1}
               view={itemViewType}
-              layout={SERIES_LAYOUT}
+              layout={seriesLayout}
             />
           ))
         ) : (

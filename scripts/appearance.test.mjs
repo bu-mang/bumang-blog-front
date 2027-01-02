@@ -115,20 +115,35 @@ test("기존 visitor와 skipAuth는 방문자 헤더를 유지한다", async () 
   assert.equal(headers.has("cf-connecting-ip"), false);
 });
 
-test("호스트의 B와 C 여섯 방향 저장이 성공할 때마다 캐시를 무효화한다", async () => {
+test("기존 배지를 보존하고 펼침 방식이 없는 응답은 전체 너비로 읽는다", async () => {
+  const legacy = { badgeStyle: "COMBINED", badgePosition: "BOTTOM_LEFT" };
+  context.card = legacy;
+  assert.deepEqual(await getCardAppearance(), {
+    ...legacy,
+    seriesLayout: "inline",
+  });
+  context.card = { ...legacy, seriesLayout: "accordion" };
+  assert.deepEqual(await getCardAppearance(), context.card);
+});
+
+test("호스트가 두 펼침 방식과 모든 배지 배치를 저장할 때마다 캐시를 무효화한다", async () => {
   assert.equal(new Set(badgePositions).size, 6);
-  for (const card of [
+  for (const badge of [
     { badgeStyle: "COMBINED", badgePosition: "TOP_RIGHT" },
     ...badgePositions.map((badgePosition) => ({
       badgeStyle: "NOTCH",
       badgePosition,
     })),
   ]) {
-    assert.deepEqual(await saveCardAppearance(card), card);
-    const { init } = context.calls.at(-1);
-    assert.equal(init.method, "PATCH");
-    assert.equal(init.headers.get("cookie"), "accessToken=test-only");
-    assert.deepEqual(context.tags.splice(0), ["appearance"]);
+    for (const seriesLayout of ["inline", "accordion"]) {
+      const card = { ...badge, seriesLayout };
+      assert.deepEqual(await saveCardAppearance(card), card);
+      const { init } = context.calls.at(-1);
+      assert.equal(init.method, "PATCH");
+      assert.equal(init.headers.get("cookie"), "accessToken=test-only");
+      assert.deepEqual(JSON.parse(init.body), { blog: { postCard: card } });
+      assert.deepEqual(context.tags.splice(0), ["appearance"]);
+    }
   }
 });
 
@@ -136,6 +151,12 @@ test("권한 부족, 세로 방향, 저장 실패에는 설정 캐시를 유지�
   context.role = "member";
   assert.equal(await saveCardAppearance(defaultCardAppearance), null);
   context.role = "host";
+  for (const seriesLayout of ["grid", null, undefined]) {
+    assert.equal(
+      await saveCardAppearance({ ...defaultCardAppearance, seriesLayout }),
+      null,
+    );
+  }
   assert.equal(
     await saveCardAppearance({
       ...defaultCardAppearance,
@@ -156,6 +177,8 @@ test("권한 부족, 세로 방향, 저장 실패에는 설정 캐시를 유지�
 test("읽기 실패와 알 수 없는 응답은 기본 배치로 돌릴 수 있게 null로 구분한다", async (t) => {
   t.mock.method(console, "warn", () => {});
   context.card = { badgeStyle: "unknown" };
+  assert.equal(await getCardAppearance(), null);
+  context.card = { ...defaultCardAppearance, seriesLayout: "unknown" };
   assert.equal(await getCardAppearance(), null);
   t.mock.method(globalThis, "fetch", async () => {
     throw new Error("timeout");
