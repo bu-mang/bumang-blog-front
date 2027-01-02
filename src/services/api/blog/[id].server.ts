@@ -11,10 +11,19 @@ import { detailPost, type WireDetailPost } from "@/utils/postVisibility";
 // 감사 로그를 남기므로 조회 한 번에 로그가 두 줄 쌓인다. cache()는 같은 렌더 패스
 // 안에서 같은 인자의 호출을 한 번으로 접는다.
 export const getBlogDetail = cache(async (id: string) => {
-  const res = await serverFetch<WireDetailPost>(
-    process.env.NEXT_PUBLIC_API_BASE_URL + END_POINTS.GET_BLOG_DETAIL(id),
-    { cache: "no-store" },
-  );
+  // 글 번호 범위를 벗어난 주소는 메타데이터와 본문 모두 조회하지 않는다.
+  if (!/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647) return null;
 
-  return detailPost(res);
+  try {
+    const res = await serverFetch<WireDetailPost>(
+      process.env.NEXT_PUBLIC_API_BASE_URL + END_POINTS.GET_BLOG_DETAIL(id),
+      { cache: "no-store" },
+    );
+    return detailPost(res);
+  } catch (err) {
+    // 없는 글과 이 독자에게 숨긴 글은 API에서 똑같이 404로 응답한다.
+    if (err instanceof Error && "status" in err && err.status === 404)
+      return null;
+    throw err;
+  }
 });

@@ -3,12 +3,12 @@ import BlogDetailInner, {
 } from "@/components/pages/blog/[id]/blogDetailInnerView";
 import { postShareImage } from "@/utils/groupThumbnail";
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
+import { redirect } from "@/i18n/navigation";
 import { getBlogDetail } from "@/services/api/blog/[id].server";
 import { getPublicEditions } from "@/services/api/blog/editions.server";
 import { PostDetailResponseDto } from "@/types/dto/blog/[id]";
-import { isAxiosError } from "axios";
 import { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 import {
   blogPosting,
@@ -21,24 +21,23 @@ interface BlogDetailPageProps {
   params: { id: string; locale: BlogLocale };
 }
 
+// Next 14는 리다이렉트 응답을 만들 때 별도 렌더 패스에서 메타데이터를 다시 읽는다.
+// React cache가 초기화돼도 같은 요청에서 공개할 내용이 없던 글은 다시 조회하지 않는다.
+const skipMetadata = new WeakSet<ReturnType<typeof headers>>();
+const noIndex = { robots: { index: false, follow: false } };
+
 export async function generateMetadata({
   params,
 }: BlogDetailPageProps): Promise<Metadata> {
-  const postId = params.id;
+  const request = headers();
+  if (skipMetadata.has(request)) return noIndex;
 
-  let post: ReturnType<typeof publicMetadataPost> = null;
-
-  try {
-    const detail = await getBlogDetail(postId);
-    if (detail) post = publicMetadataPost(detail);
-  } catch (err) {
-    if (isAxiosError(err)) {
-      console.log("Metadata fetch error:", err.status);
-    }
-  }
+  const detail = await getBlogDetail(params.id).catch(() => null);
+  const post = detail && publicMetadataPost(detail);
 
   if (!post) {
-    return { robots: { index: false, follow: false } };
+    skipMetadata.add(request);
+    return noIndex;
   }
 
   // 태그들을 키워드로 변환
@@ -91,28 +90,25 @@ export async function generateMetadata({
 }
 
 export default async function BlogDetail({ params }: BlogDetailPageProps) {
-  const postId = params.id;
-
-  let post: PostDetailResponseDto | null = null;
+  const { id, locale } = params;
+  let post: PostDetailResponseDto | null;
 
   try {
-    post = await getBlogDetail(postId);
+    post = await getBlogDetail(id);
   } catch (err) {
-    console.log("catch");
-
-    if (err instanceof Error) {
-      if ("status" in err && err.status === 404) notFound();
-      if ("status" in err && (err.status === 401 || err.status === 403)) {
-        redirect(PATHNAME.BLOG + "?error=unauthorized");
-      }
+    if (
+      err instanceof Error &&
+      "status" in err &&
+      (err.status === 401 || err.status === 403)
+    ) {
+      return redirect({ href: PATHNAME.BLOG + "?error=unauthorized", locale });
     }
-  }
-
-  if (!post) {
     return <BlogDetailInnerViewFallback />;
   }
 
-  const jsonLd = blogPosting(post, params.locale);
+  if (!post) return redirect({ href: PATHNAME.BLOG, locale });
+
+  const jsonLd = blogPosting(post, locale);
   // 판본 조회가 불가능해도 현재 글은 정상적으로 표시한다.
   const editions =
     post.currentEdition > 1 &&
