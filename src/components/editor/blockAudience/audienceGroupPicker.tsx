@@ -1,8 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { EditorGroups } from "./editorGroups";
+import { useLocale } from "next-intl";
+import { useContext } from "react";
 import { Lock } from "lucide-react";
-import { getUserGroups } from "@/services/api/userGroups";
 import { ButtonBase } from "@/components/common";
 import { audienceOptions } from "@/utils/audienceOptions";
 import { cn } from "@/utils/cn";
@@ -22,12 +23,8 @@ export default function AudienceGroupPicker({
   onChange,
   className,
 }: AudienceGroupPickerProps) {
-  const { data: groups = [], isLoading } = useQuery({
-    queryKey: ["user-groups"],
-    queryFn: getUserGroups,
-    retry: false,
-  });
-
+  const { groups, isLoading } = useContext(EditorGroups);
+  const ko = useLocale() === "ko";
   const toggle = (id: number) => {
     if (value.includes(id)) {
       onChange(value.filter((v) => v !== id));
@@ -38,7 +35,9 @@ export default function AudienceGroupPicker({
 
   if (isLoading) {
     return (
-      <div className={cn("text-sm text-tertiary", className)}>불러오는 중…</div>
+      <div className={cn("text-sm text-tertiary", className)}>
+        {ko ? "불러오는 중…" : "Loading…"}
+      </div>
     );
   }
 
@@ -46,7 +45,9 @@ export default function AudienceGroupPicker({
   if (options.length === 0) {
     return (
       <div className={cn("text-sm text-tertiary", className)}>
-        선택할 수 있는 그룹이 없어요. /admin/groups에서 관리할 수 있어요.
+        {ko
+          ? "선택할 수 있는 그룹이 없어요. /admin/groups에서 관리할 수 있어요."
+          : "No groups available. Manage groups at /admin/groups."}
       </div>
     );
   }

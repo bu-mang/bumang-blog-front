@@ -1,7 +1,8 @@
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { NextRequest, NextResponse } from "next/server";
-import { END_POINTS } from "./services";
+import { END_POINTS } from "./constants/api/endpoints";
+import { canWritePost, editorPath } from "./utils/editorMode";
 import { LEGACY_BLOG_LIST_QUERY_KEYS } from "./constants/taxonomy";
 
 const intlMiddleware = createMiddleware(routing);
@@ -94,6 +95,17 @@ async function requestTokenRefresh(
 
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // 체험 편집기는 로그인과 무관하고 세션을 갱신하지 않는다.
+  if (/^\/(?:(?:ko|en)\/)?blog\/demo\/?$/.test(pathname)) {
+    const response = intlMiddleware(request);
+    // 붙여넣기와 드롭으로 들어온 외부 미디어 주소도 자동 요청하지 않는다.
+    response.headers.set(
+      "Content-Security-Policy",
+      "img-src 'self' blob: data:; media-src blob:; frame-src 'none'; object-src 'none'",
+    );
+    return response;
+  }
 
   // ------------------ 목록 쿼리 함정 차단 ------------------
   // 2026-11-20 봇이 예전 필터 주소(?tagIds= 등)를 조합한 목록 주소를 30분에 약 4만 9천 번
@@ -219,12 +231,21 @@ export default async function middleware(request: NextRequest) {
       pathWithoutLocale === "/admin" || pathWithoutLocale.startsWith("/admin/");
     const isEditPath =
       pathWithoutLocale === "/blog/edit" ||
-      pathWithoutLocale.startsWith("/blog/edit");
+      pathWithoutLocale.startsWith("/blog/edit/");
 
     if (isAdminPath || isEditPath) {
       const role = isUsable(claims) ? claims.role : null;
 
-      // 미인증 → 로그인으로
+      // 글이나 원고를 식별하는 쿼리는 체험 화면에 전달하지 않는다.
+      if (isEditPath && !canWritePost(role)) {
+        return finalize(
+          NextResponse.redirect(
+            new URL(`/${locale}${editorPath(role)}`, request.url),
+          ),
+        );
+      }
+
+      // 관리자 미인증 → 로그인으로
       if (!role) {
         return finalize(
           NextResponse.redirect(new URL(`/${locale}/login`, request.url)),
@@ -236,7 +257,6 @@ export default async function middleware(request: NextRequest) {
           NextResponse.redirect(new URL(`/${locale}`, request.url)),
         );
       }
-      // /blog/edit는 인증된 사용자면 역할 무관 통과
     }
   }
 

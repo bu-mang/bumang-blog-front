@@ -1,3 +1,5 @@
+import { getCurrentUser } from "@/services/api/auth/server";
+import { canWritePost } from "@/utils/editorMode";
 import serverFetch from "@/services/lib/serverFetch";
 import { NextRequest, NextResponse } from "next/server";
 import { lookup } from "node:dns/promises";
@@ -149,7 +151,22 @@ async function downloadImageWithTimeout(
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. 요청 바디 파싱
+    // 외부 주소를 조회하기 전에 백엔드가 확인한 호스트인지 검사한다.
+    const accessToken = request.cookies.get("accessToken");
+    if (!accessToken) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 },
+      );
+    }
+    if (!canWritePost((await getCurrentUser())?.role)) {
+      return NextResponse.json(
+        { error: "Host access required" },
+        { status: 403 },
+      );
+    }
+
+    // 요청 바디 파싱
     const body: UploadExternalImageDto = await request.json();
     const { imageUrl, filename } = body;
 
@@ -160,22 +177,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 2. URL 검증 (프로토콜 + DNS 해석 후 내부망 IP 차단)
+    // URL 검증 (프로토콜 + DNS 해석 후 내부망 IP 차단)
     if (!(await validateImageUrl(imageUrl))) {
       return NextResponse.json(
         { error: "Invalid or disallowed image URL" },
         { status: 400 },
-      );
-    }
-
-    // 3. 인증 확인 (쿠키에서 JWT)
-    const cookies = request.cookies;
-    const accessToken = cookies.get("accessToken");
-
-    if (!accessToken) {
-      return NextResponse.json(
-        { error: "Authentication required" },
-        { status: 401 },
       );
     }
 

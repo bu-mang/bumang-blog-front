@@ -407,18 +407,15 @@
   },
   "login": {
     "title": "Welcome, Friend!",
-    "desc": "Log in and Access all the contents of BUMANG.",
+    "desc": "Sign in to read posts available to your account.",
     "idLabel": "ID",
     "passwordLabel": "Password",
     "tooltips": {
       "perk": {
-        "title": "🧩 What are the perks of logging in?",
-        "desc1": "View BUMANG’s private artworks and writings",
-        "desc2": "Try writing your own posts on the blog",
-        "desc3": "Just a fun way to explore the editor and maybe raise BUMANG’s AWS bill🤣",
-        "hint": {
-          "1": "Your posts are invisible to non-logged-in users and auto-delete after 24 hours."
-        }
+        "title": "What changes when I sign in?",
+        "desc": "Your reader level and groups determine which posts and paragraphs you can read.",
+        "demo": "Try the editor",
+        "hint": "No sign-in required. The demo does not save or publish your work."
       },
       "signUp": {
         "title": "📬 Want to sign up?",
@@ -433,6 +430,23 @@
     }
   },
   "blogEdit": {
+    "write": "Write",
+    "demo": {
+      "open": "Try the editor",
+      "notice": "This demo does not save or publish your work. Copy anything you want to keep before leaving or reloading.",
+      "examples": "Categories and reader groups are examples. Images stay in this tab. Copy includes text only.",
+      "copy": "Copy",
+      "copied": "Title and text copied.",
+      "manualCopy": "Clipboard access is blocked. Select the text below and copy it.",
+      "empty": "Enter a title or text to copy.",
+      "leave": "Leave the demo? Your work will be lost.",
+      "close": "Close",
+      "settings": "Access and reader preview",
+      "preview": "Preview",
+      "excerpt": "List excerpt",
+      "image": "Choose image",
+      "invalidImage": "Choose a PNG, JPG, GIF, WebP or AVIF image up to 10 MB."
+    },
     "titlePlaceHolder": "Title of Your Post Here...",
     "contentPlaceHolder": "Type '/' to open Action Menu",
     "header": {
@@ -509,10 +523,6 @@
         "undo": "Undo",
         "jump": "Reader preview",
         "help": "Choose the lowest reader level that can see each field.",
-        "limits": {
-          "guest": "Guests can choose Guest+ for the body and Everyone or Guest+ for other fields.",
-          "member": "Members can choose access levels up to Member+."
-        },
         "invalidAccess": "Some access levels are unavailable for your account.",
         "actual": "Effective {level}",
         "listedHelp": "Post access sets the minimum level for finding the post in lists or opening its link. Readers below that level cannot see the post.",

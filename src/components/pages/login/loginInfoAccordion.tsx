@@ -7,6 +7,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
 export function LoginInfoAccordion() {
@@ -16,13 +17,18 @@ export function LoginInfoAccordion() {
       <AccordionItem value="perks">
         <AccordionTrigger>{t("tooltips.perk.title")}</AccordionTrigger>
         <AccordionContent>
-          <ul className="mb-3 list-disc space-y-1 pl-5 text-sm text-tertiary">
-            <li>{t("tooltips.perk.desc1")}</li>
-            <li>{t("tooltips.perk.desc2")}</li>
-            <li>{t("tooltips.perk.desc3")}</li>
-          </ul>
-          <div className="rounded-md bg-accent px-5 py-2 text-tertiary">
-            {t("tooltips.perk.hint.1")}
+          <p className="mb-3 text-sm text-tertiary">
+            {t("tooltips.perk.desc")}
+          </p>
+          <div className="rounded-md bg-muted px-5 py-3 text-on-muted">
+            <Link
+              className="font-semibold text-primary underline underline-offset-4"
+              href="/blog/demo"
+              prefetch={false}
+            >
+              {t("tooltips.perk.demo")}
+            </Link>
+            <p className="mt-1">{t("tooltips.perk.hint")}</p>
           </div>
         </AccordionContent>
       </AccordionItem>

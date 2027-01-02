@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
 import {
-  canAssignAccess,
+  isPostAccess,
   effectiveLevel,
   needsExcerptReview,
   widerThanBody,
@@ -20,6 +20,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
 import { postUploadExternalImage } from "@/services/api/blog/edit";
 import { isAxiosError } from "axios";
+import { canWritePost } from "@/utils/editorMode";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEditStore } from "@/store/edit";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -131,11 +132,7 @@ export function PublishSettings() {
               imageIdentity(editDraft?.thumbnailUrl ?? "");
       return needsExcerptReview(postAccess, field, originalAccess, changed);
     });
-  const validAccess = canAssignAccess(
-    user?.role ?? null,
-    postAccess,
-    originalAccess,
-  );
+  const validAccess = canWritePost(user?.role) && isPostAccess(postAccess);
 
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -221,8 +218,7 @@ export function PublishSettings() {
   };
 
   // PUBLISH!!
-  const seriesData =
-    !restoring && user?.role === "host" ? seriesPayload(series) : undefined;
+  const seriesData = !restoring ? seriesPayload(series) : undefined;
   const handlePublish = () => {
     if (
       seriesData === null ||
@@ -244,14 +240,6 @@ export function PublishSettings() {
     // 전후 공백 제거
     const trimmedTitle = title.trim();
     const trimmedPreviewText = previewText.trim();
-
-    // 로그인을 안 했을 때
-    if (!user?.role) {
-      toast.error(
-        ko ? "로그인한 뒤 다시 시도해 주세요." : "Sign in and try again.",
-      );
-      return;
-    }
 
     // 카테고리 미선택 시
     if (categoryId === undefined) {
@@ -640,7 +628,6 @@ export function PublishSettings() {
             <PostVisibilityField
               key={draftId}
               value={postAccess}
-              userRole={user?.role ?? null}
               disabled={saving || restoring}
               onChange={setPostAccess}
               showReader={() => {
@@ -679,7 +666,7 @@ export function PublishSettings() {
                 </div>
               </div>
             )}
-            {!restoring && user?.role === "host" && (
+            {!restoring && (
               <fieldset disabled={saving} className="min-w-0 py-5">
                 <SeriesField
                   postId={Number(queryId)}
@@ -697,6 +684,15 @@ export function PublishSettings() {
             className="min-w-0 rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <ReaderPreview
+              post={{
+                postAccess,
+                title,
+                selectedGroup,
+                selectedCategory,
+                selectedTags,
+              }}
+              original={revision.postId ? editDraft : null}
+              status={serverDrafts.status}
               thumbnailUrl={thumbnailUrl}
               previewText={previewText}
               bodySample={bodySample}

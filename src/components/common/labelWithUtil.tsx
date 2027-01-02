@@ -4,6 +4,8 @@ import { LuLayoutGrid, LuLayoutList, LuPlus, LuUndo2 } from "react-icons/lu";
 import { Link } from "@/i18n/navigation";
 import { getButtonColorStyle } from "@/utils/styles/filButtonManager";
 import { cn } from "@/utils/cn";
+import { useTranslations } from "next-intl";
+import { canWritePost, editorPath } from "@/utils/editorMode";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQueryParams } from "@/hooks/useQueryParams";
 import { useEditStore } from "@/store/edit";
@@ -27,11 +29,13 @@ const LabelWithUtil = ({
 }: LabelWithUtilProps) => {
   const { textStyle, fillStyle, flexBoxClass } = getButtonColorStyle("dark");
   const titleClass = cn(
-    "col-span-3 mb-5 flex h-10 w-full items-center justify-between font-semibold",
+    "col-span-3 mb-5 flex min-h-10 w-full flex-wrap items-center justify-between gap-2 font-semibold",
     isDraggable && "pointer-events-none",
     className,
   );
-  const { isAuthenticated } = useAuth();
+  const { user } = useAuth();
+  const host = canWritePost(user?.role);
+  const t = useTranslations("blogEdit");
   const { updateQuery } = useQueryParams();
   const upperCaseCapital = title.charAt(0).toUpperCase() + title.slice(1);
 
@@ -44,8 +48,8 @@ const LabelWithUtil = ({
   return (
     <div className={titleClass}>
       {/* PAGE Label */}
-      <div className="flex items-center gap-2">
-        <span className="text-xl">
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="truncate text-xl">
           {isTag && "Tag:"} {upperCaseCapital}
         </span>
         <span className="text-sm text-tertiary">{amount}</span>
@@ -63,7 +67,7 @@ const LabelWithUtil = ({
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         <Link href={updateQuery({ view: "thumbnail" })}>
           <div
             className={cn(
@@ -86,21 +90,17 @@ const LabelWithUtil = ({
           </div>
         </Link>
 
-        {isAuthenticated && (
-          <Link
-            onClick={handleSetAllEditState}
-            href="/blog/edit"
-            className={cn(
-              flexBoxClass,
-              fillStyle,
-              !isAuthenticated && "pointer-events-none opacity-20",
-              "hidden md:flex",
-            )}
-          >
-            <LuPlus className={textStyle} />
-            <span className={textStyle}>Write</span>
-          </Link>
-        )}
+        <Link
+          onClick={host ? handleSetAllEditState : undefined}
+          href={editorPath(user?.role)}
+          prefetch={false}
+          className={cn(flexBoxClass, fillStyle, "max-sm:gap-1.5 max-sm:px-3")}
+        >
+          <LuPlus className={textStyle} aria-hidden />
+          <span className={cn(textStyle, "max-sm:text-sm")}>
+            {host ? t("write") : t("demo.open")}
+          </span>
+        </Link>
       </div>
     </div>
   );

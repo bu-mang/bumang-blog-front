@@ -117,6 +117,42 @@ export function revisionOf(doc: DraftDocument): RevisionDraft {
   };
 }
 
+// 판본과 체크포인트에는 당시 ID가 남는다. 현재 트리에서 같은 카테고리를
+// 먼저 찾고, 없어진 분류만 해제한다. 원문과 접근 권한은 그대로 둔다.
+export function resolveDraftTaxonomy(
+  doc: DraftDocument,
+  groups: GroupType[],
+  tags: TagType[],
+) {
+  const parent = groups.find((g) =>
+    g.categories.some((c) => c.id === doc.categoryId),
+  );
+  const group = parent ?? groups.find((g) => g.id === doc.groupId) ?? null;
+  const category =
+    parent?.categories.find((c) => c.id === doc.categoryId) ?? null;
+  const selectedTags = doc.tagIds.flatMap((id) =>
+    tags.filter((t) => t.id === id),
+  );
+  const groupId = group?.id ?? null;
+  const categoryId = category?.id ?? null;
+  const changedTaxonomy =
+    groupId !== doc.groupId ||
+    categoryId !== doc.categoryId ||
+    selectedTags.length !== doc.tagIds.length;
+  return {
+    group,
+    category,
+    selectedTags,
+    changedTaxonomy,
+    document: {
+      ...doc,
+      groupId,
+      categoryId,
+      tagIds: selectedTags.map((tag) => tag.id),
+    },
+  };
+}
+
 export function readDraft(
   row: SavedDraft,
   schema: DraftSchema,
@@ -136,23 +172,19 @@ export function readDraft(
   )
     return;
   const content = readBlocks(doc.content);
-  const group = groups.find((g) => g.id === doc.groupId);
-  const category = group?.categories.find((c) => c.id === doc.categoryId);
-  const selectedTags = doc.tagIds.flatMap((id) =>
-    tags.filter((t) => t.id === id),
-  );
   if (
     (!content && doc.content !== "[]") ||
-    (doc.groupId !== null && !group) ||
-    (doc.categoryId !== null && !category) ||
-    selectedTags.length !== doc.tagIds.length ||
+    !Array.isArray(doc.tagIds) ||
     (doc.seriesSlug && (!doc.seriesOrder || !doc.seriesBaseOrder))
   )
     return;
+  const { group, category, selectedTags, changedTaxonomy } =
+    resolveDraftTaxonomy(doc, groups, tags);
   return {
     content: content ?? [],
-    group: group ?? null,
-    category: category ?? null,
+    group,
+    category,
     selectedTags,
+    changedTaxonomy,
   };
 }

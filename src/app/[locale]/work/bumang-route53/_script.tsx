@@ -43,20 +43,18 @@ const BUMANG_ROUTE53_KO: WorkDetailContent = {
             value: "https://www.bumang.xyz",
             icon: "link" as const,
           },
+          {
+            name: "데모 글쓰기",
+            value: "/blog/demo",
+            icon: "link" as const,
+          },
         ],
-        testServiceAccount: {
-          title: "테스트용 계정",
-          email: "이메일",
-          password: "비밀번호",
-          idValue: "blog_user\n@gmail.com",
-          passwordValue: "itsniceday250710",
-        },
       },
     },
   },
   right: {
     title: "버망's 인터랙티브 포트폴리오 & 블로그",
-    desc: "버망의 아티클과 그림 기록용 블로그입니다. ROUTE53인 이유가 혹시 궁금하신가요? 제 닉네임 옆에 길이가 비슷한 IT용어(특히 네트워크 용어)를 붙이고 싶었는데, 아마존의 도메인 서비스인 ROUTE53을 가져오기로 했습니다. 뭔가 있어보여서요. 테스트 아이디로 로그인한다면 직접 글을 써보실수도 있어요. 어차피 어드민(버망) 계정이 쓴 글이 아니면 24시간 안에 삭제될거지만요. 임시 아이디가 어딨냐구요?? 좌측 하단에 테스트용 아이디 있을테니 그걸로 로그인 해보세요.",
+    desc: "버망의 아티클과 그림 기록용 블로그입니다. ROUTE53인 이유가 혹시 궁금하신가요? 제 닉네임 옆에 길이가 비슷한 IT용어(특히 네트워크 용어)를 붙이고 싶었는데, 아마존의 도메인 서비스인 ROUTE53을 가져오기로 했습니다. 뭔가 있어보여서요. 데모 글쓰기에서는 로그인 없이도 제가 쓰는 편집기를 써볼 수 있어요. 작성한 내용은 저장되거나 발행되지 않아요.",
   },
 };
 
@@ -102,20 +100,18 @@ const BUMANG_ROUTE53_EN: WorkDetailContent = {
             value: "https://www.bumang.xyz",
             icon: "link" as const,
           },
+          {
+            name: "Try the editor",
+            value: "/blog/demo",
+            icon: "link" as const,
+          },
         ],
-        testServiceAccount: {
-          title: "Test Account",
-          email: "Email",
-          password: "Password",
-          idValue: "blog_user\n@gmail.com",
-          passwordValue: "itsniceday250710",
-        },
       },
     },
   },
   right: {
     title: "Bumang's Interactive Portfolio & Blog",
-    desc: "This is Bumang's blog for recording articles and artwork. Wondering why it's called ROUTE53? I wanted to attach an IT term (especially a network term) of similar length next to my nickname, so I chose Amazon's domain service ROUTE53. It sounds professional. If you log in with the test account, you can even try writing posts yourself. Though any posts not written by the admin (Bumang) account will be deleted within 24 hours. Looking for the temporary account? Check the test account info at the bottom left.",
+    desc: "This is Bumang's blog for recording articles and artwork. Wondering why it's called ROUTE53? I wanted to attach an IT term (especially a network term) of similar length next to my nickname, so I chose Amazon's domain service ROUTE53. It sounds professional. You can try the editor I use without signing in. The demo does not save or publish your work.",
   },
 };
 

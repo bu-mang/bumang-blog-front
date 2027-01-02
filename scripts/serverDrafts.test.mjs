@@ -324,3 +324,26 @@ test("서버에서 추가한 필드와 권한, 표시, 시리즈, 미리보기, 
     documentFor({ ...schema, fields: ["title"] }, undefined, source),
   );
 });
+
+test("과거 원고는 이동한 카테고리의 새 그룹을 찾고 사라진 분류만 해제한다", () => {
+  const doc = {
+    ...documentFor(schema, undefined, source),
+    groupId: 1,
+    categoryId: 5,
+    tagIds: [3, 4],
+  };
+  const before = structuredClone(doc);
+  const groups = [{ id: 2, categories: [{ id: 5 }] }];
+  const row = { ...initial, document: JSON.parse(JSON.stringify(doc)) };
+  const moved = readDraft(row, schema, null, groups, [{ id: 4 }]);
+  assert.equal(moved.group.id, 2);
+  assert.equal(moved.category.id, 5);
+  assert.deepEqual(moved.selectedTags, [{ id: 4 }]);
+  assert.equal(moved.changedTaxonomy, true);
+  const removed = readDraft(row, schema, null, [], []);
+  assert.equal(removed.category, null);
+  assert.equal(removed.group, null);
+  assert.deepEqual(removed.selectedTags, []);
+  assert.deepEqual(removed.content, moved.content);
+  assert.deepEqual(doc, before);
+});

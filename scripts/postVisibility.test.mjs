@@ -4,9 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   accessLevels,
   accessRows,
-  canAssignAccess,
   canReadLevel,
-  canSetLevel,
   currentPreset,
   detailPost,
   draftPostAccess,
@@ -457,38 +455,6 @@ test("발행 파일에서 권한 누락·오타·혼용·DB 칼럼과 기존 블
       assert.equal(draftPostAccess({ ...source, ...extra }), undefined);
     }
   }
-});
-
-test("게스트·멤버 작성자는 허용 범위를 넘어서는 항목과 프리셋을 선택할 수 없다", () => {
-  assert.deepEqual(
-    visibilityPresets.map((key) =>
-      canAssignAccess("guest", visibilityPreset(key)),
-    ),
-    [false, true, false, false],
-  );
-  assert.deepEqual(
-    visibilityPresets.map((key) =>
-      canAssignAccess("member", visibilityPreset(key)),
-    ),
-    [true, true, true, false],
-  );
-  for (const key of accessRows) {
-    assert.equal(canSetLevel("guest", key, "public"), key !== "body");
-    assert.equal(canSetLevel("guest", key, "member"), false);
-    assert.equal(canSetLevel("member", key, "host"), false);
-    assert.equal(canSetLevel("host", key, "host"), true);
-    assert.equal(canSetLevel(null, key, "public"), false);
-  }
-  // 과거 게스트가 공개 발행한 글은 유지해도 글 접근을 더 넓힐 수는 없다.
-  assert.equal(canAssignAccess("guest", publicPost, publicPost), true);
-  assert.equal(
-    canAssignAccess(
-      "guest",
-      publicPost,
-      withAccessLevel(publicPost, "listed", "guest"),
-    ),
-    false,
-  );
 });
 
 test("실제 본문보다 더 공개되는 자동 추출 내용이 달라지거나 노출 범위가 넓어지면 확인한다", () => {

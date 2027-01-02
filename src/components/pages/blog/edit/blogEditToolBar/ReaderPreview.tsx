@@ -7,8 +7,8 @@ import Image from "next/image";
 import { useState } from "react";
 import ReadPermissionSelector from "@/components/common/readPermissionSelector";
 import DraftStatusBadge from "@/components/pages/blog/DraftStatusBadge";
-import { useBlogEditorState } from "@/contexts/BlogEditorContext";
-import { useEditStore } from "@/store/edit";
+import type { BlogEditorStateContextValue } from "@/contexts/BlogEditorContext";
+import type { DraftStatus } from "@/services/api/blog/drafts";
 import { cn } from "@/utils/cn";
 import { formatViewCount } from "@/utils/formatViewCount";
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
@@ -21,6 +21,16 @@ import {
 } from "@/utils/postVisibility";
 
 interface Props {
+  post: Pick<
+    BlogEditorStateContextValue,
+    | "postAccess"
+    | "title"
+    | "selectedGroup"
+    | "selectedCategory"
+    | "selectedTags"
+  >;
+  original?: { createdAt?: string | null; views?: number | null } | null;
+  status?: DraftStatus | null;
   thumbnailUrl?: string | null;
   previewText: string;
   bodySample: string;
@@ -29,6 +39,9 @@ interface Props {
 }
 
 export function ReaderPreview({
+  post,
+  original,
+  status,
   thumbnailUrl,
   previewText,
   bodySample,
@@ -39,18 +52,8 @@ export function ReaderPreview({
   const blog = useTranslations("blog");
   const permission = useTranslations("alert.noPermission");
   const [viewer, setViewer] = useState<AccessLevel>("public");
-  const {
-    postAccess,
-    serverDrafts,
-    title,
-    selectedGroup,
-    selectedCategory,
-    selectedTags,
-    revision,
-  } = useBlogEditorState();
-  const original = useEditStore((state) =>
-    revision.postId && state.id === revision.postId ? state.editDraft : null,
-  );
+  const { postAccess, title, selectedGroup, selectedCategory, selectedTags } =
+    post;
   const can = (field: AccessRow) =>
     canReadLevel(viewer, effectiveLevel(postAccess, field));
   const hidden = accessRows
@@ -125,7 +128,7 @@ export function ReaderPreview({
                 )}
               >
                 <DraftStatusBadge
-                  status={serverDrafts.status}
+                  status={status}
                   className="mr-1.5 align-middle"
                 />
                 {can("title")
@@ -149,19 +152,18 @@ export function ReaderPreview({
                   (original?.createdAt ? (
                     <span>{format(original.createdAt, "yyyy. MM. dd.")}</span>
                   ) : (
-                    !revision.postId && <span>{t("publishDate")}</span>
+                    !original && <span>{t("publishDate")}</span>
                   ))}
-                {can("views") &&
-                  (original?.views != null || !revision.postId) && (
-                    <span className="inline-flex items-center gap-1">
-                      <Eye size={13} aria-hidden />
-                      <span className="sr-only">{t("fields.views")}</span>
-                      {formatViewCount(
-                        original?.views ?? 0,
-                        blog("viewsUnderTen"),
-                      )}
-                    </span>
-                  )}
+                {can("views") && (original?.views != null || !original) && (
+                  <span className="inline-flex items-center gap-1">
+                    <Eye size={13} aria-hidden />
+                    <span className="sr-only">{t("fields.views")}</span>
+                    {formatViewCount(
+                      original?.views ?? 0,
+                      blog("viewsUnderTen"),
+                    )}
+                  </span>
+                )}
               </div>
             </div>
           </div>

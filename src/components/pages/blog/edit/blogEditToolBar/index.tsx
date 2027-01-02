@@ -14,13 +14,17 @@ import {
 } from "@/components/common";
 import { useRouter } from "@/i18n/navigation";
 import { GroupType, CategoryType } from "@/types";
-import { EditorPanel } from "./EditorPanel";
+import type { EditorCore } from "../EditorCore";
 import { useTranslations } from "next-intl";
 import { editorReturnPath } from "@/hooks/usePageLeavePrevent";
-import { useBlogEditorContext } from "@/contexts/BlogEditorContext";
 
-const BlogEditorToolBar = () => {
-  // Context에서 모든 값 가져오기
+const BlogEditorToolBar = ({
+  core,
+  children,
+}: {
+  core: EditorCore;
+  children: React.ReactNode;
+}) => {
   const {
     groupLists,
     selectedGroup,
@@ -30,7 +34,7 @@ const BlogEditorToolBar = () => {
     selectedTags,
     unselectedTags,
     handleSwitchTags,
-  } = useBlogEditorContext();
+  } = { ...core.state, ...core.actions };
 
   // i18n
   const t = useTranslations("blogEdit");
@@ -40,28 +44,16 @@ const BlogEditorToolBar = () => {
     setMounted(true);
   }, []);
 
-  /**
-   * @그룹_변경_시_카테고리_전환
-   *
-   * selectedCategory가 현재 selectedGroup에 속하지 않을 때만
-   * 첫 번째 카테고리로 변경
-   */
-  useEffect(() => {
-    if (!selectedGroup?.categories) return;
-
-    const categoryBelongsToGroup = selectedGroup.categories.some(
-      (cat) => cat.id === selectedCategory?.id,
+  // 원고를 읽었을 때 사라진 분류를 다른 항목으로 바꾸지 않는다.
+  // 직접 그룹을 선택한 경우에만 그 그룹의 첫 카테고리를 제안한다.
+  function chooseGroup(group: GroupType) {
+    onChangeSelectedGroup(group);
+    onChangeSelectedCategory(
+      group.categories.find((c) => c.id === selectedCategory?.id) ??
+        group.categories[0] ??
+        null,
     );
-
-    // 현재 선택된 카테고리가 그룹에 속해있으면 건드리지 않음
-    if (categoryBelongsToGroup) return;
-
-    // 카테고리가 그룹에 속하지 않으면 첫 번째 카테고리로 변경
-    if (selectedGroup.categories.length > 0) {
-      onChangeSelectedCategory(selectedGroup.categories[0]);
-    }
-    // eslint-disable-next-line
-  }, [selectedGroup]);
+  }
 
   /**
    * @버튼_스타일
@@ -105,7 +97,7 @@ const BlogEditorToolBar = () => {
         {/* GROUP BOX */}
         <ComboBox<GroupType>
           selectedValue={selectedGroup}
-          handleChangeSelectedValue={onChangeSelectedGroup}
+          handleChangeSelectedValue={chooseGroup}
           // 전체 리스트
           selectingList={groupLists ?? []}
           iconType="folder"
@@ -138,7 +130,7 @@ const BlogEditorToolBar = () => {
 
       {/* RIGHT MODULE */}
       <div className="flex flex-1 items-center justify-end pr-1 sm:pr-4">
-        <EditorPanel />
+        {children}
       </div>
     </div>
   );

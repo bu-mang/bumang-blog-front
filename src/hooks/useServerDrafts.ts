@@ -21,7 +21,8 @@ import {
 import type { RevisionDraft, Revision } from "@/utils/postRevisions";
 import type { PostAccess } from "@/utils/postVisibility";
 import { draftWriter, type SaveStatus } from "@/utils/draftWriter";
-import { documentFor } from "@/utils/editorDraft";
+import type { GroupType, TagType } from "@/types";
+import { documentFor, resolveDraftTaxonomy } from "@/utils/editorDraft";
 import { watchPendingDrafts } from "@/lib/pendingDrafts";
 import {
   leaveSavedEditor,
@@ -29,6 +30,9 @@ import {
 } from "@/hooks/usePageLeavePrevent";
 
 interface Options {
+  groups: GroupType[];
+  tags: TagType[];
+  changedTaxonomy?: boolean;
   schema: DraftSchema;
   initial?: SavedDraft;
   read: () => Snapshot;
@@ -48,6 +52,9 @@ export function downloadDraft(value: unknown, id: string) {
 }
 
 export function useServerDrafts({
+  groups,
+  tags,
+  changedTaxonomy,
   schema,
   initial,
   read,
@@ -58,6 +65,15 @@ export function useServerDrafts({
   const ko = useLocale() === "ko";
   const { authorId } = schema;
   const [id] = useState(() => initial?.id ?? crypto.randomUUID());
+  useEffect(() => {
+    if (changedTaxonomy)
+      toast.warn(
+        ko
+          ? "분류가 바뀌었어요. 저장하기 전에 그룹과 카테고리, 태그를 확인해 주세요."
+          : "Some labels changed. Review the group, category and tags before saving.",
+        { toastId: "draft-taxonomy-" + id, autoClose: false },
+      );
+  }, [changedTaxonomy, ko, id]);
   const currentRead = useRef(read);
   const [row, setRow] = useState<DraftSummary | undefined>(initial);
   const [lastLocalAt, setLocalAt] = useState<Date | null>(() =>
@@ -246,17 +262,29 @@ export function useServerDrafts({
       const point = await draftsApi.readCheckpoint(id, item.id);
       if (
         point.schemaVersion !== schema.schemaVersion ||
-        point.document.postId !== (revision.postId ?? null) ||
-        point.document.editVersion !== (revision.editVersion ?? null)
+        point.document.postId !== (revision.postId ?? null)
       )
         throw Error("Checkpoint origin mismatch");
+      // 같은 원고의 기존 체크포인트만 읽는다. 분류 이동으로 갱신된 편집 버전은
+      // 유지하고 저장 시 원고 버전과 발행본의 최신 편집 버전을 다시 검사한다.
+      const resolved = resolveDraftTaxonomy(point.document, groups, tags);
+      if (
+        (resolved.changedTaxonomy ||
+          point.document.editVersion !== (revision.editVersion ?? null)) &&
+        !window.confirm(
+          ko
+            ? "체크포인트 이후 분류가 바뀌었어요. 삭제된 항목은 비우고 현재 그룹에 맞춰 복원할까요?"
+            : "The taxonomy has changed. Restore with current groups and clear missing items?",
+        )
+      )
+        return false;
       if (!(await writer.flush()) || writer.hasUnsaved || !writer.current)
         return false;
       const restored = await draftsApi.save(
         schema,
         id,
         writer.current.version,
-        point.document,
+        { ...resolved.document, editVersion: revision.editVersion ?? null },
       );
       return move(restored);
     });

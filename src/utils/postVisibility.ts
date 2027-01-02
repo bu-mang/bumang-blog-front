@@ -79,39 +79,6 @@ export function effectiveLevel(value: PostAccess, field: AccessRow) {
   return canReadLevel(value[field], value.listed) ? value[field] : value.listed;
 }
 
-export function canSetLevel(
-  role: string | null,
-  field: AccessRow,
-  level: AccessLevel,
-) {
-  if (role === "guest")
-    return level === "guest" || (field !== "body" && level === "public");
-  if (role === "member") return level !== "host";
-  return role === "host";
-}
-
-export function canAssignAccess(
-  role: string | null,
-  value: PostAccess,
-  original?: PostAccess,
-) {
-  return accessRows.every((field) => {
-    // 과거 게스트가 전체 공개로 발행한 글은 그 범위를 유지한 채 수정할 수 있다.
-    if (
-      role === "guest" &&
-      field === "body" &&
-      value.body === "public" &&
-      original?.body === "public" &&
-      canReadLevel(
-        effectiveLevel(value, field),
-        effectiveLevel(original, field),
-      )
-    )
-      return true;
-    return canSetLevel(role, field, value[field]);
-  });
-}
-
 export function widerThanBody(
   value: PostAccess,
   field: "preview" | "thumbnail",

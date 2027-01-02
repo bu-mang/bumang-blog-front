@@ -1,6 +1,6 @@
 # Bumang Blog Frontend — 에이전트 가이드
 
-Next.js 14 App Router 기반 블로그 + 포트폴리오 웹. 상위 컨텍스트는 [../CLAUDE.md](../CLAUDE.md) 참고.
+Next.js 14 App Router 기반 블로그 + 포트폴리오 웹. 프로젝트 정책은 [Grimoire 블로그 지침](../../grimoire-vault/projects/bumang-blog/CLAUDE.md)을 따른다.
 
 **스택**: Next.js 14 (App Router) · React 18 · TypeScript · Tailwind + Radix UI · Zustand · TanStack Query · next-intl(ko/en) · BlockNote 에디터
 
@@ -22,7 +22,7 @@ npm run lint     # next lint
 
 ## 라우팅 (App Router)
 
-**모든 페이지는 `src/app/[locale]/` 하위** (next-intl 다국어). locale 세그먼트를 빠뜨리지 말 것.
+모든 페이지에 next-intl의 `[locale]` 세그먼트를 둔다. 일반 화면은 `src/app/[locale]/` 아래에 둔다. `/blog/demo`는 계정·외관 설정을 조회하지 않도록 `src/app/(demo)/[locale]/blog/demo/`의 독립 루트 레이아웃을 쓴다.
 
 ```
 src/app/[locale]/
@@ -30,13 +30,19 @@ src/app/[locale]/
 ├── blog/
 │   ├── (list)/        # 목록 (페이지네이션, 리스트/썸네일 뷰)
 │   ├── [id]/          # 상세
-│   └── edit/          # 작성·수정 (인증 필요, BlockNote)
+│   └── edit/          # 작성·수정 (호스트 전용, BlockNote)
 ├── work/<project>/    # 포트폴리오 (sea-pearl, blai, percent-hotel, anttime-* 등)
 ├── play/              # 갤러리
 ├── about/  login/
-└── admin/groups/      # 관리(그룹/카테고리)
+├── admin/groups/      # 독자 그룹과 멤버십
+└── admin/taxonomy/    # 글 그룹, 카테고리, 태그 관리
 src/app/api/proxy/     # 라우트 핸들러 (외부 이미지 업로드 프록시)
 ```
+
+### 글쓰기와 체험
+
+- 목록에서 호스트는 `/blog/edit`, 나머지 방문자는 `/blog/demo`로 이동한다. 실제 편집 권한은 서버에서 `getCurrentUser()`로 확인하고 비호스트의 원고 식별자는 체험 주소로 전달하지 않는다.
+- `EditorCore.tsx`에 공통 편집 동작을 둔다. 호스트 전용 초안·발행·이력과 서버 업로드는 `editInner.tsx` 쪽에서 연결한다. `DemoEditor.tsx`는 예제 분류·독자 그룹과 탭 메모리의 이미지만 사용한다. 로그인 갱신, 서버 API 호출과 영구 저장을 연결하지 않는다.
 
 ## 컨벤션
 

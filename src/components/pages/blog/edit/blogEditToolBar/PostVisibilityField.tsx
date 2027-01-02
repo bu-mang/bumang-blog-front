@@ -7,8 +7,6 @@ import ReadPermissionSelector from "@/components/common/readPermissionSelector";
 import { cn } from "@/utils/cn";
 import {
   accessRows,
-  canAssignAccess,
-  canSetLevel,
   currentPreset,
   effectiveLevel,
   visibilityPreset,
@@ -19,7 +17,6 @@ import {
 interface Props {
   value: PostAccess;
   onChange: (value: PostAccess) => void;
-  userRole: string | null;
   disabled: boolean;
   showReader: () => void;
 }
@@ -27,7 +24,6 @@ interface Props {
 export function PostVisibilityField({
   value,
   onChange,
-  userRole,
   disabled,
   showReader,
 }: Props) {
@@ -85,7 +81,7 @@ export function PostVisibilityField({
               type="button"
               key={preset}
               aria-pressed={active}
-              disabled={disabled || !canAssignAccess(userRole, access)}
+              disabled={disabled}
               onClick={() => {
                 if (!active) change(access);
               }}
@@ -116,14 +112,7 @@ export function PostVisibilityField({
           {t("jump")} ↓
         </button>
       </div>
-      <p className="mt-1.5 text-[13px] leading-5 text-tertiary">
-        {t("help")}
-      </p>
-      {(userRole === "guest" || userRole === "member") && (
-        <p className="mt-1 text-xs leading-5 text-tertiary">
-          {t(`limits.${userRole}`)}
-        </p>
-      )}
+      <p className="mt-1.5 text-[13px] leading-5 text-tertiary">{t("help")}</p>
       <fieldset
         disabled={disabled}
         className="mt-3 min-w-0 space-y-3 sm:space-y-2"
@@ -139,14 +128,11 @@ export function PostVisibilityField({
                 : undefined
             }
             value={value[field]}
-            canSelect={(level) => canSetLevel(userRole, field, level)}
             onChange={(level) => change({ ...value, [field]: level })}
           />
         ))}
       </fieldset>
-      <p className="mt-3 text-xs leading-5 text-tertiary">
-        {t("listedHelp")}
-      </p>
+      <p className="mt-3 text-xs leading-5 text-tertiary">{t("listedHelp")}</p>
       {limited.length > 0 && (
         <p
           role="status"

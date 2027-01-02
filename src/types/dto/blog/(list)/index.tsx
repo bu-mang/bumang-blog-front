@@ -1,5 +1,4 @@
 import { TagCompactType } from "@/types/tag";
-import { RoleType } from "@/types/user";
 import type { DraftStatus } from "@/services/api/blog/drafts";
 import type { AccessLevel, PostVisibilityFlags } from "@/utils/postVisibility";
 
@@ -45,7 +44,6 @@ export interface PostListItemType {
   groupSlug: string | null;
   tags: TagCompactType[];
   author: string;
-  authorRole: RoleType | null;
   thumbnailUrl: string | null;
   bodyLevel: AccessLevel;
   score?: number;

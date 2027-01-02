@@ -54,7 +54,6 @@ const BlogItem = ({
   groupLabel,
   groupSlug,
   author,
-  authorRole,
   tags,
   createdAt,
   id,
@@ -145,7 +144,6 @@ const BlogItem = ({
     bodyLevel,
     handleNavigate,
     author,
-    authorRole,
     view: visibility?.views === false ? null : view,
   };
 

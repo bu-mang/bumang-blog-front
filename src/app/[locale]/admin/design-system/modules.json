@@ -1,5 +1,14 @@
 [
   {
+    "path": "ui/button.tsx",
+    "count": 15,
+    "files": [
+      "src/app/[locale]/admin/taxonomy/EditDialog.tsx",
+      "src/app/[locale]/admin/taxonomy/Lists.tsx",
+      "src/app/[locale]/admin/taxonomy/TaxonomyManager.tsx"
+    ]
+  },
+  {
     "path": "common/button/variants/base.tsx",
     "count": 13,
     "files": [
@@ -9,21 +18,12 @@
     ]
   },
   {
-    "path": "ui/button.tsx",
+    "path": "ui/skeleton.tsx",
     "count": 11,
     "files": [
-      "src/components/common/datePicker.tsx",
-      "src/components/common/tag/variants/collapsedTag.tsx",
-      "src/components/layout/header/tooltip.tsx"
-    ]
-  },
-  {
-    "path": "ui/skeleton.tsx",
-    "count": 9,
-    "files": [
+      "src/app/[locale]/admin/taxonomy/TaxonomyManager.tsx",
       "src/components/layout/interactiveBackground/backgroundLoader.tsx",
-      "src/components/pages/admin/auditLogsInner.tsx",
-      "src/components/pages/admin/groupsInner.tsx"
+      "src/components/pages/admin/auditLogsInner.tsx"
     ]
   },
   {
@@ -45,6 +45,15 @@
     ]
   },
   {
+    "path": "ui/dialog.tsx",
+    "count": 6,
+    "files": [
+      "src/app/[locale]/admin/taxonomy/EditDialog.tsx",
+      "src/components/editor/blockAudience/blockAudienceDialog.tsx",
+      "src/components/pages/blog/edit/RevisionHistory.tsx"
+    ]
+  },
+  {
     "path": "pages/about/aboutSection.tsx",
     "count": 5,
     "files": [
@@ -54,12 +63,12 @@
     ]
   },
   {
-    "path": "ui/dialog.tsx",
+    "path": "ui/input.tsx",
     "count": 5,
     "files": [
-      "src/components/editor/blockAudience/blockAudienceDialog.tsx",
-      "src/components/pages/blog/edit/RevisionHistory.tsx",
-      "src/components/pages/blog/edit/blogEditToolBar/draftController.tsx"
+      "src/app/[locale]/admin/taxonomy/EditDialog.tsx",
+      "src/app/[locale]/admin/taxonomy/Lists.tsx",
+      "src/components/pages/admin/groupsInner.tsx"
     ]
   },
   {
@@ -77,7 +86,7 @@
     "files": [
       "src/components/common/countBadge.tsx",
       "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx",
-      "src/components/pages/blog/edit/blogEditToolBar/index.tsx"
+      "src/components/pages/blog/edit/EditorCore.tsx"
     ]
   },
   {
@@ -104,7 +113,7 @@
     "files": [
       "src/components/pages/blog/[id]/blogDetailInnerView/articleBody.tsx",
       "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx",
-      "src/components/pages/blog/edit/editInner.tsx"
+      "src/components/pages/blog/edit/EditorCore.tsx"
     ]
   },
   {
@@ -123,15 +132,6 @@
       "src/components/pages/blog/(list)/SeriesCard.tsx",
       "src/components/pages/blog/(list)/index.tsx",
       "src/components/pages/blog/[id]/blogDetailInnerView/relatedPosts.tsx"
-    ]
-  },
-  {
-    "path": "ui/input.tsx",
-    "count": 3,
-    "files": [
-      "src/components/pages/admin/groupsInner.tsx",
-      "src/components/pages/blog/edit/blogEditToolBar/draftController.tsx",
-      "src/components/pages/login/loginForm.tsx"
     ]
   },
   {
@@ -192,10 +192,34 @@
     ]
   },
   {
+    "path": "pages/blog/edit/EditorCore.tsx",
+    "count": 2,
+    "files": [
+      "src/components/pages/blog/demo/DemoEditor.tsx",
+      "src/components/pages/blog/edit/editInner.tsx"
+    ]
+  },
+  {
     "path": "pages/blog/edit/RevisionFields.tsx",
     "count": 2,
     "files": [
       "src/components/pages/blog/edit/RevisionHistory.tsx",
+      "src/components/pages/blog/edit/blogEditToolBar/publishDrawer.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/blogEditToolBar/PostVisibilityField.tsx",
+    "count": 2,
+    "files": [
+      "src/components/pages/blog/demo/DemoPanel.tsx",
+      "src/components/pages/blog/edit/blogEditToolBar/publishDrawer.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/blogEditToolBar/ReaderPreview.tsx",
+    "count": 2,
+    "files": [
+      "src/components/pages/blog/demo/DemoPanel.tsx",
       "src/components/pages/blog/edit/blogEditToolBar/publishDrawer.tsx"
     ]
   },
@@ -283,28 +307,28 @@
     "path": "editor/blockAudience/blockAudienceDialog.tsx",
     "count": 1,
     "files": [
-      "src/components/pages/blog/edit/editInner.tsx"
+      "src/components/pages/blog/edit/EditorCore.tsx"
     ]
   },
   {
     "path": "editor/blockAudience/blockAudienceSideMenu.tsx",
     "count": 1,
     "files": [
-      "src/components/pages/blog/edit/editInner.tsx"
+      "src/components/pages/blog/edit/EditorCore.tsx"
     ]
   },
   {
     "path": "editor/blockAudience/blockAudienceSlashMenu.tsx",
     "count": 1,
     "files": [
-      "src/components/pages/blog/edit/editInner.tsx"
+      "src/components/pages/blog/edit/EditorCore.tsx"
     ]
   },
   {
     "path": "editor/maskFormattingToolbar.tsx",
     "count": 1,
     "files": [
-      "src/components/pages/blog/edit/editInner.tsx"
+      "src/components/pages/blog/edit/EditorCore.tsx"
     ]
   },
   {
@@ -623,6 +647,20 @@
     ]
   },
   {
+    "path": "pages/blog/demo/DemoEditor.tsx",
+    "count": 1,
+    "files": [
+      "src/app/(demo)/[locale]/blog/demo/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/demo/DemoPanel.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/demo/DemoEditor.tsx"
+    ]
+  },
+  {
     "path": "pages/blog/edit/RevisionHistory.tsx",
     "count": 1,
     "files": [
@@ -633,21 +671,7 @@
     "path": "pages/blog/edit/blogEditToolBar/EditorPanel.tsx",
     "count": 1,
     "files": [
-      "src/components/pages/blog/edit/blogEditToolBar/index.tsx"
-    ]
-  },
-  {
-    "path": "pages/blog/edit/blogEditToolBar/PostVisibilityField.tsx",
-    "count": 1,
-    "files": [
-      "src/components/pages/blog/edit/blogEditToolBar/publishDrawer.tsx"
-    ]
-  },
-  {
-    "path": "pages/blog/edit/blogEditToolBar/ReaderPreview.tsx",
-    "count": 1,
-    "files": [
-      "src/components/pages/blog/edit/blogEditToolBar/publishDrawer.tsx"
+      "src/components/pages/blog/edit/editInner.tsx"
     ]
   },
   {
@@ -668,7 +692,7 @@
     "path": "pages/blog/edit/blogEditToolBar/index.tsx",
     "count": 1,
     "files": [
-      "src/components/pages/blog/edit/editInner.tsx"
+      "src/components/pages/blog/edit/EditorCore.tsx"
     ]
   },
   {

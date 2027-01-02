@@ -29,7 +29,6 @@ export default function BlogThumbnailItem({
   size = "sm",
   bodyLevel,
   handleNavigate,
-  authorRole,
   view,
 }: BlogCardProps) {
   const t = useTranslations("blog");
@@ -101,14 +100,7 @@ export default function BlogThumbnailItem({
           {(formattedDate || view != null) && (
             <div className="flex items-center gap-1.5">
               {formattedDate && (
-                <div
-                  className={cn(
-                    "shrink-0 tabular-nums",
-                    authorRole === "guest" && "text-destructive",
-                  )}
-                >
-                  {authorRole === "guest" ? `deleted at 00:00` : formattedDate}
-                </div>
+                <div className="shrink-0 tabular-nums">{formattedDate}</div>
               )}
 
               {view != null && (

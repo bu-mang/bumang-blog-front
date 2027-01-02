@@ -11,6 +11,7 @@ export const END_POINTS = {
   GET_USER_PROFILE: "/users/me",
 
   APPEARANCE: "/appearance",
+  ADMIN_TAXONOMY: "/admin/taxonomy",
 
   // BLOG
   GET_GROUP_CATEGORY_MENU_TREE: "/categories/groups/menu",

@@ -4,6 +4,7 @@ import { useLocale } from "next-intl";
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
 
 export function editorReturnPath() {
+  if (/\/blog\/demo\/?$/.test(window.location.pathname)) return PATHNAME.BLOG;
   const id = new URLSearchParams(window.location.search).get("id");
   return id && /^[1-9]\d*$/.test(id) ? PATHNAME.BLOG + "/" + id : PATHNAME.BLOG;
 }
@@ -67,9 +68,10 @@ export function usePageLeavePrevent({
       const confirmLeave =
         shouldWarn?.() === false ||
         window.confirm(
-          locale === "ko"
-            ? "정말 페이지를 벗어나시겠습니까? 저장하지 않은 수정 내역은 사라집니다."
-            : "Are you sure you want to leave? Unsaved changes will be lost.",
+          desc ??
+            (locale === "ko"
+              ? "정말 페이지를 벗어나시겠습니까? 저장하지 않은 수정 내역은 사라집니다."
+              : "Are you sure you want to leave? Unsaved changes will be lost."),
         );
 
       if (!confirmLeave) {

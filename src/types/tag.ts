@@ -18,7 +18,7 @@ export interface TagType {
     id: number;
     label: string;
     slug: string;
-  };
+  } | null;
 }
 
 export type TagCompactType = Pick<TagType, "title" | "id" | "slug">;

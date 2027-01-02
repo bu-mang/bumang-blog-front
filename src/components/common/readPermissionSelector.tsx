@@ -10,7 +10,6 @@ interface Props {
   hint?: string;
   value: AccessLevel;
   onChange: (level: AccessLevel) => void;
-  canSelect?: (level: AccessLevel) => boolean;
   reader?: boolean;
 }
 
@@ -19,7 +18,6 @@ export default function ReadPermissionSelector({
   hint,
   value,
   onChange,
-  canSelect,
   reader,
 }: Props) {
   const t = useTranslations("blogEdit.publish.visibility");
@@ -58,7 +56,6 @@ export default function ReadPermissionSelector({
                 name={name}
                 value={level}
                 checked={value === level}
-                disabled={canSelect && !canSelect(level)}
                 onChange={() => onChange(level)}
               />
               <span

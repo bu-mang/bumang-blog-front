@@ -34,6 +34,7 @@ import { PATHNAME } from "@/constants/routes/pathnameRoutes";
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { canWritePost } from "@/utils/editorMode";
 import { useEditStore } from "@/store/edit";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePost } from "@/services/api/blog/edit";
@@ -411,32 +412,33 @@ export default function BlogDetailInnerView({
             </div>
           )}
 
-          {/* LOGGINED */}
-          {user && post.editVersion !== undefined && post.postAccess && (
-            <div className="flex gap-2">
-              {(showCategory || showDate || showViews) && (
-                <Divider className="mx-5" />
-              )}
+          {canWritePost(user?.role) &&
+            post.editVersion !== undefined &&
+            post.postAccess && (
+              <div className="flex gap-2">
+                {(showCategory || showDate || showViews) && (
+                  <Divider className="mx-5" />
+                )}
 
-              <Link
-                className="mr-5 flex items-center gap-1 text-sm text-tertiary hover:text-primary hover:underline"
-                replace
-                href={PATHNAME.BLOG + `/edit?id=${post.id}`}
-                onClick={handleSetDraft}
-              >
-                <Edit size={18} />
-                <span>{t("edit")}</span>
-              </Link>
+                <Link
+                  className="mr-5 flex items-center gap-1 text-sm text-tertiary hover:text-primary hover:underline"
+                  replace
+                  href={PATHNAME.BLOG + `/edit?id=${post.id}`}
+                  onClick={handleSetDraft}
+                >
+                  <Edit size={18} />
+                  <span>{t("edit")}</span>
+                </Link>
 
-              <ButtonBase
-                className="flex items-center gap-1 text-sm text-tertiary hover:text-primary hover:underline"
-                onClick={handleDelete}
-              >
-                <Trash2 size={18} />
-                <span>{t("delete")}</span>
-              </ButtonBase>
-            </div>
-          )}
+                <ButtonBase
+                  className="flex items-center gap-1 text-sm text-tertiary hover:text-primary hover:underline"
+                  onClick={handleDelete}
+                >
+                  <Trash2 size={18} />
+                  <span>{t("delete")}</span>
+                </ButtonBase>
+              </div>
+            )}
         </div>
 
         {post.currentEdition > 1 && (

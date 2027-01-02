@@ -2,6 +2,7 @@
 
 import {
   ArrowUpRight,
+  FolderTree,
   PanelsTopLeft,
   ScrollText,
   SwatchBook,
@@ -15,6 +16,7 @@ import { cn } from "@/utils/cn";
 const sections = [
   { href: "/admin/appearance", title: "외관 설정", icon: PanelsTopLeft },
   { href: "/admin/design-system", title: "디자인 시스템", icon: SwatchBook },
+  { href: "/admin/taxonomy", title: "글 분류", icon: FolderTree },
   { href: "/admin/groups", title: "유저 그룹", icon: Users },
   { href: "/admin/audit-logs", title: "감사 로그", icon: ScrollText },
 ];
@@ -51,7 +53,7 @@ export default function AdminNavigation({ nickname }: { nickname: string }) {
       </header>
       <nav
         aria-label="관리자 메뉴"
-        className="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:mt-5 lg:grid-cols-1"
+        className="grid grid-cols-2 gap-1 min-[420px]:grid-cols-3 sm:grid-cols-5 lg:mt-5 lg:grid-cols-1"
       >
         {sections.map(({ href, title, icon: Icon }) => {
           const active = pathname === href;

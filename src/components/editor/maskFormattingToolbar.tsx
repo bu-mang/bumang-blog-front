@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useCallback, useState, useContext } from "react";
+import { EditorGroups } from "./blockAudience/editorGroups";
+import { useLocale } from "next-intl";
 import { EyeOff } from "lucide-react";
 import {
   FormattingToolbar,
@@ -12,7 +13,6 @@ import {
   useEditorSelectionChange,
 } from "@blocknote/react";
 import { audienceOptions } from "@/utils/audienceOptions";
-import { getUserGroups } from "@/services/api/userGroups";
 import type { BlogBlockNoteEditor } from "./blogBlockNoteSchema";
 
 /**
@@ -23,11 +23,8 @@ import type { BlogBlockNoteEditor } from "./blogBlockNoteSchema";
 function MaskMenuButton() {
   const editor = useBlockNoteEditor() as unknown as BlogBlockNoteEditor;
   const Components = useComponentsContext()!;
-  const { data: groups = [] } = useQuery({
-    queryKey: ["user-groups"],
-    queryFn: getUserGroups,
-    retry: false,
-  });
+  const { groups } = useContext(EditorGroups);
+  const ko = useLocale() === "ko";
 
   // 선택/내용 변경 시 활성 상태 반영을 위한 리렌더.
   // useEditorSelectionChange는 콜백을 effect 의존성으로 쓰므로, 인라인 함수를 넘기면
@@ -60,8 +57,12 @@ function MaskMenuButton() {
       <Components.Generic.Menu.Trigger>
         <Components.FormattingToolbar.Button
           className="bn-button"
-          label="가리기"
-          mainTooltip="선택 구간을 특정 그룹만 보이게 (인라인 마스킹)"
+          label={ko ? "가리기" : "Mask"}
+          mainTooltip={
+            ko
+              ? "선택 구간을 특정 그룹만 보이게 (인라인 마스킹)"
+              : "Limit the selection to specific groups"
+          }
           icon={<EyeOff size={16} />}
           isSelected={current.length > 0}
         />
@@ -69,7 +70,9 @@ function MaskMenuButton() {
       <Components.Generic.Menu.Dropdown className="bn-menu-dropdown">
         {options.length === 0 ? (
           <Components.Generic.Menu.Item>
-            선택할 수 있는 그룹이 없어요 (/admin/groups)
+            {ko
+              ? "선택할 수 있는 그룹이 없어요 (/admin/groups)"
+              : "No groups available (/admin/groups)"}
           </Components.Generic.Menu.Item>
         ) : (
           options.map((g) => (
