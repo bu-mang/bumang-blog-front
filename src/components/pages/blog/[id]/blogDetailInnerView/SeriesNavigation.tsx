@@ -43,7 +43,7 @@ function Episode({
   if (!allowed && !current) {
     return (
       <span
-        className={cn(row, "text-muted-foreground")}
+        className={cn(row, "text-tertiary")}
         title={t("desc") + item.bodyLevel}
       >
         {label}
@@ -62,8 +62,8 @@ function Episode({
         row,
         "hover:bg-muted focus-visible:bg-muted",
         current
-          ? "bg-secondary font-semibold text-foreground"
-          : "text-muted-foreground hover:text-foreground",
+          ? "bg-secondary font-semibold text-primary"
+          : "text-tertiary hover:text-primary",
       )}
     >
       {label}
@@ -115,14 +115,14 @@ export default function SeriesNavigation({
         className={cn(
           "mb-4 flex min-w-0 flex-wrap items-center justify-between gap-2 text-sm lg:mb-0 lg:max-h-[calc(100dvh-88px)] lg:w-full lg:flex-col lg:flex-nowrap lg:items-start lg:justify-start lg:gap-4",
           post.seriesId != null &&
-            "lg:pl-3 lg:before:absolute lg:before:inset-y-0 lg:before:left-0 lg:before:w-[2px] lg:before:bg-gradient-to-b lg:before:from-transparent lg:before:via-gray-50 lg:before:to-transparent",
+            "lg:pl-3 lg:before:absolute lg:before:inset-y-0 lg:before:left-0 lg:before:w-[2px] lg:before:bg-gradient-to-b lg:before:from-transparent lg:before:via-border lg:before:to-transparent",
           visibilityClass,
         )}
       >
         <button
           type="button"
           onClick={back}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md pl-2 pr-3 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md pl-2 pr-3 text-tertiary hover:bg-muted hover:text-primary"
         >
           <ArrowLeft size={16} aria-hidden />
           {t("back")}
@@ -147,7 +147,7 @@ export default function SeriesNavigation({
             <div
               id={id}
               className={cn(
-                "relative min-h-0 w-full pt-3 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-gray-50 before:to-transparent lg:flex lg:flex-col lg:pt-0 lg:before:hidden",
+                "relative min-h-0 w-full pt-3 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-border before:to-transparent lg:flex lg:flex-col lg:pt-0 lg:before:hidden",
                 !open && "hidden",
               )}
             >

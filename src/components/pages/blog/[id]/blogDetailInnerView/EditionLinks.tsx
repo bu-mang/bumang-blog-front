@@ -25,7 +25,7 @@ export default function EditionLinks({
   const heading = (
     <span className="inline-flex flex-wrap items-center justify-center gap-x-2">
       <BookOpen size={15} aria-hidden />
-      <span className="font-semibold text-foreground">{label(current)}</span>
+      <span className="font-semibold text-primary">{label(current)}</span>
       {updatedAt && (
         <span>
           {ko ? "최종 수정" : "Updated"}{" "}
@@ -36,15 +36,15 @@ export default function EditionLinks({
   );
   if (!editions.length)
     return (
-      <div className="mb-8 text-center text-sm text-muted-foreground">
+      <div className="mb-8 text-center text-sm text-tertiary">
         {heading}
       </div>
     );
   return (
-    <details className="group mx-auto mb-8 w-full max-w-xl rounded-xl border px-4 text-sm text-muted-foreground">
+    <details className="group mx-auto mb-8 w-full max-w-xl rounded-xl border px-4 text-sm text-tertiary">
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 py-3">
         {heading}
-        <span className="inline-flex items-center gap-1 text-foreground">
+        <span className="inline-flex items-center gap-1 text-primary">
           {ko ? "이전 판 읽기" : "Earlier editions"}{" "}
           <ChevronDown
             size={16}
@@ -61,10 +61,10 @@ export default function EditionLinks({
               className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3 hover:underline"
               href={`/blog/${postId}/editions/${e.editionNo}`}
             >
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-primary">
                 {label(e.editionNo)}
               </span>
-              <span className="min-w-0 flex-1 basis-48 break-words text-foreground">
+              <span className="min-w-0 flex-1 basis-48 break-words text-primary">
                 {e.title}
               </span>
               <span className="text-xs">

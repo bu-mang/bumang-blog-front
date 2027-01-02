@@ -63,7 +63,7 @@ const BlogComment = () => {
     <div
       className={cn(
         "utterances-frame relative col-span-full min-h-40 rounded-xl px-5 lg:col-start-2 lg:col-end-10 xl:col-start-3 xl:col-end-9",
-        "bg-gray-1 dark:bg-gray-800",
+        "bg-muted",
       )}
       id={COMMENTS_ID}
       ref={commentRef}

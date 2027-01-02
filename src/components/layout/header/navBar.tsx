@@ -63,9 +63,9 @@ const NavBar = ({
             // markers: true,,
           },
         });
+        // 진행률만 움직여 스크롤 중 테마가 바뀌어도 테두리 색은 CSS를 따른다.
         gsap.to(".NAVBAR_BORDERBOX", {
-          borderTopColor: "transparent",
-          borderBottomColor: headerBorderBottom ?? "transparent", // "#ede5e5", text-gray-10
+          "--nav-progress": "100%",
           scrollTrigger: {
             start: "top top",
             end: "200px top",
@@ -87,20 +87,14 @@ const NavBar = ({
       } else if (animState === "MAX") {
         // 최대화일 때
         gsap.set(".NAVBAR_CONTAINER", { y: 0 });
-        gsap.set(".NAVBAR_BORDERBOX", {
-          borderTopColor: "#ede5e5",
-          borderBottomColor: "white",
-        });
+        gsap.set(".NAVBAR_BORDERBOX", { "--nav-progress": "0%" });
         gsap.set(".NAVBAR_SWITCHING_PANEL", {
           x: 0,
         });
       } else if (animState === "MIN") {
         // 최소화일 때
         gsap.set(".NAVBAR_CONTAINER", { y: -32 });
-        gsap.set(".NAVBAR_BORDERBOX", {
-          borderTopColor: "transparent",
-          borderBottomColor: headerBorderBottom ?? "transparent",
-        });
+        gsap.set(".NAVBAR_BORDERBOX", { "--nav-progress": "100%" });
         gsap.set(".NAVBAR_SWITCHING_PANEL", {
           x: 88,
         });
@@ -108,7 +102,7 @@ const NavBar = ({
     });
 
     return () => ctx.revert();
-  }, [pathname, headerBorderBottom, animState]);
+  }, [pathname, animState]);
 
   // 로그아웃 후에는 전체 새로고침 — 서버가 익명 상태로 다시 그려 내려준다.
   const logoutMutation = useMutation({
@@ -140,14 +134,12 @@ const NavBar = ({
    */
   const { hasQueryValue, hasQuery } = useQueryParams();
   const linkHoverStyle =
-    "relative z-50 transition-colors duration-300 ease-in-out text-gray-200 hover:text-black dark:hover:text-white cursor-pointer";
+    "relative z-50 transition-colors duration-300 ease-in-out text-tertiary hover:text-primary cursor-pointer";
   const navStyleManager = (subItem: MenuType) => {
     return cn(
       linkHoverStyle,
-      hasQueryValue("type", subItem.url) && "text-black dark:text-white",
-      subItem.url === "all" &&
-        !hasQuery("type") &&
-        "text-black dark:text-white",
+      hasQueryValue("type", subItem.url) && "text-primary",
+      subItem.url === "all" && !hasQuery("type") && "text-primary",
     );
   };
 
@@ -244,15 +236,21 @@ const NavBar = ({
         headerBackgroundColor,
       )}
     >
-      {/* border-b-white */}
-      <div className="NAVBAR_BORDERBOX mx-[2vw] grid grid-cols-2 gap-[1.5vw] border-b-[1px] border-t-[1px] border-b-transparent border-t-gray-10 py-1 pb-3 text-xs text-gray-200 md:mx-[6vw] md:grid-cols-4">
+      <div
+        className="NAVBAR_BORDERBOX mx-[2vw] grid grid-cols-2 gap-[1.5vw] border-b-[1px] border-t-[1px] border-b-transparent border-t-border py-1 pb-3 text-xs text-tertiary [--nav-progress:0%] md:mx-[6vw] md:grid-cols-4"
+        style={{
+          borderTopColor:
+            "color-mix(in srgb, transparent var(--nav-progress), hsl(var(--border)))",
+          borderBottomColor: `color-mix(in srgb, ${headerBorderBottom ?? "transparent"} var(--nav-progress), transparent)`,
+        }}
+      >
         {/* 1사분면 (로그인 / 인증 정보) */}
         <div className="NAVBAR_SWITCHING_PANEL relative hidden grid-cols-2 gap-[1.5vw] md:grid">
           {isAuthenticated ? (
             <div className="flex h-fit items-center gap-1.5">
               <Button className={linkHoverStyle}>{nickname}</Button>
 
-              <div className="h-2 w-[1px] bg-gray-100" />
+              <div className="h-2 w-[1px] bg-border" />
 
               <Button className="h-fit w-fit" onClick={handleLogout}>
                 <span className={linkHoverStyle}>Logout</span>
@@ -277,8 +275,7 @@ const NavBar = ({
                     key={item.title}
                     className={cn(
                       linkHoverStyle,
-                      item.url.startsWith(`/${paths[0]}`) &&
-                        "text-black dark:text-white",
+                      item.url.startsWith(`/${paths[0]}`) && "text-primary",
                     )}
                     // onClick={(e) => {
                     //   e.preventDefault();
@@ -360,7 +357,7 @@ function LocaleSwitcher({ locale, className }: SwitcherProps) {
     <Tooltip>
       <TooltipTrigger className="group relative h-fit w-fit" asChild>
         <Link href={pathname} locale={locale === "ko" ? "en" : "ko"}>
-          <LuLanguages className={cn(className, "group-hover:text-black")} />
+          <LuLanguages className={cn(className, "group-hover:text-primary")} />
         </Link>
       </TooltipTrigger>
 
@@ -368,14 +365,14 @@ function LocaleSwitcher({ locale, className }: SwitcherProps) {
         side="bottom"
         className="z-[1000] flex flex-col items-center gap-1"
       >
-        <p className="text-[10px] text-gray-50 dark:text-gray-200">
+        <p className="text-[10px] text-primary-foreground/80">
           {locale === "ko" ? "언어" : "language"}
         </p>
         <div className="flex gap-2">
           <Link href={pathname} locale="ko">
             <p
               className={
-                locale === "ko" ? "opacity-100" : "opacity-30 hover:opacity-100"
+                locale === "ko" ? "opacity-100" : "opacity-70 hover:opacity-100"
               }
             >
               Ko
@@ -384,7 +381,7 @@ function LocaleSwitcher({ locale, className }: SwitcherProps) {
           <Link href={pathname} locale="en">
             <p
               className={
-                locale === "en" ? "opacity-100" : "opacity-30 hover:opacity-100"
+                locale === "en" ? "opacity-100" : "opacity-70 hover:opacity-100"
               }
             >
               En
@@ -407,7 +404,7 @@ function ThemeSwitcher({ locale, className }: SwitcherProps) {
     <Tooltip>
       <TooltipTrigger className="group relative h-fit w-fit" asChild>
         <Button>
-          <LuMoonStar className={cn(className, "group-hover:text-black")} />
+          <LuMoonStar className={cn(className, "group-hover:text-primary")} />
         </Button>
       </TooltipTrigger>
 
@@ -415,7 +412,7 @@ function ThemeSwitcher({ locale, className }: SwitcherProps) {
         side="bottom"
         className="z-[1000] flex flex-col items-center justify-center gap-0.5"
       >
-        <p className="text-[10px] text-gray-50 dark:text-gray-200">
+        <p className="text-[10px] text-primary-foreground/80">
           {locale === "ko" ? "테마" : "Theme"}
         </p>
         <div className="flex gap-1">
@@ -423,7 +420,7 @@ function ThemeSwitcher({ locale, className }: SwitcherProps) {
             className={cn(
               theme === "light"
                 ? "opacity-100"
-                : "opacity-30 hover:opacity-100",
+                : "opacity-70 hover:opacity-100",
             )}
             onClick={() => handleSwitchTheme("light")}
           >
@@ -431,7 +428,7 @@ function ThemeSwitcher({ locale, className }: SwitcherProps) {
           </ButtonBase>
           <ButtonBase
             className={cn(
-              theme === "dark" ? "opacity-100" : "opacity-30 hover:opacity-100",
+              theme === "dark" ? "opacity-100" : "opacity-70 hover:opacity-100",
             )}
             onClick={() => {
               handleSwitchTheme("dark");
@@ -443,7 +440,7 @@ function ThemeSwitcher({ locale, className }: SwitcherProps) {
             className={cn(
               theme === "system"
                 ? "opacity-100"
-                : "opacity-30 hover:opacity-100",
+                : "opacity-70 hover:opacity-100",
             )}
             onClick={() => handleSwitchTheme("system")}
           >
@@ -510,8 +507,9 @@ function HeaderAnimSwitcher({ locale, className }: SwitcherProps) {
           <LuAudioWaveform
             className={cn(
               className,
-              "group-hover:text-black",
-              !canActivate && "opacity-30",
+              "group-hover:text-primary",
+              !canActivate &&
+                "text-disabled hover:text-disabled group-hover:text-disabled",
             )}
           />
         </Button>
@@ -521,7 +519,7 @@ function HeaderAnimSwitcher({ locale, className }: SwitcherProps) {
         side="bottom"
         className="z-[1000] flex flex-col items-center justify-center gap-0.5"
       >
-        <p className="text-[10px] text-gray-50 dark:text-gray-200">
+        <p className="text-[10px] text-primary-foreground/80">
           {locale === "ko" ? "헤더 크기" : "Header Size"}
         </p>
         {canActivate ? (
@@ -530,7 +528,7 @@ function HeaderAnimSwitcher({ locale, className }: SwitcherProps) {
               className={cn(
                 animState === "ANIM"
                   ? "opacity-100"
-                  : "opacity-30 hover:opacity-100",
+                  : "opacity-70 hover:opacity-100",
               )}
               onClick={() => handleSwitchAnim("ANIM")}
             >
@@ -540,7 +538,7 @@ function HeaderAnimSwitcher({ locale, className }: SwitcherProps) {
               className={cn(
                 animState === "MAX"
                   ? "opacity-100"
-                  : "opacity-30 hover:opacity-100",
+                  : "opacity-70 hover:opacity-100",
               )}
               onClick={() => handleSwitchAnim("MAX")}
             >
@@ -550,7 +548,7 @@ function HeaderAnimSwitcher({ locale, className }: SwitcherProps) {
               className={cn(
                 animState === "MIN"
                   ? "opacity-100"
-                  : "opacity-30 hover:opacity-100",
+                  : "opacity-70 hover:opacity-100",
               )}
               onClick={() => handleSwitchAnim("MIN")}
             >

@@ -24,20 +24,20 @@ export default function Blog() {
       <div className="flex w-1/2 flex-col rounded-xl border px-12 py-8 shadow-md">
         {/* TITLE & DESC */}
         <span className="mb-2 text-4xl font-bold">{t("title")}</span>
-        <span className="mb-8 text-gray-300">{t("desc")}</span>
+        <span className="mb-8 text-tertiary">{t("desc")}</span>
 
         {/* FORM */}
         <LoginForm />
 
         {/* DIVIDER */}
-        <div className="mb-4 h-[1px] w-full bg-gray-50" />
+        <div className="mb-4 h-[1px] w-full bg-border" />
 
         {/* TOOLTIPS */}
         <LoginInfoAccordion />
       </div>
 
       {/* RIGHT SECTION */}
-      <section className="flex w-1/2 flex-col items-center justify-center overflow-hidden rounded-xl bg-gray-1 text-gray-50">
+      <section className="flex w-1/2 flex-col items-center justify-center overflow-hidden rounded-xl bg-muted text-on-muted">
         <LetterGlitch
           glitchSpeed={10}
           centerVignette={true}

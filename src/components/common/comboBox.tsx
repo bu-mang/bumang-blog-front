@@ -85,14 +85,14 @@ function ComboBox<T extends (GroupType | CategoryType) | null>({
         <ButtonBase
           role="combobox"
           aria-expanded={isOpen}
-          className="flex min-w-40 items-center justify-between gap-3 rounded-md p-2 hover:bg-gray-5 dark:hover:bg-gray-800"
+          className="flex min-w-40 items-center justify-between gap-3 rounded-md p-2 hover:bg-accent"
         >
           <div className="flex items-center gap-1.5">
             {iconType === "folder" && (
-              <Folder size="14" className="text-gray-100" />
+              <Folder size="14" className="text-tertiary" />
             )}
             {iconType === "menu" && (
-              <Menu size="16" className="text-gray-100" />
+              <Menu size="16" className="text-tertiary" />
             )}
             <span className="text-sm">
               {selectedValue
@@ -102,7 +102,7 @@ function ComboBox<T extends (GroupType | CategoryType) | null>({
                 : (placeholder ?? "Select listItem...")}
             </span>
           </div>
-          <ChevronDown size="16" className="text-gray-500 opacity-50" />
+          <ChevronDown size="16" className="text-secondary opacity-50" />
         </ButtonBase>
       </PopoverTrigger>
 

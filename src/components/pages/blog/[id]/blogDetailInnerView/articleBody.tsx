@@ -6,6 +6,7 @@ import { BlockNoteView } from "@blocknote/mantine";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { PartialBlock } from "@blocknote/core";
+import articleStyles from "@/components/editor/articleTypography.module.css";
 import { blogBlockNoteSchema } from "@/components/editor/blogBlockNoteSchema";
 import AudienceMarkerLayer, {
   AudienceMarkerSpec,
@@ -80,6 +81,7 @@ export default function ArticleBody({
   return (
     <div className={`read-view ${isOwner ? "is-owner" : ""}`}>
       <BlockNoteView
+        className={articleStyles.body}
         editor={editor}
         theme={resolvedTheme === "dark" ? "dark" : "light"}
         editable={false}

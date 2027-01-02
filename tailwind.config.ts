@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import { textRoles } from "./src/components/ui/textRoles";
 
 const config: Config = {
   content: [
@@ -18,6 +19,13 @@ const config: Config = {
       fontSize: {
         "2xs": "0.6875rem",
       },
+      // DEFAULT만 덮어써서 text-primary-foreground 등의 버튼 문구는 유지한다.
+      textColor: Object.fromEntries(
+        Object.entries(textRoles).map(([role, token]) => [
+          role,
+          { DEFAULT: `hsl(var(--${token}))` },
+        ]),
+      ),
       borderRadius: {
         "3xs": "2px",
         lg: "var(--radius)",
@@ -35,35 +43,47 @@ const config: Config = {
         "header-margin": "40px",
       },
       colors: {
-        gray: {
-          "0": "#FFFFFF",
-          "1": "#F8F8F8",
-          "5": "#F2F2F2",
-          "10": "#EDE5E5",
-          "50": "#D9D9D9",
-          "100": "#B4B4B4",
-          "200": "#999999",
-          "300": "#818181",
-          "400": "#616161",
-          "500": "#4D4D4D",
-          "600": "#373737",
-          "700": "#2C2C2C",
-          "800": "#1D1D1D",
-          "900": "#141414",
-          "1000": "#121212",
-        },
-        blue: {
-          light: "#3B82F6",
-          DEFAULT: "#1D4ED8",
-          dark: "#1E40AF",
-        },
-        red: {
-          light: "#F87171",
-          DEFAULT: "#EF4444",
-          dark: "#B91C1C",
-        },
+        // 원색은 globals.css의 --palette-*에 두고 UI에는 역할만 노출한다.
+        ...Object.fromEntries(
+          [
+            "success",
+            "success-foreground",
+            "success-border",
+            "warning",
+            "warning-foreground",
+            "error",
+            "error-border",
+            "highlight",
+            "ready",
+            "ready-foreground",
+            "draft-foreground",
+            "scrim",
+            "on-scrim",
+            "on-scrim-muted",
+            "badge-overlay",
+            "badge-draft",
+            "badge-ready",
+            "wordmark",
+            "cursor",
+            "cursor-ring",
+            "grid-guide",
+            "grid-column",
+            "illustration-start",
+            "illustration-end",
+            "tag-foreground",
+            "tag-interface",
+            "tag-styling",
+            "tag-state",
+            "tag-data",
+            "tag-network",
+            "tag-tools",
+            "tag-server",
+            "tag-testing",
+          ].map((token) => [token, `hsl(var(--${token}))`]),
+        ),
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        "post-meta": "hsl(var(--post-meta))",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

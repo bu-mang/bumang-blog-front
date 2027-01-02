@@ -170,7 +170,7 @@ function BlogListView({
         ) : (
           <div
             className={
-              "col-span-4 mb-5 flex h-80 flex-col items-center justify-center py-10 text-gray-200"
+              "col-span-4 mb-5 flex h-80 flex-col items-center justify-center py-10 text-tertiary"
             }
           >
             <LuCircleAlert size={24} className="mb-1" />

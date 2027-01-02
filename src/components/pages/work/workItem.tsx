@@ -139,7 +139,7 @@ const WorkItem = ({
   }, []);
 
   const hoverItemClass = cn(
-    "flex absolute z-50 h-16 px-5 rounded-full border border-white bg-black/80 text-white pointer-events-none justify-center items-center ",
+    "flex absolute z-50 h-16 px-5 rounded-full border border-on-scrim bg-scrim/80 text-on-scrim pointer-events-none justify-center items-center ",
     opacity ? "opacity-100" : "opacity-0",
   );
 
@@ -149,12 +149,13 @@ const WorkItem = ({
 
     const hoverEl = hoverItemRef.current;
     const container = containerRef.current;
+    const labelColor = getComputedStyle(hoverEl).color;
 
     const handleMouseEnter = () => {
       gsap
         .timeline()
         .set(hoverEl, { color: "transparent" })
-        .to(hoverEl, { duration: 1, color: "white", ease: "power2.out" })
+        .to(hoverEl, { duration: 1, color: labelColor, ease: "power2.out" })
         .restart();
     };
     const handleMouseLeave = () => {
@@ -313,11 +314,11 @@ const WorkItem = ({
           <span className="font-bold">{title}</span>
           {role && (
             <>
-              <div className="h-2 w-[1px] bg-white" />
+              <div className="h-2 w-[1px] bg-on-scrim" />
               <span className="text-sm">{role}</span>
             </>
           )}
-          <div className="h-2 w-[1px] bg-white" />
+          <div className="h-2 w-[1px] bg-on-scrim" />
           <span className="text-sm">View Details</span>
         </div>
         <LuMoveRight className="ml-1.5" size={16} />
@@ -335,7 +336,7 @@ const WorkItem = ({
             transform: `perspective(1500px) rotate3d(${-rotateX}, ${rotateY}, 0, ${degree}deg)`,
           }}
           className={
-            "card-tilt relative -z-10 flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-emerald-300 shadow-lg"
+            "card-tilt relative -z-10 flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-muted shadow-lg"
           }
         >
           {/* GLOSS */}

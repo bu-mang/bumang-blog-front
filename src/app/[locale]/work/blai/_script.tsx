@@ -1,7 +1,7 @@
-import type { WorkDetailConfig } from "@/types/work";
+import type { WorkDetailConfig, WorkDetailContent } from "@/types/work";
 import bannerImage from "@/assets/works/compressed/blai.webp";
 
-const BLAI_KO = {
+const BLAI_KO: WorkDetailContent = {
   backToList: "목록으로 돌아가기",
   left: {
     badge: [
@@ -22,16 +22,16 @@ const BLAI_KO = {
       techStack: {
         label: "테크스택",
         value: [
-          { label: "Next.js", colorClass: "bg-blue-100" },
-          { label: "NestJS", colorClass: "bg-red-100" },
-          { label: "Python", colorClass: "bg-yellow-100" },
-          { label: "RabbitMQ", colorClass: "bg-orange-100" },
-          { label: "MongoDB", colorClass: "bg-green-100" },
-          { label: "AWS EKS", colorClass: "bg-emerald-100" },
-          { label: "DocumentDB", colorClass: "bg-green-100" },
-          { label: "Playwright", colorClass: "bg-purple-100" },
-          { label: "Zustand", colorClass: "bg-slate-100" },
-          { label: "TailwindCSS", colorClass: "bg-neutral-100" },
+          { label: "Next.js", category: "interface" },
+          { label: "NestJS", category: "server" },
+          { label: "Python", category: "server" },
+          { label: "RabbitMQ", category: "server" },
+          { label: "MongoDB", category: "data" },
+          { label: "AWS EKS", category: "tools" },
+          { label: "DocumentDB", category: "data" },
+          { label: "Playwright", category: "testing" },
+          { label: "Zustand", category: "state" },
+          { label: "TailwindCSS", category: "styling" },
         ],
       },
       team: {
@@ -59,7 +59,7 @@ const BLAI_KO = {
   },
 };
 
-const BLAI_EN = {
+const BLAI_EN: WorkDetailContent = {
   backToList: "Back to List",
   left: {
     badge: ["Built a", "Naver blog", "analytics SaaS."],
@@ -77,16 +77,16 @@ const BLAI_EN = {
       techStack: {
         label: "Tech Stack",
         value: [
-          { label: "Next.js", colorClass: "bg-blue-100" },
-          { label: "NestJS", colorClass: "bg-red-100" },
-          { label: "Python", colorClass: "bg-yellow-100" },
-          { label: "RabbitMQ", colorClass: "bg-orange-100" },
-          { label: "MongoDB", colorClass: "bg-green-100" },
-          { label: "AWS EKS", colorClass: "bg-emerald-100" },
-          { label: "DocumentDB", colorClass: "bg-green-100" },
-          { label: "Playwright", colorClass: "bg-purple-100" },
-          { label: "Zustand", colorClass: "bg-slate-100" },
-          { label: "TailwindCSS", colorClass: "bg-neutral-100" },
+          { label: "Next.js", category: "interface" },
+          { label: "NestJS", category: "server" },
+          { label: "Python", category: "server" },
+          { label: "RabbitMQ", category: "server" },
+          { label: "MongoDB", category: "data" },
+          { label: "AWS EKS", category: "tools" },
+          { label: "DocumentDB", category: "data" },
+          { label: "Playwright", category: "testing" },
+          { label: "Zustand", category: "state" },
+          { label: "TailwindCSS", category: "styling" },
         ],
       },
       team: {

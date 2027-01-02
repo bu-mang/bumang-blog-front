@@ -1,7 +1,7 @@
-import type { WorkDetailConfig } from "@/types/work";
+import type { WorkDetailConfig, WorkDetailContent } from "@/types/work";
 import bannerImage from "@/assets/works/compressed/anttimeApp.webp";
 
-const ANTTIME_APP_KO = {
+const ANTTIME_APP_KO: WorkDetailContent = {
   backToList: "목록으로 돌아가기",
   left: {
     badge: ["플레이스토어", "다운로드 80만", "Web3 포인트 채굴 앱"],
@@ -18,15 +18,15 @@ const ANTTIME_APP_KO = {
       techStack: {
         label: "테크스택",
         value: [
-          { label: "React Native", colorClass: "bg-blue-100" },
-          { label: "Style Sheet", colorClass: "bg-yellow-100" },
-          { label: "Zustand", colorClass: "bg-rose-100" },
-          { label: "React Native Reanimated ", colorClass: "bg-pink-100" },
-          { label: "React Native IAP", colorClass: "bg-emerald-100" },
-          { label: "React Native Firebase", colorClass: "bg-red-50" },
-          { label: "Tanstack Query", colorClass: "bg-slate-100" },
-          { label: "React Native Code Push", colorClass: "bg-neutral-100" },
-          { label: "WAGMI", colorClass: "bg-indigo-100" },
+          { label: "React Native", category: "interface" },
+          { label: "Style Sheet", category: "styling" },
+          { label: "Zustand", category: "state" },
+          { label: "React Native Reanimated ", category: "styling" },
+          { label: "React Native IAP", category: "network" },
+          { label: "React Native Firebase", category: "network" },
+          { label: "Tanstack Query", category: "state" },
+          { label: "React Native Code Push", category: "tools" },
+          { label: "WAGMI", category: "network" },
         ],
       },
       team: {
@@ -67,7 +67,7 @@ const ANTTIME_APP_KO = {
   },
 };
 
-const ANTTIME_APP_EN = {
+const ANTTIME_APP_EN: WorkDetailContent = {
   backToList: "Back to list",
   left: {
     badge: ["Google Play", "800K downloads", "Web3 point-mining app"],
@@ -84,15 +84,15 @@ const ANTTIME_APP_EN = {
       techStack: {
         label: "Tech Stack",
         value: [
-          { label: "React Native", colorClass: "bg-blue-100" },
-          { label: "Style Sheet", colorClass: "bg-yellow-100" },
-          { label: "Zustand", colorClass: "bg-rose-100" },
-          { label: "React Native Reanimated", colorClass: "bg-pink-100" },
-          { label: "React Native IAP", colorClass: "bg-emerald-100" },
-          { label: "React Native Firebase", colorClass: "bg-red-50" },
-          { label: "TanStack Query", colorClass: "bg-slate-100" },
-          { label: "React Native CodePush", colorClass: "bg-neutral-100" },
-          { label: "WAGMI", colorClass: "bg-indigo-100" },
+          { label: "React Native", category: "interface" },
+          { label: "Style Sheet", category: "styling" },
+          { label: "Zustand", category: "state" },
+          { label: "React Native Reanimated", category: "styling" },
+          { label: "React Native IAP", category: "network" },
+          { label: "React Native Firebase", category: "network" },
+          { label: "TanStack Query", category: "state" },
+          { label: "React Native CodePush", category: "tools" },
+          { label: "WAGMI", category: "network" },
         ],
       },
       team: {

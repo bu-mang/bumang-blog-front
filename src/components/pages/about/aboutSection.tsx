@@ -21,7 +21,7 @@ const SectionBox = ({
     <div className={sectionBoxClass} {...props}>
       <div
         className={cn(
-          "auto-rows-[minmax(auto, max-content)] relative grid w-full grid-cols-8 gap-x-[1.5vw] gap-y-[1.5vw] border-gray-10 pt-3",
+          "auto-rows-[minmax(auto, max-content)] relative grid w-full grid-cols-8 gap-x-[1.5vw] gap-y-[1.5vw] border-border pt-3",
           borderTop && "border-t-[1px]",
         )}
       >
@@ -39,7 +39,7 @@ const SubBox = ({
   ...props
 }: SectionBoxProps) => {
   const subBoxClass = cn(
-    "relative grid sm:grid-cols-5 grid-cols-6 border-gray-10 py-8 gap-y-8",
+    "relative grid sm:grid-cols-5 grid-cols-6 border-border py-8 gap-y-8",
     borderTop && "border-t-[1px]",
     className,
   );

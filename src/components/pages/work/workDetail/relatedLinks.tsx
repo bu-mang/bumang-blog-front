@@ -16,7 +16,7 @@ export default function RelatedLinks({ links }: RelatedLinksProps) {
           href={link.value}
           className="flex-1 transition-all hover:scale-[102%] hover:opacity-80"
         >
-          <div className="text-xs text-gray-400">{link.name}</div>
+          <div className="text-xs text-secondary">{link.name}</div>
           <div className="mt-1 flex h-4 items-center font-semibold">
             {getRelatedLinkIcon(link.icon)}
           </div>

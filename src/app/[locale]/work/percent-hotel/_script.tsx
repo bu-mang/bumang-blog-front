@@ -1,7 +1,7 @@
-import type { WorkDetailConfig } from "@/types/work";
+import type { WorkDetailConfig, WorkDetailContent } from "@/types/work";
 import bannerImage from "@/assets/works/compressed/percentHotel.webp";
 
-const PERCENT_HOTEL_KO = {
+const PERCENT_HOTEL_KO: WorkDetailContent = {
   backToList: "목록으로 돌아가기",
   left: {
     badge: ["야놀자 테크 스쿨", "파이널 프로젝트", "종합 2위"],
@@ -19,14 +19,14 @@ const PERCENT_HOTEL_KO = {
       techStack: {
         label: "테크스택",
         value: [
-          { label: "React", colorClass: "bg-blue-100" },
-          { label: "Vite", colorClass: "bg-yellow-100" },
-          { label: "Zustand", colorClass: "bg-rose-100" },
-          { label: "Styled Components", colorClass: "bg-pink-100" },
-          { label: "PWA", colorClass: "bg-emerald-100" },
-          { label: "Firebase Cloud Message(FCM)", colorClass: "bg-red-50" },
-          { label: "Github Action", colorClass: "bg-slate-100" },
-          { label: "MSW", colorClass: "bg-neutral-100" },
+          { label: "React", category: "interface" },
+          { label: "Vite", category: "tools" },
+          { label: "Zustand", category: "state" },
+          { label: "Styled Components", category: "styling" },
+          { label: "PWA", category: "interface" },
+          { label: "Firebase Cloud Message(FCM)", category: "network" },
+          { label: "Github Action", category: "tools" },
+          { label: "MSW", category: "testing" },
         ],
       },
       team: {
@@ -68,7 +68,7 @@ const PERCENT_HOTEL_KO = {
   },
 };
 
-const PERCENT_HOTEL_EN = {
+const PERCENT_HOTEL_EN: WorkDetailContent = {
   backToList: "Back to List",
   left: {
     badge: ["Total", "2nd", "in", "Yanolja Tech School", "Graduate"],
@@ -92,14 +92,14 @@ const PERCENT_HOTEL_EN = {
       techStack: {
         label: "Tech Stack",
         value: [
-          { label: "React", colorClass: "bg-blue-100" },
-          { label: "Vite", colorClass: "bg-yellow-100" },
-          { label: "Zustand", colorClass: "bg-rose-100" },
-          { label: "Styled Components", colorClass: "bg-pink-100" },
-          { label: "PWA", colorClass: "" },
-          { label: "Firebase Cloud Message(FCM)", colorClass: "bg-red-50" },
-          { label: "Github Action", colorClass: "bg-slate-100" },
-          { label: "MSW", colorClass: "bg-neutral-100" },
+          { label: "React", category: "interface" },
+          { label: "Vite", category: "tools" },
+          { label: "Zustand", category: "state" },
+          { label: "Styled Components", category: "styling" },
+          { label: "PWA", category: "interface" },
+          { label: "Firebase Cloud Message(FCM)", category: "network" },
+          { label: "Github Action", category: "tools" },
+          { label: "MSW", category: "testing" },
         ],
       },
       team: {

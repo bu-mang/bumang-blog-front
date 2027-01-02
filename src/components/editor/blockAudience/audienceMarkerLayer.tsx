@@ -36,7 +36,7 @@ function AudienceMarker({ spec, onClick }: MarkerProps) {
         data-audience-marker-block-id={spec.blockId}
         onClick={onClick ? () => onClick(spec.blockId) : undefined}
         title={`Audience: ${spec.label}`}
-        className="mt-0.5 flex h-6 cursor-pointer items-center gap-1 px-1.5 text-xs text-foreground/40 hover:text-foreground/70"
+        className="mt-0.5 flex h-6 cursor-pointer items-center gap-1 px-1.5 text-xs text-primary/40 hover:text-primary/70"
       >
         <Lock size={12} />
         <span className="max-w-32 truncate">{spec.label}</span>

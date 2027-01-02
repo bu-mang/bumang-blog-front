@@ -66,11 +66,11 @@ function HistoryText({ item, other }: { item: Revision; other?: Revision }) {
       aria-label={label(item, ko)}
       className="min-w-0 rounded-xl border px-4 py-5 sm:p-6"
     >
-      <p className="text-xs text-muted-foreground">{label(item, ko)}</p>
+      <p className="text-xs text-tertiary">{label(item, ko)}</p>
       <h3 className="mb-5 mt-2 break-words text-xl font-semibold">
         {item.title}
       </h3>
-      <details className="mb-5 break-all text-sm text-muted-foreground">
+      <details className="mb-5 break-all text-sm text-tertiary">
         <summary className="cursor-pointer">
           {ko ? "미리보기와 썸네일" : "Preview and thumbnail"}
         </summary>
@@ -94,7 +94,7 @@ function HistoryText({ item, other }: { item: Revision; other?: Revision }) {
             key={i}
             className={cn(
               "whitespace-pre-wrap",
-              changed && "bg-amber-100 dark:bg-amber-900/60",
+              changed && "bg-warning text-warning-foreground",
             )}
           >
             {text || "\u00a0"}
@@ -312,12 +312,12 @@ function HistoryPanel({
                   <span>{ko ? "현재" : "Current"}</span>
                 )}
                 {r.isPublic && (
-                  <span className="text-emerald-700 dark:text-emerald-400">
+                  <span className="text-success-foreground">
                     {ko ? "공개" : "Public"}
                   </span>
                 )}
               </span>
-              <span className="mt-1 block text-muted-foreground">
+              <span className="mt-1 block text-on-muted">
                 {r.isBaseline && (ko ? "최초 보관 · " : "Baseline · ")}
                 {new Date(r.createdAt).toLocaleDateString(
                   ko ? "ko-KR" : "en-US",
@@ -369,7 +369,7 @@ function HistoryPanel({
           {row && item ? (
             <>
               <div className="space-y-1 break-words text-sm">
-                <p className="text-muted-foreground">
+                <p className="text-tertiary">
                   {sourceLabel(item.editSource, ko)}
                   {item.agents.length ? " · " + item.agents.join(", ") : ""}
                   {item.restoredFromId
@@ -413,7 +413,7 @@ function HistoryPanel({
                 )}
               </div>
               {restricted && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-tertiary">
                   {ko
                     ? "현재 글이나 과거 원고에 열람 제한이 있으면 판본을 공개할 수 없어요."
                     : "Both versions must be unrestricted for public access."}
@@ -433,7 +433,7 @@ function HistoryPanel({
                         beforeAudience={before.blockAudienceMap}
                         afterAudience={after.blockAudienceMap}
                       />
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-tertiary">
                         {ko
                           ? "상대 원고에 없는 문단에 색을 입혔어요. 서식과 문단 순서는 비교에서 제외해요."
                           : "Highlighted text appears only on one side. Formatting and order are ignored."}
@@ -479,7 +479,7 @@ export function RevisionHistory() {
   const [busy, setBusy] = useState(false);
   if (!revision.postId || !original) return null;
   return (
-    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-muted-foreground">
+    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-tertiary">
       <span>
         {ko
           ? original.currentEdition + "판"

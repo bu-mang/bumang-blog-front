@@ -1,3 +1,4 @@
+import { typography } from "@/components/ui/typography";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
@@ -60,10 +61,10 @@ export default async function ArchivedEdition({ params }: { params: Params }) {
             →
           </Link>
         </div>
-        <h1 className="mb-4 break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+        <h1 className={`mb-4 ${typography.postTitle}`}>
           {item.title}
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className={typography.detailMeta}>
           {item.isBaseline
             ? ko
               ? "보관일"

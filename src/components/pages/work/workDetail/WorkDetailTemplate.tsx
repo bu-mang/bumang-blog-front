@@ -25,7 +25,18 @@ import RelatedLinks from "./relatedLinks";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
 
 import { PATHNAME } from "@/constants/routes/pathnameRoutes";
-import type { WorkDetailTemplateProps } from "@/types/work";
+import type { TechStackItem, WorkDetailTemplateProps } from "@/types/work";
+
+const tagBackground: Record<TechStackItem["category"], string> = {
+  interface: "bg-tag-interface",
+  styling: "bg-tag-styling",
+  state: "bg-tag-state",
+  data: "bg-tag-data",
+  server: "bg-tag-server",
+  testing: "bg-tag-testing",
+  network: "bg-tag-network",
+  tools: "bg-tag-tools",
+};
 
 export default function WorkDetailTemplate({
   config,
@@ -87,7 +98,7 @@ export default function WorkDetailTemplate({
       <section className="grid w-full grid-cols-8 gap-[1.5vw]">
         {/* Back Link */}
         <Link
-          className="group relative z-10 col-span-4 flex translate-y-4 items-center gap-2 text-gray-200 transition-all hover:text-gray-500"
+          className="group relative z-10 col-span-4 flex translate-y-4 items-center gap-2 text-tertiary transition-all hover:text-primary"
           href={PATHNAME.WORK}
         >
           <ArrowLeft size={14} className="group-hover:animate-arrow-back" />
@@ -134,7 +145,10 @@ export default function WorkDetailTemplate({
                     <Badge
                       key={stack.label}
                       variant="outline"
-                      className={cn("text-black", stack.colorClass)}
+                      className={cn(
+                        "text-tag-foreground",
+                        tagBackground[stack.category],
+                      )}
                     >
                       {stack.label}
                     </Badge>
@@ -151,7 +165,7 @@ export default function WorkDetailTemplate({
               <div className="flex flex-1">
                 {CONTENT_LEFT.summary.team.value.map((member) => (
                   <div key={member.role} className="flex-1">
-                    <div className="text-xs text-gray-400">{member.role}</div>
+                    <div className="text-xs text-secondary">{member.role}</div>
                     <div className="font-semibold">{member.amount}</div>
                   </div>
                 ))}

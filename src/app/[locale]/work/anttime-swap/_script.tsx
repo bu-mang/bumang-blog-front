@@ -1,7 +1,7 @@
-import type { WorkDetailConfig } from "@/types/work";
+import type { WorkDetailConfig, WorkDetailContent } from "@/types/work";
 import bannerImage from "@/assets/works/compressed/anttimeSwap.webp";
 
-const ANTTIME_SWAP_KO = {
+const ANTTIME_SWAP_KO: WorkDetailContent = {
   backToList: "목록으로 돌아가기",
   left: {
     badge: ["포인트 토큰 교환", "에어드롭", "플랫폼"],
@@ -18,16 +18,16 @@ const ANTTIME_SWAP_KO = {
       techStack: {
         label: "테크스택",
         value: [
-          { label: "Next.js", colorClass: "bg-gray-10" },
-          { label: "Tailwind", colorClass: "bg-blue-50" },
-          { label: "WAGMI", colorClass: "bg-emerald-50" },
-          { label: "Gsap", colorClass: "bg-green-50" },
-          { label: "Zustand", colorClass: "bg-rose-100" },
-          { label: "Tanstack Query", colorClass: "bg-orange-50" },
-          { label: "Github Action", colorClass: "bg-slate-100" },
-          { label: "Firebase Auth", colorClass: "bg-yellow-100" },
-          { label: "Firebase Hosting", colorClass: "bg-yellow-100" },
-          { label: "Suspensive", colorClass: "bg-blue-50" },
+          { label: "Next.js", category: "interface" },
+          { label: "Tailwind", category: "styling" },
+          { label: "WAGMI", category: "network" },
+          { label: "Gsap", category: "styling" },
+          { label: "Zustand", category: "state" },
+          { label: "Tanstack Query", category: "state" },
+          { label: "Github Action", category: "tools" },
+          { label: "Firebase Auth", category: "network" },
+          { label: "Firebase Hosting", category: "tools" },
+          { label: "Suspensive", category: "state" },
         ],
       },
       team: {
@@ -57,7 +57,7 @@ const ANTTIME_SWAP_KO = {
   },
 };
 
-const ANTTIME_SWAP_EN = {
+const ANTTIME_SWAP_EN: WorkDetailContent = {
   backToList: "Back to List",
   left: {
     badge: ["Point Token Exchange", "Airdrop", "Platform"],
@@ -74,16 +74,16 @@ const ANTTIME_SWAP_EN = {
       techStack: {
         label: "Tech Stack",
         value: [
-          { label: "Next.js", colorClass: "bg-gray-10" },
-          { label: "Tailwind", colorClass: "bg-blue-50" },
-          { label: "WAGMI", colorClass: "" },
-          { label: "Gsap", colorClass: "bg-green-50" },
-          { label: "Zustand", colorClass: "bg-rose-100" },
-          { label: "Tanstack Query", colorClass: "bg-orange-50" },
-          { label: "Github Action", colorClass: "bg-slate-100" },
-          { label: "Firebase Auth", colorClass: "bg-yellow-100" },
-          { label: "Firebase Hosting", colorClass: "bg-yellow-100" },
-          { label: "Suspensive", colorClass: "bg-blue-50" },
+          { label: "Next.js", category: "interface" },
+          { label: "Tailwind", category: "styling" },
+          { label: "WAGMI", category: "network" },
+          { label: "Gsap", category: "styling" },
+          { label: "Zustand", category: "state" },
+          { label: "Tanstack Query", category: "state" },
+          { label: "Github Action", category: "tools" },
+          { label: "Firebase Auth", category: "network" },
+          { label: "Firebase Hosting", category: "tools" },
+          { label: "Suspensive", category: "state" },
         ],
       },
       team: {

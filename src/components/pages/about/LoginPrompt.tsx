@@ -11,7 +11,7 @@ export default function LoginPrompt({ locale }: LoginPromptProps) {
       <div>
         <Link
           href={PATHNAME.LOGIN}
-          className="text-gray-300 transition-all hover:bg-gray-800 hover:text-white"
+          className="text-secondary transition-all hover:bg-primary hover:text-primary-foreground"
         >
           로그인
         </Link>{" "}
@@ -25,7 +25,7 @@ export default function LoginPrompt({ locale }: LoginPromptProps) {
       Please{" "}
       <Link
         href={PATHNAME.LOGIN}
-        className="text-gray-300 transition-all hover:bg-gray-800 hover:text-white"
+        className="text-secondary transition-all hover:bg-primary hover:text-primary-foreground"
       >
         Login
       </Link>{" "}

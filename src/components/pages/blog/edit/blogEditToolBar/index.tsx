@@ -85,7 +85,7 @@ const BlogEditorToolBar = () => {
   };
 
   return (
-    <div className="fixed left-0 top-0 z-10 flex h-14 w-full border-b-[1px] border-gray-5 bg-background shadow-sm max-lg:h-auto max-lg:flex-wrap max-lg:pt-1">
+    <div className="fixed left-0 top-0 z-10 flex h-14 w-full border-b-[1px] border-border bg-background shadow-sm max-lg:h-auto max-lg:flex-wrap max-lg:pt-1">
       {/* LEFT MODULE */}
       <div className="flex flex-1 items-center pl-1 sm:pl-4">
         {mounted && (

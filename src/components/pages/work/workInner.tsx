@@ -190,7 +190,7 @@ export function WorkInnerCompact() {
       <SectionBox animated={false} className="fade-in-mount" borderTop={false}>
         {/* TITLE */}
         <div className="sticky top-20 col-span-full mb-10 mt-8 flex h-fit flex-col px-5 font-semibold md:col-span-3 md:mb-44 md:px-0">
-          <span className="mb-4 h-fit w-fit rounded-sm border border-gray-700 px-2 py-1 text-xs">
+          <span className="mb-4 h-fit w-fit rounded-sm border border-foreground px-2 py-1 text-xs">
             {t("blai.tag")}
           </span>
           <span className="mb-2">{t("blai.desc")}</span>
@@ -199,17 +199,17 @@ export function WorkInnerCompact() {
           </div>
 
           <div className="flex items-center gap-2 font-normal">
-            <span className="text-sm font-semibold text-gray-200">
+            <span className="text-sm font-semibold text-tertiary">
               2024.04. -
             </span>
           </div>
 
           <div className="mb-0.5 flex items-center gap-2 font-normal">
-            <span className="text-sm text-gray-200">
+            <span className="text-sm text-tertiary">
               {t("blai.projectScale")}
             </span>
-            <div className="h-3 w-[1px] bg-gray-200" />
-            <span className="text-sm text-gray-200">{t("blai.role")}</span>
+            <div className="h-3 w-[1px] bg-border" />
+            <span className="text-sm text-tertiary">{t("blai.role")}</span>
           </div>
         </div>
 
@@ -297,7 +297,7 @@ export function WorkInnerCompact() {
       <SectionBox animated={false} className="fade-in-mount">
         {/* TITLE */}
         <div className="sticky top-20 col-span-full mb-10 mt-8 flex h-fit flex-col px-5 font-semibold md:col-span-3 md:mb-44 md:px-0">
-          <span className="mb-4 h-fit w-fit rounded-sm border border-gray-700 px-2 py-1 text-xs">
+          <span className="mb-4 h-fit w-fit rounded-sm border border-foreground px-2 py-1 text-xs">
             {t("bumangRoute53.tag")}
           </span>
           <span className="mb-2">{t("bumangRoute53.desc")}</span>
@@ -307,17 +307,17 @@ export function WorkInnerCompact() {
           </div>
 
           <div className="flex items-center gap-2 font-normal">
-            <span className="text-sm font-semibold text-gray-200">
+            <span className="text-sm font-semibold text-tertiary">
               2024.12. -
             </span>
           </div>
 
           <div className="mb-0.5 flex items-center gap-2 font-normal">
-            <span className="text-sm text-gray-200">
+            <span className="text-sm text-tertiary">
               {t("bumangRoute53.projectScale")}
             </span>
-            <div className="h-3 w-[1px] bg-gray-200" />
-            <span className="text-sm text-gray-200">
+            <div className="h-3 w-[1px] bg-border" />
+            <span className="text-sm text-tertiary">
               {t("bumangRoute53.role")}
             </span>
           </div>
@@ -469,24 +469,24 @@ export function WorkInnerCompact() {
       <SectionBox animated={false} className="fade-in-mount">
         {/* SEA PEARL - TITLE */}
         <div className="sticky top-20 col-span-full mb-10 mt-8 flex h-fit flex-col px-5 font-semibold md:col-span-3 md:mb-44 md:px-0">
-          <span className="mb-4 h-fit w-fit rounded-sm border border-gray-700 px-2 py-1 text-xs">
+          <span className="mb-4 h-fit w-fit rounded-sm border border-foreground px-2 py-1 text-xs">
             {t("seaPearl.tag")}
           </span>
           <span className="mb-2">{t("seaPearl.desc")}</span>
           <div className="mb-4 flex flex-col text-6xl">SeaPearl</div>
 
           <div className="flex items-center gap-2 font-normal">
-            <span className="text-sm font-semibold text-gray-200">
+            <span className="text-sm font-semibold text-tertiary">
               2024.05. -
             </span>
           </div>
 
           <div className="mb-0.5 flex items-center gap-2 font-normal">
-            <span className="text-sm text-gray-200">
+            <span className="text-sm text-tertiary">
               {t("seaPearl.projectScale")}
             </span>
-            <div className="h-3 w-[1px] bg-gray-200" />
-            <span className="text-sm text-gray-200">{t("seaPearl.role")}</span>
+            <div className="h-3 w-[1px] bg-border" />
+            <span className="text-sm text-tertiary">{t("seaPearl.role")}</span>
           </div>
         </div>
 
@@ -593,7 +593,7 @@ export function WorkInnerCompact() {
       <SectionBox animated={false} className="fade-in-mount">
         {/* ANTTIME SWAP - TITLE */}
         <div className="sticky top-20 col-span-full mb-10 mt-8 flex h-fit flex-col px-5 font-semibold md:col-span-3 md:mb-44 md:px-0">
-          <span className="mb-4 h-fit w-fit rounded-sm border border-gray-700 px-2 py-1 text-xs">
+          <span className="mb-4 h-fit w-fit rounded-sm border border-foreground px-2 py-1 text-xs">
             {t("anttimeSwap.tag")}
           </span>
           <span className="mb-2">{t("anttimeSwap.desc")}</span>
@@ -603,17 +603,17 @@ export function WorkInnerCompact() {
           </div>
 
           <div className="flex items-center gap-2 font-normal">
-            <span className="text-sm font-semibold text-gray-200">
+            <span className="text-sm font-semibold text-tertiary">
               2025.04 -
             </span>
           </div>
 
           <div className="mb-0.5 flex items-center gap-2 font-normal">
-            <span className="text-sm text-gray-200">
+            <span className="text-sm text-tertiary">
               {t("anttimeSwap.projectScale")}
             </span>
-            <div className="h-3 w-[1px] bg-gray-200" />
-            <span className="text-sm text-gray-200">
+            <div className="h-3 w-[1px] bg-border" />
+            <span className="text-sm text-tertiary">
               {t("anttimeSwap.role")}
             </span>
           </div>
@@ -714,7 +714,7 @@ export function WorkInnerCompact() {
       <SectionBox animated={false} className="fade-in-mount">
         {/* ANTTIME APP - TITLE */}
         <div className="sticky top-20 col-span-full mb-10 mt-8 flex h-fit flex-col px-5 font-semibold md:col-span-3 md:mb-44 md:px-0">
-          <span className="mb-4 h-fit w-fit rounded-sm border border-gray-700 px-2 py-1 text-xs">
+          <span className="mb-4 h-fit w-fit rounded-sm border border-foreground px-2 py-1 text-xs">
             {t("anttimeSwap.tag")}
           </span>
           <span className="mb-2">{t("anttimeApp.desc")}</span>
@@ -724,17 +724,17 @@ export function WorkInnerCompact() {
           </div>
 
           <div className="flex items-center gap-2 font-normal">
-            <span className="text-sm font-semibold text-gray-200">
+            <span className="text-sm font-semibold text-tertiary">
               2024.04. -
             </span>
           </div>
 
           <div className="mb-0.5 flex items-center gap-2 font-normal">
-            <span className="text-sm text-gray-200">
+            <span className="text-sm text-tertiary">
               {t("anttimeSwap.projectScale")}
             </span>
-            <div className="h-3 w-[1px] bg-gray-200" />
-            <span className="text-sm text-gray-200">
+            <div className="h-3 w-[1px] bg-border" />
+            <span className="text-sm text-tertiary">
               {t("anttimeSwap.role")}
             </span>
           </div>
@@ -844,7 +844,7 @@ export function WorkInnerCompact() {
         {/* Percent Hotel - TITLE */}
         <div className="sticky top-20 col-span-full mb-10 mt-8 flex h-fit flex-col px-5 font-semibold md:col-span-3 md:mb-44 md:px-0">
           <div className="flex gap-3">
-            <span className="mb-4 h-fit w-fit rounded-sm border border-gray-700 px-2 py-1 text-xs">
+            <span className="mb-4 h-fit w-fit rounded-sm border border-foreground px-2 py-1 text-xs">
               {t("percentHotel.tag.1")}
             </span>
           </div>
@@ -855,17 +855,17 @@ export function WorkInnerCompact() {
           </div>
 
           <div className="flex items-center gap-2 font-normal">
-            <span className="text-sm font-semibold text-gray-200">
+            <span className="text-sm font-semibold text-tertiary">
               2024.02.01. - 2024.02.27.
             </span>
           </div>
 
           <div className="mb-0.5 flex items-center gap-2 font-normal">
-            <span className="text-sm text-gray-200">
+            <span className="text-sm text-tertiary">
               {t("percentHotel.projectScale")}
             </span>
-            <div className="h-3 w-[1px] bg-gray-200" />
-            <span className="text-sm text-gray-200">
+            <div className="h-3 w-[1px] bg-border" />
+            <span className="text-sm text-tertiary">
               {t("percentHotel.role")}
             </span>
           </div>
@@ -1067,7 +1067,7 @@ function Title({
 }
 
 function Divider() {
-  return <div className="my-5 h-[1px] w-full bg-gray-50" />;
+  return <div className="my-5 h-[1px] w-full bg-border" />;
 }
 
 function OrderedListHead({ children }: { children: React.ReactNode }) {

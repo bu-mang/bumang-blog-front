@@ -19,7 +19,7 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const Badge = ({ value }: BadgeProps) => {
   return (
-    <span className="rounded-md bg-gray-1 px-1 text-[10px] font-semibold text-gray-100 dark:bg-gray-700">
+    <span className="rounded-md bg-muted px-1 text-[10px] font-semibold text-on-muted">
       {value}
     </span>
   );
@@ -52,8 +52,8 @@ const Group = ({
     >
       <span
         className={cn(
-          "truncate text-gray-200 transition-all duration-200 hover:underline dark:text-gray-50",
-          groupSlug === currentGroupSlug && "font-bold underline",
+          "truncate text-tertiary transition-all duration-200 hover:underline",
+          groupSlug === currentGroupSlug && "font-bold text-primary underline",
         )}
       >
         {title}

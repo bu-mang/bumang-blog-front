@@ -20,7 +20,7 @@ export default function CustomNotification({
       <h3
         className={cn(
           "text-sm font-semibold",
-          isColored ? "text-white" : "text-zinc-800",
+          isColored ? "text-on-scrim" : "text-popover-foreground",
         )}
       >
         {data.title}
@@ -30,8 +30,8 @@ export default function CustomNotification({
         <button
           onClick={data?.onClick || closeToast}
           className={cn(
-            "ml-auto shrink-0 whitespace-nowrap rounded-md border px-4 py-2 text-xs text-white transition-all active:scale-[.95]",
-            isColored ? "bg-transparent" : "bg-zinc-900",
+            "ml-auto shrink-0 whitespace-nowrap rounded-md border px-4 py-2 text-xs transition-all active:scale-[.95]",
+            isColored ? "bg-transparent text-on-scrim" : "bg-primary text-primary-foreground",
           )}
         >
           {data.buttonText ?? "Try again"}

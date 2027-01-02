@@ -62,7 +62,7 @@ const LoginForm = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       {/* ID */}
-      <label htmlFor="username" className="text-sm text-gray-300">
+      <label htmlFor="username" className="text-sm text-secondary">
         {t("idLabel")}
       </label>
       <Input
@@ -78,7 +78,7 @@ const LoginForm = () => {
       />
 
       {/* PASSWORD */}
-      <label htmlFor="password" className="text-sm text-gray-300">
+      <label htmlFor="password" className="text-sm text-secondary">
         {t("passwordLabel")}
       </label>
       <Input

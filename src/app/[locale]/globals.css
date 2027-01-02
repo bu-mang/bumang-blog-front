@@ -103,7 +103,7 @@ q:after {
   }
 
   .text-shadow {
-    text-shadow: 0px 0px 24px rgba(0, 0, 0, 0.5); /* 그림자 효과 */
+    text-shadow: 0px 0px 24px hsl(var(--scrim) / 0.5); /* 그림자 효과 */
   }
 
   .card-tilt {
@@ -119,72 +119,196 @@ q:after {
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    /* 원색은 여기에서만 정의하고 컴포넌트에서는 역할을 참조한다. */
+    --palette-white: 0 0% 100%;
+    --palette-gray-50: 0 0% 98%;
+    --palette-gray-100: 240 4.8% 95.9%;
+    --palette-gray-150: 240 5.9% 90%;
+    --palette-gray-200: 240 4.9% 83.9%;
+    --palette-gray-250: 240 1.64% 76.08%;
+    --palette-gray-300: 0 0% 70.588%;
+    --palette-gray-350: 240 5% 64.9%;
+    --palette-gray-400: 240 4.81% 59.22%;
+    --palette-gray-425: 240 4% 55%;
+    --palette-gray-450: 240 4% 54%;
+    --palette-gray-475: 240 1.68% 46.67%;
+    --palette-gray-500: 240 3.8% 46.1%;
+    --palette-gray-550: 240 3.96% 39.61%;
+    --palette-gray-600: 240 1.4% 27.84%;
+    --palette-gray-700: 240 3.7% 15.9%;
+    --palette-gray-800: 240 5.9% 10%;
+    --palette-gray-825: 240 10% 10%;
+    --palette-gray-900: 240 10% 3.9%;
+    --palette-black: 0 0% 0%;
+    --palette-neutral-200: 0 0% 85.098%;
+    --palette-neutral-600: 0 0% 38.039%;
+    --palette-warm-100: 0 15.556% 91.176%;
+    --palette-red-50: 0 85.714% 97.255%;
+    --palette-red-200: 0 96.296% 89.412%;
+    --palette-red-300: 0 93.33% 81.18%;
+    --palette-red-700: 0 73.71% 41.76%;
+    --palette-red-800: 0 70% 35.294%;
+    --palette-red-900: 0 62.8% 30.6%;
+    --palette-red-950: 0 74.684% 15.49%;
+    --palette-emerald-50: 151.765 80.952% 95.882%;
+    --palette-emerald-300: 156.198 71.598% 66.863%;
+    --palette-emerald-700: 162.931 93.548% 24.314%;
+    --palette-emerald-800: 163.146 88.119% 19.804%;
+    --palette-emerald-950: 165.714 91.304% 9.02%;
+    --palette-amber-50: 48 100% 96.078%;
+    --palette-amber-200: 48 96.639% 76.667%;
+    --palette-amber-900: 21.714 77.778% 26.471%;
+    --palette-amber-950: 20.909 91.667% 14.118%;
+    --palette-yellow-400: 47.948 95.816% 53.137%;
+    --palette-sky-100: 204 93.75% 93.725%;
+    --palette-sky-200: 202.667 100% 82.353%;
+    --palette-sky-800: 200.847 89.394% 25.882%;
+    --palette-sky-950: 204 80.247% 15.882%;
+    --palette-navy-950: 222.353 32.075% 10.392%;
+    --palette-blue-100: 214.286 94.595% 92.745%;
+    --palette-blue-300: 211.698 96.364% 78.431%;
+    --palette-blue-500: 217.219 91.22% 59.804%;
+    --palette-yellow-100: 54.915 96.721% 88.039%;
+    --palette-rose-100: 355.556 100% 94.706%;
+    --palette-green-100: 140.625 84.211% 92.549%;
+    --palette-indigo-100: 226.452 100% 93.922%;
+    --palette-orange-100: 34.286 100% 91.765%;
+    --palette-purple-100: 268.696 100% 95.49%;
+    --palette-slate-100: 210 40% 96.078%;
+    --palette-coral-500: 12 76% 61%;
+    --palette-teal-600: 173 58% 39%;
+    --palette-ocean-800: 197 37% 24%;
+    --palette-gold-400: 43 74% 66%;
+    --palette-apricot-400: 27 87% 67%;
+    --palette-azure-600: 220 70% 50%;
+    --palette-jade-500: 160 60% 45%;
+    --palette-tangerine-500: 30 80% 55%;
+    --palette-violet-500: 280 65% 60%;
+    --palette-pink-500: 340 75% 55%;
+
+    /* 같은 색을 쓰더라도 배경·글자·테두리는 역할에 따라 따로 바뀐다. */
+    --foreground: var(--palette-gray-900);
+    --text-secondary: var(--palette-gray-600);
+    --muted-foreground: var(--palette-gray-500);
+    --on-muted: var(--palette-gray-550);
+    --disabled: var(--palette-gray-450);
+    --text-destructive: var(--palette-red-700);
+    --post-meta: var(--palette-gray-475);
+    --background: var(--palette-white);
+    --card: var(--palette-white);
+    --card-foreground: var(--palette-gray-900);
+    --popover: var(--palette-white);
+    --popover-foreground: var(--palette-gray-900);
+    --primary: var(--palette-gray-800);
+    --primary-foreground: var(--palette-gray-50);
+    --secondary: var(--palette-gray-100);
+    --secondary-foreground: var(--palette-gray-800);
+    --muted: var(--palette-gray-100);
+    --accent: var(--palette-gray-100);
+    --accent-foreground: var(--palette-gray-800);
+    --destructive: var(--palette-red-700);
+    --destructive-foreground: var(--palette-gray-50);
+    --border: var(--palette-gray-150);
+    --input: var(--palette-gray-150);
+    --ring: var(--palette-gray-900);
+    --success: var(--palette-emerald-50);
+    --success-foreground: var(--palette-emerald-800);
+    --success-border: var(--palette-emerald-700);
+    --warning: var(--palette-amber-50);
+    --warning-foreground: var(--palette-amber-900);
+    --error: var(--palette-red-50);
+    --error-border: var(--palette-red-200);
+    --highlight: var(--palette-yellow-400);
+    --ready: var(--palette-sky-100);
+    --ready-foreground: var(--palette-sky-800);
+    --draft-foreground: var(--palette-neutral-600);
+    --scrim: var(--palette-black);
+    --on-scrim: var(--palette-white);
+    --on-scrim-muted: var(--palette-gray-200);
+    --badge-overlay: var(--palette-navy-950);
+    --badge-draft: var(--palette-neutral-200);
+    --badge-ready: var(--palette-sky-200);
+    --wordmark: var(--palette-black);
+    --cursor: var(--palette-blue-500);
+    --cursor-ring: var(--palette-blue-300);
+    --grid-guide: var(--palette-blue-100);
+    --grid-column: var(--palette-blue-300);
+    --illustration-start: var(--palette-red-700);
+    --illustration-end: var(--palette-red-900);
+    --tag-foreground: var(--palette-gray-800);
+    --tag-interface: var(--palette-blue-100);
+    --tag-styling: var(--palette-yellow-100);
+    --tag-state: var(--palette-rose-100);
+    --tag-data: var(--palette-green-100);
+    --tag-network: var(--palette-indigo-100);
+    --tag-tools: var(--palette-slate-100);
+    --tag-server: var(--palette-orange-100);
+    --tag-testing: var(--palette-purple-100);
+    --chart-1: var(--palette-coral-500);
+    --chart-2: var(--palette-teal-600);
+    --chart-3: var(--palette-ocean-800);
+    --chart-4: var(--palette-gold-400);
+    --chart-5: var(--palette-apricot-400);
     --radius: 0.5rem;
   }
+
   .dark {
-    /* --background: 240 10% 3.9%; */
-    --background: 240 10% 10%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --foreground: var(--palette-gray-50);
+    --text-secondary: var(--palette-gray-250);
+    --muted-foreground: var(--palette-gray-350);
+    --on-muted: var(--palette-gray-350);
+    --disabled: var(--palette-gray-425);
+    --text-destructive: var(--palette-red-300);
+    --post-meta: var(--palette-gray-400);
+    --background: var(--palette-gray-825);
+    --card: var(--palette-gray-900);
+    --card-foreground: var(--palette-gray-50);
+    --popover: var(--palette-gray-900);
+    --popover-foreground: var(--palette-gray-50);
+    --primary: var(--palette-gray-50);
+    --primary-foreground: var(--palette-gray-800);
+    --secondary: var(--palette-gray-700);
+    --secondary-foreground: var(--palette-gray-50);
+    --muted: var(--palette-gray-700);
+    --accent: var(--palette-gray-700);
+    --accent-foreground: var(--palette-gray-50);
+    --destructive: var(--palette-red-900);
+    --destructive-foreground: var(--palette-gray-50);
+    --border: var(--palette-gray-700);
+    --input: var(--palette-gray-700);
+    --ring: var(--palette-gray-200);
+    --success: var(--palette-emerald-950);
+    --success-foreground: var(--palette-emerald-300);
+    --success-border: var(--palette-emerald-300);
+    --warning: var(--palette-amber-950);
+    --warning-foreground: var(--palette-amber-200);
+    --error: var(--palette-red-950);
+    --error-border: var(--palette-red-800);
+    --ready: var(--palette-sky-950);
+    --ready-foreground: var(--palette-sky-200);
+    --draft-foreground: var(--palette-gray-300);
+    --wordmark: var(--palette-warm-100);
+    --chart-1: var(--palette-azure-600);
+    --chart-2: var(--palette-jade-500);
+    --chart-3: var(--palette-tangerine-500);
+    --chart-4: var(--palette-violet-500);
+    --chart-5: var(--palette-pink-500);
   }
 
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-primary;
+    --toastify-color-light: hsl(var(--popover));
+    --toastify-text-color-light: hsl(var(--popover-foreground));
     transition:
       background-color 0.3s ease,
       color 0.3s ease;
   }
 
   .tiptap p.is-editor-empty:first-child::before {
-    color: #adb5bd;
+    color: hsl(var(--muted-foreground));
     content: attr(data-placeholder);
     float: left;
     height: 0;
@@ -238,7 +362,7 @@ q:after {
      권한 없는 독자의 읽기뷰에서만 진짜 블러(더미 텍스트). 권한 있는 독자는 서버가 스타일을
      제거해 내려주므로 .masked-inline 자체가 없음. */
   .masked-inline {
-    background: rgba(250, 204, 21, 0.2);
+    background: hsl(var(--highlight) / 0.2);
     border-radius: 2px;
     padding: 0 1px;
     box-decoration-break: clone;
@@ -251,7 +375,6 @@ q:after {
     filter: blur(4px);
     user-select: none;
   }
-
 }
 
 /* 다크테마에서 BlockNote 본문 뒤에 깔리는 mantine 기본 패널 배경 제거.

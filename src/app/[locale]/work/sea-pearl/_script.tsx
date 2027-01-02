@@ -1,7 +1,7 @@
-import type { WorkDetailConfig } from "@/types/work";
+import type { WorkDetailConfig, WorkDetailContent } from "@/types/work";
 import bannerImage from "@/assets/works/compressed/seaPearl.webp";
 
-const SEA_PEARL_KO = {
+const SEA_PEARL_KO: WorkDetailContent = {
   backToList: "목록으로 돌아가기",
   left: {
     badge: ["텔레그램 미니앱", "탭게임"],
@@ -18,13 +18,13 @@ const SEA_PEARL_KO = {
       techStack: {
         label: "테크스택",
         value: [
-          { label: "React", colorClass: "bg-blue-100" },
-          { label: "Vite", colorClass: "bg-yellow-100" },
-          { label: "Zustand", colorClass: "bg-rose-100" },
-          { label: "Telegram API", colorClass: "bg-neutral-100" },
-          { label: "Tailwind", colorClass: "bg-blue-50" },
-          { label: "React-Virtuoso", colorClass: "bg-emerald-100" },
-          { label: "Suspensive", colorClass: "bg-slate-100" },
+          { label: "React", category: "interface" },
+          { label: "Vite", category: "tools" },
+          { label: "Zustand", category: "state" },
+          { label: "Telegram API", category: "network" },
+          { label: "Tailwind", category: "styling" },
+          { label: "React-Virtuoso", category: "interface" },
+          { label: "Suspensive", category: "state" },
         ],
       },
       team: {
@@ -54,7 +54,7 @@ const SEA_PEARL_KO = {
   },
 };
 
-const SEA_PEARL_EN = {
+const SEA_PEARL_EN: WorkDetailContent = {
   backToList: "Back to List",
   left: {
     badge: ["Telegram Mini App", "Tap Game"],
@@ -71,13 +71,13 @@ const SEA_PEARL_EN = {
       techStack: {
         label: "Tech Stack",
         value: [
-          { label: "React", colorClass: "bg-blue-100" },
-          { label: "Vite", colorClass: "bg-yellow-100" },
-          { label: "Zustand", colorClass: "bg-rose-100" },
-          { label: "Telegram API", colorClass: "bg-neutral-100" },
-          { label: "Tailwind", colorClass: "bg-blue-50" },
-          { label: "React-Virtuoso", colorClass: "" },
-          { label: "Suspensive", colorClass: "bg-slate-100" },
+          { label: "React", category: "interface" },
+          { label: "Vite", category: "tools" },
+          { label: "Zustand", category: "state" },
+          { label: "Telegram API", category: "network" },
+          { label: "Tailwind", category: "styling" },
+          { label: "React-Virtuoso", category: "interface" },
+          { label: "Suspensive", category: "state" },
         ],
       },
       team: {

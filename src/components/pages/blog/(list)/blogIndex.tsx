@@ -139,7 +139,7 @@ const BlogIndex = ({ articleRef, visibilityClass }: BlogIndexProps) => {
       {/* Top gradient fade - fixed to parent, won't scroll */}
       <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 h-14 bg-gradient-to-b from-background to-transparent" />
 
-      <div className="absolute left-0 top-0 h-full w-[2px] bg-gray-50" />
+      <div className="absolute left-0 top-0 h-full w-[2px] bg-border" />
 
       {/* Scrollable content */}
       <div
@@ -152,8 +152,8 @@ const BlogIndex = ({ articleRef, visibilityClass }: BlogIndexProps) => {
               key={heading.id}
               data-heading-id={heading.id}
               className={cn(
-                "flex justify-start text-start text-sm text-gray-200 transition-all hover:text-gray-700 hover:underline",
-                activeId === heading.id ? "text-foreground" : "text-gray-400",
+                "flex justify-start text-start text-sm transition-all hover:text-primary hover:underline",
+                activeId === heading.id ? "text-primary" : "text-tertiary",
               )}
               style={{
                 paddingLeft: heading.level * 10,

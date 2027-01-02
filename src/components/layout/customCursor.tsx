@@ -160,7 +160,7 @@ export default function CustomCursor({
           backgroundRepeat: "no-repeat",
         }}
         className={`pointer-events-none fixed z-50 rounded-full ${
-          cursorSpec.imageUrl ? "" : "bg-blue-500"
+          cursorSpec.imageUrl ? "" : "bg-cursor"
         }`}
       />
 
@@ -179,7 +179,7 @@ export default function CustomCursor({
             cursor: followerSpec.imageUrl ? "none" : "auto",
           }}
           className={`pointer-events-none fixed z-40 rounded-full opacity-50 ${
-            followerSpec.imageUrl ? "" : "border-2 border-blue-300"
+            followerSpec.imageUrl ? "" : "border-2 border-cursor-ring"
           }`}
         />
       )}

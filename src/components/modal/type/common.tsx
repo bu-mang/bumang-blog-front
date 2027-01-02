@@ -167,7 +167,7 @@ export default function CommonModal({
           {hasXIcon && (
             <ButtonBase
               onClick={() => handleUnmountAnimation(handleDismiss)}
-              className="absolute right-0 rounded-md p-1 transition-all hover:bg-gray-50/10"
+              className="absolute right-0 rounded-md p-1 transition-all hover:bg-accent"
             >
               <IoClose size={24} />
             </ButtonBase>

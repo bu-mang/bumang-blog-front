@@ -25,8 +25,8 @@ export default function FooterBackgroundSelect({
   return (
     <ButtonBase
       className={cn(
-        "h-2 w-2 rounded-full bg-gray-5 transition hover:bg-gray-300",
-        target[0] === selectedIndex && "border border-white bg-black",
+        "h-2 w-2 rounded-full bg-foreground/50 transition hover:bg-foreground/75",
+        target[0] === selectedIndex && "border border-background bg-foreground",
       )}
       onMouseEnter={() => onChangeIndicator(target[0])}
       onMouseLeave={() => onChangeIndicator(null)}

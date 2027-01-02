@@ -1,7 +1,7 @@
 import React, { SVGProps } from "react";
 
 const Bumang = ({
-  color = "black",
+  color = "currentColor",
   ...props
 }: SVGProps<SVGSVGElement> & { color: string }) => {
   return (

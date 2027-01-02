@@ -110,7 +110,7 @@ export default function RevisionStyleReport({
                   <tr className="border-t" key={label}>
                     <th
                       scope="row"
-                      className="py-1 pr-2 font-normal text-muted-foreground"
+                      className="py-1 pr-2 font-normal text-tertiary"
                     >
                       {label}
                     </th>
@@ -123,7 +123,7 @@ export default function RevisionStyleReport({
                 ))}
               </tbody>
             </table>
-            <p className="text-xs leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-tertiary">
               {ko
                 ? "빈 줄 사이를 한 묶음으로 읽고 15자 이하 문장이 연달아 나오면 한 구간으로 세요. 한국어 표현은 항목별로 자주 나온 세 개까지 표시해요."
                 : "A blank line separates groups. Two or more consecutive sentences of ≤15 characters count as one run. Phrase counts use Korean patterns and show the top three."}
@@ -137,7 +137,7 @@ export default function RevisionStyleReport({
                     className="max-h-28 overflow-y-auto [overflow-wrap:anywhere]"
                   >
                     <span className="mr-2 font-medium">{label}</span>
-                    <span className="text-muted-foreground">
+                    <span className="text-tertiary">
                       {items.join(", ")}
                     </span>
                   </div>
@@ -149,7 +149,7 @@ export default function RevisionStyleReport({
                     : "Code content, language or order changed."}
                 </p>
               )}
-              <p className="text-muted-foreground">
+              <p className="text-tertiary">
                 {ko
                   ? "표와 본문에서 한쪽에만 나온 표기를 찾아요. 같은 숫자도 조건과 단위가 맞는지는 원문에서 확인하세요."
                   : "Only tokens unique to one draft are shown. Check units and conditions in the text."}

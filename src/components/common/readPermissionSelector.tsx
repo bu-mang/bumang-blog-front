@@ -43,7 +43,7 @@ export default function ReadPermissionSelector({
           >
             {label}
             {hint && (
-              <span className="text-xs font-medium text-amber-800 dark:text-amber-300">
+              <span className="text-xs font-medium text-warning-foreground">
                 {hint}
               </span>
             )}
@@ -63,7 +63,7 @@ export default function ReadPermissionSelector({
               />
               <span
                 className={cn(
-                  "flex h-full min-h-9 cursor-pointer items-center justify-center rounded-lg px-0.5 text-center text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-foreground peer-checked:bg-background peer-checked:font-semibold peer-checked:text-foreground peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-disabled:peer-checked:opacity-100",
+                  "flex h-full min-h-9 cursor-pointer items-center justify-center rounded-lg px-0.5 text-center text-xs font-medium leading-tight text-on-muted transition-colors hover:text-primary peer-checked:bg-background peer-checked:font-semibold peer-checked:text-primary peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:cursor-not-allowed peer-disabled:text-disabled peer-disabled:peer-checked:text-primary",
                   !reader && "sm:text-[13px]",
                 )}
               >

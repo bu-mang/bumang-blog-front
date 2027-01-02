@@ -151,11 +151,11 @@ function DraftRow({
             </span>
           )}
           {pendingSync && (
-            <span className="font-medium text-amber-800 dark:text-amber-300">
+            <span className="font-medium text-warning-foreground">
               {ko ? "동기화 대기" : "Sync pending"}
             </span>
           )}
-          <span className="text-muted-foreground">
+          <span className="text-on-muted">
             {postId === null
               ? ko
                 ? "새 글"
@@ -172,7 +172,7 @@ function DraftRow({
           />
           {title}
         </h3>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-xs text-on-muted">
           {ko ? "수정 " : "Edited "}
           {formatTime(updatedAt, ko)}
         </p>
@@ -228,7 +228,7 @@ function ListMessage({
   return (
     <div
       role="status"
-      className="flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-muted-foreground"
+      className="flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-on-muted"
     >
       {result === "loading" ? (
         <>
@@ -306,7 +306,7 @@ function ServerList({ drafts, query, disabled, run }: PanelProps) {
           >
             {filters[key]}
             {Array.isArray(result) && (
-              <span className="tabular-nums text-muted-foreground">
+              <span className="tabular-nums text-on-muted">
                 {rows.filter((row) => matchesFilter(row, key)).length}
               </span>
             )}
@@ -409,7 +409,7 @@ function ServerList({ drafts, query, disabled, run }: PanelProps) {
                     disabled={
                       disabled || (current && drafts.saveStatus === "conflict")
                     }
-                    className="text-muted-foreground hover:text-red-700 dark:hover:text-red-400"
+                    className="text-on-muted hover:text-destructive"
                     aria-label={remove + " · " + title}
                   >
                     <Trash2 aria-hidden />
@@ -485,27 +485,27 @@ function SyncStatus({ drafts, run, disabled }: Omit<PanelProps, "query">) {
           <dt className="flex items-center gap-2 font-medium">
             <Monitor className="size-4" aria-hidden />
             {ko ? "이 기기" : "This device"}
-            <span className="text-xs font-normal text-muted-foreground">
+            <span className="text-xs font-normal text-on-muted">
               {ko ? "입력을 멈춘 뒤 3초" : "After 3 seconds idle"}
             </span>
           </dt>
-          <dd className="ml-6 mt-1 text-xs text-muted-foreground">{local}</dd>
+          <dd className="ml-6 mt-1 text-xs text-on-muted">{local}</dd>
         </div>
         <div>
           <dt className="flex items-center gap-2 font-medium">
             <Cloud className="size-4" aria-hidden />
             {ko ? "서버" : "Server"}
-            <span className="text-xs font-normal text-muted-foreground">
+            <span className="text-xs font-normal text-on-muted">
               {ko ? "5분마다" : "Every 5 minutes"}
             </span>
           </dt>
-          <dd className="ml-6 mt-1 text-xs text-muted-foreground">{server}</dd>
+          <dd className="ml-6 mt-1 text-xs text-on-muted">{server}</dd>
         </div>
       </dl>
       {drafts.error && (
         <p
           role="alert"
-          className="mt-3 break-words text-sm text-red-700 dark:text-red-400"
+          className="mt-3 break-words text-sm text-destructive"
         >
           {drafts.error}
         </p>
@@ -559,7 +559,7 @@ export default function DraftController() {
       {failed && !drafts.error && (
         <p
           role="alert"
-          className="mx-4 mb-3 text-sm text-red-700 dark:text-red-400 sm:mx-6"
+          className="mx-4 mb-3 text-sm text-destructive sm:mx-6"
         >
           {ko
             ? "작업을 완료하지 못했어요. 원고를 확인하고 다시 시도해 주세요."
@@ -583,7 +583,7 @@ export default function DraftController() {
         <div className="relative w-full">
           <Search
             aria-hidden
-            className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"
+            className="pointer-events-none absolute left-3 top-2.5 size-4 text-on-muted"
           />
           <Input
             type="search"
@@ -656,7 +656,7 @@ export function Checkpoints() {
           <h3 className="text-base font-semibold">
             {ko ? "지금 상태 남기기" : "Save this version"}
           </h3>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-sm leading-relaxed text-on-muted">
             {ko
               ? "큰 수정을 시작하기 전에 현재 원고를 보관하세요. 이후 자동저장이 이 체크포인트를 덮어쓰지 않아요."
               : "Save a snapshot before making changes. Autosave keeps these checkpoints intact."}
@@ -690,8 +690,8 @@ export function Checkpoints() {
             className={cn(
               "text-sm",
               failed
-                ? "text-red-700 dark:text-red-400"
-                : "text-emerald-700 dark:text-emerald-400",
+                ? "text-destructive"
+                : "text-success-foreground",
             )}
           >
             {message}
@@ -734,7 +734,7 @@ export function Checkpoints() {
                 >
                   <div className="min-w-0 flex-[1_1_12rem]">
                     <p className="break-words text-sm font-semibold">{name}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{time}</p>
+                    <p className="mt-1 text-xs text-on-muted">{time}</p>
                   </div>
                   <Confirm
                     title={

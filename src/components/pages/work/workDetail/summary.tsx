@@ -26,7 +26,7 @@ const SummaryBlock = ({ icon, title, children }: SummaryPartsProps) => {
   return (
     <div key={title} className="mb-4 grid grid-cols-6">
       <div className="col-span-2">
-        <div className="flex items-center gap-2 text-gray-300">
+        <div className="flex items-center gap-2 text-tertiary">
           {icon}
           <span>{title}</span>
         </div>
@@ -60,8 +60,8 @@ const SummaryHint = ({
   let passwordHidden = "*".repeat(password.length);
 
   return (
-    <div className="mt-5 flex flex-col rounded-lg bg-gray-5 px-4 py-2 text-gray-400">
-      <div className="col-span-4 mb-1 border-b border-gray-300 pb-1 text-xs">
+    <div className="mt-5 flex flex-col rounded-lg bg-muted px-4 py-2 text-on-muted">
+      <div className="col-span-4 mb-1 border-b border-foreground/20 pb-1 text-xs">
         {title}
       </div>
       <div className="grid grid-cols-2">

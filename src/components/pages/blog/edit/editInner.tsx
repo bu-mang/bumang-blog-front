@@ -14,6 +14,7 @@ import "@blocknote/mantine/style.css";
 import { toast } from "react-toastify";
 import { isAxiosError } from "axios";
 import { useTheme } from "next-themes";
+import articleStyles from "@/components/editor/articleTypography.module.css";
 import {
   blogBlockNoteSchema,
   BlogPartialBlock,
@@ -696,7 +697,7 @@ function Editor({
                 revision.editVersion === original?.editVersion && (
                   <p
                     role="status"
-                    className="mb-3 text-sm text-muted-foreground"
+                    className="mb-3 text-sm text-tertiary"
                   >
                     {locale === "ko"
                       ? "저장한 개정 원고를 불러왔어요. 수정 저장 전까지는 기존 글이 유지돼요."
@@ -715,7 +716,7 @@ function Editor({
               {/* INPUT */}
               <textarea
                 ref={titleRef}
-                className="flex h-auto min-h-20 w-full resize-none flex-wrap overflow-hidden rounded-md border-none bg-transparent px-2 py-4 text-5xl font-semibold leading-normal outline-none transition-colors placeholder:text-gray-100 hover:bg-gray-1 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-gray-800"
+                className="flex h-auto min-h-20 w-full resize-none flex-wrap overflow-hidden rounded-md border-none bg-transparent px-2 py-4 text-5xl font-semibold leading-normal outline-none transition-colors placeholder:text-tertiary hover:bg-muted hover:placeholder:text-on-muted disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder={t("titlePlaceHolder")}
                 tabIndex={1}
                 value={title}
@@ -726,7 +727,7 @@ function Editor({
               {/* DIVIDER */}
               <Divider
                 direction="horizontal"
-                className={"w-full bg-gray-5 px-14"}
+                className={"w-full bg-muted px-14"}
               />
 
               {/* BLOCKNOTE EDITOR */}
@@ -735,6 +736,7 @@ function Editor({
                   모바일에선 col-span-full이라 여백이 부족하므로 lg부터만 적용. */}
               <div className="lg:-mx-[46px]">
                 <BlockNoteView
+                  className={articleStyles.body}
                   editor={editor}
                   theme={resolvedTheme === "dark" ? "dark" : "light"}
                   editable={true}

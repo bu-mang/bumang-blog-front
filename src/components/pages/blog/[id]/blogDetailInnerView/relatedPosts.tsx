@@ -34,7 +34,7 @@ function RelatedAndAdjacentPostFallback({ isError }: { isError?: boolean }) {
       <div className="col-span-full mt-16 rounded-xl p-9">
         <div className="flex justify-between">
           {/* 이전 */}
-          <div className="group flex flex-col gap-1 font-medium text-gray-400 hover:text-gray-700">
+          <div className="group flex flex-col gap-1 font-medium text-secondary hover:text-primary">
             <div className="flex items-center gap-1.5">
               <Skeleton className="h-6 w-6" />
               <Skeleton className="h-6 w-40" />
@@ -44,7 +44,7 @@ function RelatedAndAdjacentPostFallback({ isError }: { isError?: boolean }) {
           </div>
 
           {/* 이후 */}
-          <div className="group flex flex-col items-end gap-1 text-gray-400 hover:text-gray-900">
+          <div className="group flex flex-col items-end gap-1 text-secondary hover:text-primary">
             <div className="flex items-center gap-1.5">
               <Skeleton className="h-6 w-40" />
               <Skeleton className="h-6 w-6" />
@@ -57,7 +57,7 @@ function RelatedAndAdjacentPostFallback({ isError }: { isError?: boolean }) {
 
       {/* 이 카테고리의 다른 글 */}
       <div className="col-span-full grid grid-cols-9 gap-x-[1.5vw]">
-        <div className="col-span-9 flex justify-center gap-2 pb-8 text-2xl font-semibold text-gray-900">
+        <div className="col-span-9 flex justify-center gap-2 pb-8 text-2xl font-semibold text-primary">
           <Skeleton className="h-10 w-56" />
         </div>
 
@@ -93,7 +93,7 @@ function RelatedAndAdjacentPostInner({ id }: RelatedPostInnerProps) {
         {adjacentPosts.next ? (
           <Link
             href={PATHNAME.BLOG + `/${adjacentPosts.next.id}`}
-            className="group col-start-1 col-end-2 flex flex-col gap-1 text-gray-400 hover:text-gray-900"
+            className="group col-start-1 col-end-2 flex flex-col gap-1 text-secondary hover:text-primary"
           >
             <div className="flex items-center gap-1.5">
               <ArrowLeft size={18} />
@@ -116,7 +116,7 @@ function RelatedAndAdjacentPostInner({ id }: RelatedPostInnerProps) {
         {adjacentPosts.previous && (
           <Link
             href={PATHNAME.BLOG + `/${adjacentPosts.previous.id}`}
-            className="group col-start-2 col-end-3 flex flex-col items-end gap-1 font-medium text-gray-400 hover:text-gray-700"
+            className="group col-start-2 col-end-3 flex flex-col items-end gap-1 font-medium text-secondary hover:text-primary"
           >
             <div className="flex items-center gap-1.5">
               <span className="text-sm font-semibold">{t("prevPost")}</span>
@@ -136,7 +136,7 @@ function RelatedAndAdjacentPostInner({ id }: RelatedPostInnerProps) {
 
       {/* 연관 포스트 */}
       <div className="col-span-full grid grid-cols-9 gap-x-[1.5vw] gap-y-6 bg-background">
-        <div className="col-span-9 flex justify-center gap-2 text-2xl font-semibold text-foreground">
+        <div className="col-span-9 flex justify-center gap-2 text-2xl font-semibold text-primary">
           <span>{t("relatedPost")}</span>
         </div>
 
@@ -154,7 +154,7 @@ function RelatedAndAdjacentPostInner({ id }: RelatedPostInnerProps) {
         ) : (
           <div
             className={
-              "col-span-9 mb-5 flex h-80 flex-col items-center justify-center py-10 text-gray-200"
+              "col-span-9 mb-5 flex h-80 flex-col items-center justify-center py-10 text-tertiary"
             }
           >
             <LuCircleAlert size={24} className="mb-1" />

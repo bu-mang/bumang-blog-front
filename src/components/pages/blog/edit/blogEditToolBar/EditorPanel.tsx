@@ -74,14 +74,14 @@ export function EditorPanel() {
       >
         <DraftIcon
           aria-hidden
-          className={cn(problem && "text-red-700 dark:text-red-400")}
+          className={cn(problem && "text-destructive")}
         />
         {labels.drafts}
         <span
           role="status"
           className={cn(
-            "text-xs text-muted-foreground max-2xl:sr-only",
-            problem && "text-red-700 dark:text-red-400",
+            "text-xs text-tertiary max-2xl:sr-only",
+            problem && "text-destructive",
           )}
         >
           {save}
@@ -111,10 +111,10 @@ export function EditorPanel() {
       </Button>
 
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/35 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0" />
         <Dialog.Content
           id={id}
-          className="fixed inset-y-0 right-0 z-50 flex h-dvh w-full min-w-0 flex-col border-l bg-background pt-[env(safe-area-inset-top)] text-foreground shadow-2xl outline-none motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-right sm:max-w-[min(46rem,92vw)]"
+          className="fixed inset-y-0 right-0 z-50 flex h-dvh w-full min-w-0 flex-col border-l bg-background pt-[env(safe-area-inset-top)] text-primary shadow-2xl outline-none motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-right sm:max-w-[min(46rem,92vw)]"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             currentTab.current?.focus();
@@ -166,7 +166,7 @@ export function EditorPanel() {
                   value={section}
                   disabled={drafts.busy}
                   ref={tab === section ? currentTab : undefined}
-                  className="relative -mb-px min-h-11 flex-1 whitespace-nowrap border-b-2 border-transparent px-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-offset-[-4px] data-[state=active]:border-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground sm:flex-none sm:px-3 sm:text-sm"
+                  className="relative -mb-px min-h-11 flex-1 whitespace-nowrap border-b-2 border-transparent px-1 text-xs font-medium text-tertiary hover:text-primary focus-visible:outline-offset-[-4px] data-[state=active]:border-foreground data-[state=active]:font-semibold data-[state=active]:text-primary sm:flex-none sm:px-3 sm:text-sm"
                 >
                   {labels[section]}
                 </Tabs.Trigger>

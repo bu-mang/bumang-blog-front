@@ -56,7 +56,7 @@ export function PostVisibilityField({
         <h3 className="text-base font-bold">{t("presetsLabel")}</h3>
         <span
           role="status"
-          className="ml-auto text-xs font-semibold text-emerald-800 dark:text-emerald-300"
+          className="ml-auto text-xs font-semibold text-success-foreground"
         >
           {current === "custom"
             ? t("custom")
@@ -92,14 +92,14 @@ export function PostVisibilityField({
               className={cn(
                 "flex min-h-20 min-w-0 flex-col gap-1 rounded-xl border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
                 active
-                  ? "border-emerald-700 bg-emerald-50 ring-1 ring-inset ring-emerald-700 disabled:opacity-100 dark:border-emerald-400 dark:bg-emerald-900/40 dark:ring-emerald-400"
+                  ? "border-success-border bg-success ring-1 ring-inset ring-success-border disabled:opacity-100"
                   : "enabled:hover:bg-muted",
               )}
             >
               <span className="text-sm font-semibold">
                 {t(`presets.${preset}`)}
               </span>
-              <span className="text-xs leading-relaxed text-muted-foreground">
+              <span className="text-xs leading-relaxed text-on-muted">
                 {t(`summary.${preset}`)}
               </span>
             </button>
@@ -111,16 +111,16 @@ export function PostVisibilityField({
         <button
           type="button"
           onClick={showReader}
-          className="min-h-9 rounded-md text-xs font-semibold text-emerald-800 focus-visible:ring-2 focus-visible:ring-ring dark:text-emerald-300"
+          className="min-h-9 rounded-md text-xs font-semibold text-success-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("jump")} ↓
         </button>
       </div>
-      <p className="mt-1.5 text-[13px] leading-5 text-muted-foreground">
+      <p className="mt-1.5 text-[13px] leading-5 text-tertiary">
         {t("help")}
       </p>
       {(userRole === "guest" || userRole === "member") && (
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+        <p className="mt-1 text-xs leading-5 text-tertiary">
           {t(`limits.${userRole}`)}
         </p>
       )}
@@ -144,13 +144,13 @@ export function PostVisibilityField({
           />
         ))}
       </fieldset>
-      <p className="mt-3 text-xs leading-5 text-muted-foreground">
+      <p className="mt-3 text-xs leading-5 text-tertiary">
         {t("listedHelp")}
       </p>
       {limited.length > 0 && (
         <p
           role="status"
-          className="mt-2 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+          className="mt-2 rounded-lg bg-warning p-3 text-xs leading-relaxed text-warning-foreground"
         >
           {t("limited", { level: minimum, count: limited.length })}
         </p>

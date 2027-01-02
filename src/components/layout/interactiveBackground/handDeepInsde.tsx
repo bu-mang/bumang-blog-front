@@ -471,7 +471,7 @@ export default function HandDeepInside() {
         }}
       >
         {/* 표면 배경 */}
-        <div className="absolute left-0 top-0 h-screen w-screen bg-gradient-to-tl from-red-700 to-red-900 will-change-transform" />
+        <div className="absolute left-0 top-0 h-screen w-screen bg-gradient-to-tl from-illustration-start to-illustration-end will-change-transform" />
 
         {/* 표면 콘텐츠 */}
         <div className="ANIM_CONTAINER absolute left-0 top-0 z-10 flex h-screen w-screen justify-center">
@@ -491,7 +491,6 @@ export default function HandDeepInside() {
             />
             손과 캐릭터 (손목 제외)
             <div className="ANIM_HAND absolute right-[300px] top-0 h-[894px] w-[1003px] will-change-transform">
-              {/* <div className="absolute left-0 top-0 h-1/4 w-full bg-blue-500" /> */}
               <Image
                 src={Hand}
                 alt="Hand"

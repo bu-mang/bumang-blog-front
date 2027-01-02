@@ -37,7 +37,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>(
       <div
         ref={ref}
         className={cn(
-          "fixed inset-0 z-[1000] flex items-center justify-center bg-[#000]/70 transition-opacity",
+          "fixed inset-0 z-[1000] flex items-center justify-center bg-scrim/70 transition-opacity",
           className,
         )}
         onClick={handleClick}
@@ -62,7 +62,7 @@ function ContainerInner(
     <section
       ref={ref}
       className={cn(
-        "mx-5 min-w-[350px] rounded-3xl bg-background px-6 py-6 text-foreground shadow-2xl",
+        "mx-5 min-w-[350px] rounded-3xl bg-background px-6 py-6 text-primary shadow-2xl",
         className,
       )}
       onClick={(e) => {

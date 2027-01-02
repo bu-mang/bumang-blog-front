@@ -2,11 +2,7 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 
-import resolveConfig from "tailwindcss/resolveConfig";
-import tailwindConfig from "../../tailwind.config";
-
-const fullConfig = resolveConfig(tailwindConfig);
-const gray = fullConfig.theme.colors.gray as Record<string, string>;
+const headerBorder = "hsl(var(--border))";
 
 interface HeaderState {
   animState: "ANIM" | "MIN" | "MAX";
@@ -26,9 +22,9 @@ interface HeaderAction {
 export const useHeaderStore = create<HeaderState & HeaderAction>()(
   immer((set) => ({
     animState: "ANIM",
-    borderBottom: gray?.["10"],
+    borderBottom: headerBorder,
     backgroundColor: "bg-transparent",
-    letterColor: "black",
+    letterColor: "hsl(var(--wordmark))",
 
     setLetterColor: (letterColor: string) => {
       set((state) => {
@@ -43,7 +39,7 @@ export const useHeaderStore = create<HeaderState & HeaderAction>()(
     },
     setDefaultSetting: () => {
       set((state) => {
-        state.borderBottom = gray?.["10"];
+        state.borderBottom = headerBorder;
         state.backgroundColor = "bg-background";
       });
     },

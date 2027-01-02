@@ -20,7 +20,7 @@ export default async function StayPage({
 }) {
   const user = await getCamfitUser();
   const notice = NOTICE[searchParams.login ?? ""];
-  const button = "rounded-md border border-gray-900 px-4 py-2 text-sm";
+  const button = "rounded-md border border-foreground px-4 py-2 text-sm";
   return (
     <main className="mx-[6vw] pb-24 pt-[22vw] md:pt-[18vw] lg:pt-[14vw]">
       <div className="flex flex-wrap items-center justify-between gap-4">

@@ -1,4 +1,5 @@
 "use client";
+import { typography } from "@/components/ui/typography";
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -35,7 +36,7 @@ function Forbidden() {
   return (
     <div className="mx-auto max-w-5xl px-6 pt-32 text-center">
       <h1 className="mb-3 text-2xl font-semibold">403</h1>
-      <p className="text-gray-500">HOST만 접근할 수 있는 페이지입니다.</p>
+      <p className="text-secondary">HOST만 접근할 수 있는 페이지입니다.</p>
     </div>
   );
 }
@@ -45,16 +46,16 @@ function HostView() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+      <h1 className={typography.adminTitle}>
         감사 로그
       </h1>
-      <p className="mb-8 mt-2 text-sm leading-6 text-muted-foreground">
+      <p className="mb-8 mt-2 text-sm leading-6 text-tertiary">
         위치는 IP 기반 추정이라 대략적입니다. 엣지는 요청을 받은 Cloudflare
         거점(ICN=서울, LAX=로스앤젤레스 등)입니다.
       </p>
 
       {/* TABS */}
-      <div className="mb-4 flex gap-1 border-b border-gray-100 dark:border-gray-800">
+      <div className="mb-4 flex gap-1 border-b border-border">
         <TabButton active={tab === "login"} onClick={() => setTab("login")}>
           로그인 시도
         </TabButton>
@@ -84,8 +85,8 @@ function TabButton({
       className={cn(
         "-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors",
         active
-          ? "border-gray-900 text-gray-900 dark:border-gray-100 dark:text-gray-100"
-          : "border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-300",
+          ? "border-foreground text-primary"
+          : "border-transparent text-tertiary hover:text-primary",
       )}
     >
       {children}
@@ -110,7 +111,7 @@ function LoginAttemptsPanel() {
 
   return (
     <>
-      <p className="mb-3 text-sm text-gray-400">
+      <p className="mb-3 text-sm text-tertiary">
         로그인 시도(성공·실패)를 최근 1,000건까지 기록합니다.
       </p>
       <Panel
@@ -155,7 +156,7 @@ const FAILURE_LABEL: Record<string, string> = {
 function AttemptRow({ row }: { row: LoginAttempt }) {
   return (
     <TableRow>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {formatWhen(row.createdAt)}
       </TableCell>
       <TableCell>
@@ -169,16 +170,16 @@ function AttemptRow({ row }: { row: LoginAttempt }) {
       <TableCell className="whitespace-nowrap">
         {formatLocation(row.country, row.region, row.city)}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {row.colo ?? "—"}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {row.ip ?? "—"}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {row.userAgent ?? "—"}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {row.failureReason
           ? (FAILURE_LABEL[row.failureReason] ?? row.failureReason)
           : "—"}
@@ -204,7 +205,7 @@ function ContentViewsPanel() {
 
   return (
     <>
-      <p className="mb-3 text-sm text-gray-400">
+      <p className="mb-3 text-sm text-tertiary">
         글 상세 조회를 기록합니다. 익명 방문자는 IP로 구분하며, 같은 IP가 같은
         글을 10분 안에 다시 열면 한 줄로 접힙니다. 크롤러는 제외. 보존 기간은
         730일(최대 300만 건).
@@ -253,7 +254,7 @@ function AnonymousUser({ ip }: { ip: string | null }) {
   return (
     <>
       익명
-      {ip && <span className="ml-1 text-gray-400">({ip})</span>}
+      {ip && <span className="ml-1 text-on-muted">({ip})</span>}
     </>
   );
 }
@@ -264,7 +265,7 @@ function ContentViewRow({ row }: { row: ContentView }) {
 
   return (
     <TableRow>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {formatWhen(row.createdAt)}
       </TableCell>
       <TableCell>
@@ -283,25 +284,25 @@ function ContentViewRow({ row }: { row: ContentView }) {
           ))}
       </TableCell>
       <TableCell className="whitespace-nowrap">{postLabel}</TableCell>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {row.maskedBlockCount > 0 ? `${row.maskedBlockCount}개` : "—"}
       </TableCell>
       <TableCell className="whitespace-nowrap">
         {formatLocation(row.country, row.region, row.city)}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {row.colo ?? "—"}
       </TableCell>
       <TableCell
-        className="max-w-64 truncate whitespace-nowrap text-gray-500"
+        className="max-w-64 truncate whitespace-nowrap text-secondary"
         title={row.referer ?? undefined}
       >
         {formatReferer(row.referer)}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {row.ip ?? "—"}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-gray-500">
+      <TableCell className="whitespace-nowrap text-secondary">
         {row.userAgent ?? "—"}
       </TableCell>
     </TableRow>
@@ -323,13 +324,13 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-100 dark:border-gray-800">
+    <div className="overflow-x-auto rounded-lg border border-border">
       {isLoading ? (
         <div className="p-4">
           <Skeleton className="h-64 w-full" />
         </div>
       ) : isEmpty ? (
-        <div className="p-12 text-center text-sm text-gray-400">
+        <div className="p-12 text-center text-sm text-tertiary">
           {emptyText}
         </div>
       ) : (
@@ -352,7 +353,7 @@ function Pagination({
 
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-      <span className="text-sm text-gray-400">
+      <span className="text-sm text-tertiary">
         총 {total.toLocaleString("ko-KR")}건 · {pageIndex} / {totalPages} 페이지
       </span>
       <div className="flex gap-2">
@@ -391,8 +392,8 @@ function Badge({
       className={cn(
         "inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium",
         tone === "green"
-          ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
-          : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+          ? "bg-success text-success-foreground"
+          : "bg-error text-destructive",
       )}
     >
       {children}

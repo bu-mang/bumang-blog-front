@@ -1,7 +1,7 @@
-import type { WorkDetailConfig } from "@/types/work";
+import type { WorkDetailConfig, WorkDetailContent } from "@/types/work";
 import bannerImage from "@/assets/works/compressed/bumangRoute53.webp";
 
-const BUMANG_ROUTE53_KO = {
+const BUMANG_ROUTE53_KO: WorkDetailContent = {
   backToList: "목록으로 돌아가기",
   left: {
     badge: ["이 블로그", "풀스택으로", "만들었어요."],
@@ -18,17 +18,17 @@ const BUMANG_ROUTE53_KO = {
       techStack: {
         label: "테크스택",
         value: [
-          { label: "Next.js", colorClass: "bg-blue-100" },
-          { label: "Tailwind", colorClass: "bg-neutral-100" },
-          { label: "Next-intl(i18n)", colorClass: "bg-slate-100" },
-          { label: "Gsap", colorClass: "bg-green-100" },
-          { label: "Shadcn/ui", colorClass: "bg-slate-100" },
-          { label: "Nest.js", colorClass: "bg-yellow-100" },
-          { label: "TypeORM", colorClass: "bg-yellow-100" },
-          { label: "Postgresql", colorClass: "bg-rose-100" },
-          { label: "Docker/DockerCompose", colorClass: "bg-pink-100" },
-          { label: "AWS EC2", colorClass: "bg-emerald-100" },
-          { label: "AWS S3", colorClass: "bg-red-50" },
+          { label: "Next.js", category: "interface" },
+          { label: "Tailwind", category: "styling" },
+          { label: "Next-intl(i18n)", category: "tools" },
+          { label: "Gsap", category: "styling" },
+          { label: "Shadcn/ui", category: "interface" },
+          { label: "Nest.js", category: "server" },
+          { label: "TypeORM", category: "data" },
+          { label: "Postgresql", category: "data" },
+          { label: "Docker/DockerCompose", category: "tools" },
+          { label: "AWS EC2", category: "tools" },
+          { label: "AWS S3", category: "tools" },
         ],
       },
       team: {
@@ -60,7 +60,7 @@ const BUMANG_ROUTE53_KO = {
   },
 };
 
-const BUMANG_ROUTE53_EN = {
+const BUMANG_ROUTE53_EN: WorkDetailContent = {
   backToList: "Back to List",
   left: {
     badge: ["This blog", "was built", "full-stack."],
@@ -77,17 +77,17 @@ const BUMANG_ROUTE53_EN = {
       techStack: {
         label: "Tech Stack",
         value: [
-          { label: "Next.js", colorClass: "bg-blue-100" },
-          { label: "Tailwind", colorClass: "bg-neutral-100" },
-          { label: "Next-intl(i18n)", colorClass: "bg-slate-100" },
-          { label: "Gsap", colorClass: "bg-green-100" },
-          { label: "Shadcn/ui", colorClass: "bg-slate-100" },
-          { label: "Nest.js", colorClass: "bg-yellow-100" },
-          { label: "TypeORM", colorClass: "bg-yellow-100" },
-          { label: "Postgresql", colorClass: "bg-rose-100" },
-          { label: "Docker/DockerCompose", colorClass: "bg-pink-100" },
-          { label: "AWS EC2", colorClass: "" },
-          { label: "AWS S3", colorClass: "bg-red-50" },
+          { label: "Next.js", category: "interface" },
+          { label: "Tailwind", category: "styling" },
+          { label: "Next-intl(i18n)", category: "tools" },
+          { label: "Gsap", category: "styling" },
+          { label: "Shadcn/ui", category: "interface" },
+          { label: "Nest.js", category: "server" },
+          { label: "TypeORM", category: "data" },
+          { label: "Postgresql", category: "data" },
+          { label: "Docker/DockerCompose", category: "tools" },
+          { label: "AWS EC2", category: "tools" },
+          { label: "AWS S3", category: "tools" },
         ],
       },
       team: {

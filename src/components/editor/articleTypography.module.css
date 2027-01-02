@@ -1,0 +1,60 @@
+/* BlockNote는 목록 기호를 블록의 ::before로 그린다. 기호와 본문의 행간을 맞춘다. */
+.body
+  :global(.bn-editor)
+  :global(.bn-block-content):is(
+    [data-content-type="paragraph"],
+    [data-content-type="quote"],
+    [data-content-type="bulletListItem"],
+    [data-content-type="numberedListItem"],
+    [data-content-type="checkListItem"]
+  ),
+.body
+  :global(.bn-editor)
+  [data-content-type="toggleListItem"]
+  :global(.bn-inline-content) {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+/* 상위 블록에서 직접 지정한 색은 들여쓴 블록에도 이어진다. */
+.body
+  :global(.bn-editor)
+  :is([data-text-color], [data-background-color])
+  ~ :global(.bn-block-group) {
+  --article-parent-color: currentColor;
+}
+
+.body
+  :global(.bn-editor)
+  :global(.bn-block-content):is(
+    [data-content-type="paragraph"],
+    [data-content-type="bulletListItem"],
+    [data-content-type="numberedListItem"],
+    [data-content-type="checkListItem"]
+  ):not([data-text-color], [data-background-color]),
+.body
+  :global(.bn-editor)
+  [data-content-type="toggleListItem"]:not(
+    [data-text-color],
+    [data-background-color]
+  )
+  :global(.bn-inline-content) {
+  color: var(--article-parent-color, hsl(var(--foreground)));
+}
+
+.body
+  :global(.bn-editor)
+  [data-content-type="quote"]:not([data-text-color], [data-background-color])
+  > blockquote {
+  color: var(--article-parent-color, hsl(var(--text-secondary)));
+}
+
+/* 고정 높이인 체크박스를 여러 줄짜리 항목의 첫 줄 가운데에 맞춘다. */
+.body
+  :global(.bn-editor)
+  [data-content-type="checkListItem"]
+  > div:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+}

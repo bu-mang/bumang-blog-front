@@ -30,7 +30,7 @@ const CollapsedTag = ({
   hasBackground = true,
 }: CollapsibleTagProps) => {
   const tagClass = cn(
-    "flex gap-2 justify-center items-center h-fit text-gray-200 transition-all truncate shadow-sm border hover:bg-gray-1",
+    "flex gap-2 justify-center items-center h-fit text-on-muted transition-all truncate shadow-sm border hover:bg-muted",
     {
       // SIZE
       ["rounded-lg w-7 h-7 text-xs"]: size === "lg",

@@ -291,12 +291,12 @@ export default function AboutInner({
             label="Links"
             className="mb-16"
             value={
-              <div className="col-span-4 flex gap-2 text-gray-200">
+              <div className="col-span-4 flex gap-2 text-secondary">
                 <Link
                   href={
                     "https://angry-munchkin-077.notion.site/Portfolio-e6622320a2284acea12280d82898e842?pvs=74"
                   }
-                  className="transition-all hover:bg-gray-800 hover:text-white"
+                  className="transition-all hover:bg-primary hover:text-primary-foreground"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -304,7 +304,7 @@ export default function AboutInner({
                 </Link>
                 <Link
                   href={"https://www.behance.net/calmness078ad4"}
-                  className="transition-all hover:bg-gray-800 hover:text-white"
+                  className="transition-all hover:bg-primary hover:text-primary-foreground"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -312,7 +312,7 @@ export default function AboutInner({
                 </Link>
                 <Link
                   href={"https://www.chess.com/member/bu-mang/stats/rapid"}
-                  className="transition-all hover:bg-gray-800 hover:text-white"
+                  className="transition-all hover:bg-primary hover:text-primary-foreground"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

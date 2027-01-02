@@ -15,9 +15,9 @@ const Tabs = () => {
     useQueryParams();
   const getTabStyle = (target: string) =>
     cn(
-      "text-xl text-gray-300 font-medium",
-      hasQueryValue("type", target) && "text-black dark:text-white",
-      target === "all" && !hasQuery("type") && "text-black dark:text-white",
+      "text-xl text-tertiary font-medium",
+      hasQueryValue("type", target) && "text-primary",
+      target === "all" && !hasQuery("type") && "text-primary",
     );
 
   /**
@@ -52,12 +52,12 @@ const Tabs = () => {
   }, [allRef, devRef, lifeRef, hasQueryValue, typeValue]);
 
   const indicatorClass = clsx(
-    "bottom-0 absolute h-0.5 bg-gray-700 dark:bg-gray-50 transition-all",
+    "bottom-0 absolute h-0.5 bg-foreground transition-all",
   );
 
   return (
     <div className="flex h-10 items-center rounded-lg px-2">
-      <div className="relative flex h-full w-full border-b-[1px] py-1 dark:border-gray-50">
+      <div className="relative flex h-full w-full border-b-[1px] border-border py-1">
         {/* TAB INDICATOR */}
         <div
           className={indicatorClass}

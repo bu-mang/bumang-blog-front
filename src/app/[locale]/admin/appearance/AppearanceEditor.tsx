@@ -117,7 +117,7 @@ function SeriesPreview({ layout }: { layout: CardAppearance["seriesLayout"] }) {
                   className="mb-1.5 aspect-video h-auto w-full rounded object-cover"
                 />
               ) : (
-                <span className="mr-2 tabular-nums text-muted-foreground">
+                <span className="mr-2 tabular-nums text-tertiary">
                   {index + 1}
                 </span>
               )}
@@ -199,7 +199,7 @@ export default function AppearanceEditor({
                         />
                       )}
                     </span>
-                    <span className="break-keep text-xs leading-5 text-muted-foreground">
+                    <span className="break-keep text-xs leading-5 text-tertiary">
                       {description}
                     </span>
                   </span>
@@ -242,7 +242,7 @@ export default function AppearanceEditor({
                         change({ ...value, badgePosition: position })
                       }
                     />
-                    <span className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-border py-3 text-xs text-muted-foreground hover:bg-muted peer-checked:border-foreground peer-checked:bg-muted peer-checked:font-semibold peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+                    <span className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-border py-3 text-xs text-on-muted hover:bg-muted peer-checked:border-foreground peer-checked:bg-muted peer-checked:font-semibold peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
                       <span
                         aria-hidden
                         className="relative h-6 w-10 rounded bg-current"
@@ -268,7 +268,7 @@ export default function AppearanceEditor({
               </div>
             </fieldset>
           ) : (
-            <p className="text-sm leading-6 text-muted-foreground">
+            <p className="text-sm leading-6 text-tertiary">
               썸네일 왼쪽 위에 배지를 띄워요. 열람 권한과 집필 상태가 함께 있을
               때만 구분선이 보여요.
             </p>
@@ -312,7 +312,7 @@ export default function AppearanceEditor({
             <p className="mt-3 break-keep font-bold leading-6">
               블로그 DB에서 권한 컬럼을 지우기 전에 자동 배포를 멈췄다
             </p>
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-2 text-xs text-tertiary">
               DevOps　·　Bumang
             </p>
             <SeriesPreview key={seriesLayout} layout={seriesLayout} />
@@ -322,7 +322,7 @@ export default function AppearanceEditor({
       <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-border px-4 py-4 sm:px-7">
         <p
           role="status"
-          className="mr-auto w-full text-xs text-muted-foreground empty:hidden sm:w-auto"
+          className="mr-auto w-full text-xs text-tertiary empty:hidden sm:w-auto"
         >
           {message || (dirty ? "아직 저장하지 않은 변경이 있어요." : "")}
         </p>

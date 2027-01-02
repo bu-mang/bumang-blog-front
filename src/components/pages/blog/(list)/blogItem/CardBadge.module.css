@@ -6,7 +6,7 @@
   font-size: 12px;
   line-height: 24px;
   white-space: nowrap;
-  color: white;
+  color: hsl(var(--on-scrim));
 }
 
 .series {
@@ -19,13 +19,13 @@
   --space: 14px;
   --round: 13px;
   --cut: 12px;
-  --draft: theme("colors.gray.50");
-  --ready: #a5ddff;
+  --draft: hsl(var(--badge-draft));
+  --ready: hsl(var(--badge-ready));
   position: relative;
   margin: var(--offset);
   margin-right: auto;
   height: 24px;
-  background: #121723ce;
+  background: hsl(var(--badge-overlay) / 80.78%);
   backdrop-filter: blur(5px);
   font-weight: 650;
   letter-spacing: -0.025em;
@@ -70,8 +70,8 @@
 /* 노치 위아래를 바꿀 때 바깥으로 뻗는 두 곡선의 원점도 함께 뒤집는다. */
 :global([data-badge-style="NOTCH"]) .badge {
   --surface: var(--badge-surface, hsl(var(--background)));
-  --draft: var(--notch-draft, theme("colors.gray.400"));
-  --ready: var(--notch-ready, #07547d);
+  --draft: hsl(var(--draft-foreground));
+  --ready: hsl(var(--ready-foreground));
   /* 16:9 이미지가 소수 픽셀에 걸려도 경계에서 원본 색이 비치지 않게 1px 겹친다. */
   --top: -1px;
   --bottom: auto;
@@ -164,11 +164,6 @@
 :global([data-badge-style="NOTCH"][data-badge-position^="BOTTOM_"]) .series {
   top: var(--offset);
   bottom: auto;
-}
-
-:global(.dark) .badge {
-  --notch-draft: theme("colors.gray.100");
-  --notch-ready: #a5ddff;
 }
 
 @supports (color: color-mix(in srgb, white, black)) {

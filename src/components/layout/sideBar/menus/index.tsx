@@ -61,7 +61,7 @@ const Menus = ({ menus }: MenusProps) => {
           );
         })
       ) : (
-        <div className="mb-20 flex items-center gap-1 px-2 text-sm text-gray-200">
+        <div className="mb-20 flex items-center gap-1 px-2 text-sm text-tertiary">
           <LucideAlertCircle size={14} />
           <span>No Categories</span>
         </div>

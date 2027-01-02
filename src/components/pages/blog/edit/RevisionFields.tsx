@@ -109,7 +109,7 @@ export function RevisionFields({ saving, reviewed, onReview }: Props) {
           />
         </label>
       </div>
-      <p className="text-xs leading-5 text-muted-foreground">
+      <p className="text-xs leading-5 text-tertiary">
         {ko
           ? "메모와 작성 정보는 새 수정 이력이 생길 때만 기록되며 작성자만 볼 수 있어요. 원고 전체를 직접 쓴 경우에만 ‘직접 작성’을 선택하세요."
           : "Only new revisions store private notes and authorship. Choose “Written by me” only if you wrote the entire text."}

@@ -10,7 +10,7 @@ interface DividerProps {
 const Divider = ({
   direction = "vertical",
   size = 14,
-  color = "bg-gray-100",
+  color = "bg-border",
   className,
 }: DividerProps) => {
   const dividerClass = cn(

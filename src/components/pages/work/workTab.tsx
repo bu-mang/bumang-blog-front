@@ -69,13 +69,13 @@ export default function WorkTab({ focusedTab, onChangeTab }: WorkTabProps) {
   const compactRef = useRef<HTMLButtonElement | null>(null);
   const interactiveRef = useRef<HTMLButtonElement | null>(null);
 
-  const focusedStyle = "scale-x-105 font-black text-black dark:text-white";
+  const focusedStyle = "scale-x-105 font-black text-primary";
   const hoverStyle =
-    "hover:scale-x-105 hover:font-black hover:text-black dark:hover:text-white";
+    "hover:scale-x-105 hover:font-black hover:text-primary";
 
   return (
     <section className="relative grid w-full grid-cols-8 gap-[1.5vw]">
-      <div className="relative col-start-1 col-end-9 grid grid-cols-2 gap-[1.5vw] border-b border-t border-gray-10 px-[1.5vw] py-2">
+      <div className="relative col-start-1 col-end-9 grid grid-cols-2 gap-[1.5vw] border-b border-t border-border px-[1.5vw] py-2">
         <div
           className={cn(
             "absolute col-span-1 h-full w-1/2 py-2 pl-[1.5vw] pr-[0.75vw] transition-all",
@@ -89,7 +89,7 @@ export default function WorkTab({ focusedTab, onChangeTab }: WorkTabProps) {
         <ButtonBase
           ref={interactiveRef}
           className={cn(
-            "relative z-10 flex justify-center rounded-md p-2 text-sm font-semibold text-gray-200 transition-all",
+            "relative z-10 flex justify-center rounded-md p-2 text-sm font-semibold text-tertiary transition-all",
             hoverStyle,
             focusedTab === "Interactive" && focusedStyle,
           )}
@@ -101,7 +101,7 @@ export default function WorkTab({ focusedTab, onChangeTab }: WorkTabProps) {
         <ButtonBase
           ref={compactRef}
           className={cn(
-            "relative z-10 flex justify-center rounded-md p-2 text-sm font-semibold text-gray-200 transition-all",
+            "relative z-10 flex justify-center rounded-md p-2 text-sm font-semibold text-tertiary transition-all",
             hoverStyle,
             focusedTab === "Compact" && focusedStyle,
           )}

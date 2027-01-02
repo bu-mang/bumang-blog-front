@@ -3,6 +3,7 @@
 import { Tag } from "@/components/common";
 import type { BlogCardProps } from "./index";
 import { cn } from "@/utils/cn";
+import { typography } from "@/components/ui/typography";
 import BlogItemImage from "./blogItemImage";
 import { formatViewCount } from "@/utils/formatViewCount";
 import { useTranslations } from "next-intl";
@@ -46,45 +47,47 @@ export default function BlogListItem({
     >
       <div className="min-w-0 flex-1 break-words">
         {/* TITLE */}
-        <div className="flex items-center gap-1.5 font-medium group-hover:text-gray-500">
+        <div className="flex items-center gap-1.5 font-medium text-primary group-hover:text-secondary">
           <div
             className={cn(
-              "min-w-0 font-medium",
-              "text-base transition-colors dark:text-gray-100 dark:group-hover:text-white",
+              typography.cardTitle,
+              "min-w-0 transition-colors",
             )}
           >
             {title}
           </div>
 
           {bodyLevel === "public" && (
-            <LuMoveRight className="animate-arrow text-gray-200 opacity-0 transition-all duration-500 group-hover:opacity-100" />
+            <LuMoveRight className="animate-arrow text-tertiary opacity-0 transition-all duration-500 group-hover:opacity-100" />
           )}
         </div>
 
         {/* CONTENT */}
         <div
           className={cn(
-            "flex-1 flex-nowrap text-sm font-normal text-foreground/75",
+            typography.preview,
+            "flex-1 flex-nowrap",
             "line-clamp-2",
           )}
         >
           {previewText}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div
+          className={cn(
+            "mt-3 flex flex-wrap items-center gap-x-3 gap-y-1",
+            typography.listMeta,
+          )}
+        >
           {categoryLabel && (
-            <span className="truncate text-xs text-muted-foreground">
+            <span className="truncate">
               {groupLabel && groupLabel + ": "}
               {categoryLabel}
             </span>
           )}
-          {formattedDate && (
-            <span className="truncate text-xs text-muted-foreground">
-              {formattedDate}
-            </span>
-          )}
+          {formattedDate && <span className="truncate">{formattedDate}</span>}
           {view != null && (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
               <LuEye size={12} />
               {formatViewCount(view, t("viewsUnderTen"))}
             </span>

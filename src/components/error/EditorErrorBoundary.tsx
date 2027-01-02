@@ -96,30 +96,30 @@ export class EditorErrorBoundary extends Component<
       // 기본 fallback UI
       return (
         <div className="flex min-h-screen w-full flex-col items-center justify-center gap-6 p-8">
-          <div className="max-w-md rounded-lg border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-950">
-            <h2 className="mb-2 text-xl font-semibold text-red-900 dark:text-red-100">
+          <div className="max-w-md rounded-lg border border-error-border bg-error p-6">
+            <h2 className="mb-2 text-xl font-semibold text-destructive">
               에디터 오류가 발생했습니다
             </h2>
 
-            <p className="mb-4 text-sm text-red-700 dark:text-red-300">
+            <p className="mb-4 text-sm text-destructive">
               {this.state.error.message}
             </p>
 
             {this.state.isSaving && (
-              <div className="mb-4 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" />
+              <div className="mb-4 flex items-center gap-2 text-sm text-secondary">
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-foreground" />
                 <span>작성 중인 글을 저장하는 중...</span>
               </div>
             )}
 
             {this.state.savedSuccessfully && (
-              <div className="mb-4 rounded bg-green-100 p-3 text-sm text-green-800 dark:bg-green-900 dark:text-green-200">
+              <div className="mb-4 rounded bg-success p-3 text-sm text-success-foreground">
                 ✓ 작성 중인 글이 임시저장되었습니다.
               </div>
             )}
 
             {!this.state.isSaving && !this.state.savedSuccessfully && (
-              <div className="mb-4 rounded bg-yellow-100 p-3 text-sm text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+              <div className="mb-4 rounded bg-warning p-3 text-sm text-warning-foreground">
                 ⚠ 임시저장에 실패했을 수 있습니다.
               </div>
             )}
@@ -127,24 +127,24 @@ export class EditorErrorBoundary extends Component<
             <div className="flex gap-3">
               <button
                 onClick={this.handleReset}
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-600"
+                className="rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive/90"
               >
                 다시 시도
               </button>
 
               <button
                 onClick={() => window.location.reload()}
-                className="rounded-md bg-gray-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600"
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 페이지 새로고침
               </button>
             </div>
 
             <details className="mt-4">
-              <summary className="cursor-pointer text-xs text-gray-600 dark:text-gray-400">
+              <summary className="cursor-pointer text-xs text-secondary">
                 에러 상세 정보
               </summary>
-              <pre className="mt-2 max-h-40 overflow-auto rounded bg-gray-100 p-2 text-xs dark:bg-gray-800">
+              <pre className="mt-2 max-h-40 overflow-auto rounded bg-muted p-2 text-xs text-on-muted">
                 {this.state.error.stack}
               </pre>
             </details>

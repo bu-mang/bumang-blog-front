@@ -1,4 +1,5 @@
 "use client";
+import { typography } from "@/components/ui/typography";
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +35,7 @@ function Forbidden() {
   return (
     <div className="mx-auto max-w-3xl px-6 pt-32 text-center">
       <h1 className="mb-3 text-2xl font-semibold">403</h1>
-      <p className="text-gray-500">OWNER만 접근할 수 있는 페이지입니다.</p>
+      <p className="text-secondary">OWNER만 접근할 수 있는 페이지입니다.</p>
     </div>
   );
 }
@@ -90,10 +91,10 @@ function OwnerView() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+      <h1 className={typography.adminTitle}>
         유저 그룹
       </h1>
-      <p className="mb-8 mt-2 text-sm leading-6 text-muted-foreground">
+      <p className="mb-8 mt-2 text-sm leading-6 text-tertiary">
         글을 공개할 그룹을 만들고 멤버를 관리합니다.
       </p>
 
@@ -159,14 +160,14 @@ function OwnerView() {
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">기존 그룹</h2>
           {!isLoading && (
-            <span className="text-sm text-gray-400">총 {groups.length}개</span>
+            <span className="text-sm text-tertiary">총 {groups.length}개</span>
           )}
         </div>
 
         {isLoading ? (
           <Skeleton className="h-24 w-full" />
         ) : groups.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
+          <div className="rounded-lg border border-dashed border-input p-8 text-center text-sm text-tertiary">
             아직 만든 그룹이 없어요.
           </div>
         ) : (
@@ -257,14 +258,14 @@ function GroupRow({
             )}
             <span>{group.name}</span>
             {!active && (
-              <span className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+              <span className="rounded-md bg-muted px-2 py-1 text-xs text-on-muted">
                 비활성
               </span>
             )}
-            <span className="text-xs text-gray-400">@{group.slug}</span>
+            <span className="text-xs text-tertiary">@{group.slug}</span>
           </div>
           {group.description && (
-            <div className="mt-1 text-sm text-gray-500">
+            <div className="mt-1 text-sm text-secondary">
               {group.description}
             </div>
           )}
@@ -289,7 +290,7 @@ function GroupRow({
           </Button>
           <ButtonBase
             aria-label={`${group.name} 그룹 삭제`}
-            className="rounded-md border border-red-200 px-2 py-1 text-xs text-red-500 hover:bg-red-50"
+            className="rounded-md border border-error-border px-2 py-1 text-xs text-destructive hover:bg-error"
             onClick={() => {
               if (
                 window.confirm(
@@ -307,7 +308,7 @@ function GroupRow({
 
       <div className="space-y-2">
         {!active && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-tertiary">
             이 그룹을 통한 열람과 멤버 추가가 중지됐어요. 기존 원고의 공개
             범위는 유지돼요.
           </p>
@@ -320,18 +321,18 @@ function GroupRow({
             {group.memberships.map((m) => (
               <li
                 key={m.userId}
-                className="flex items-center justify-between rounded bg-gray-50 px-2 py-1 text-sm dark:bg-gray-900"
+                className="flex items-center justify-between rounded bg-muted px-2 py-1 text-sm"
               >
                 <span className="min-w-0 break-all">
                   {m.user?.nickname ?? `user#${m.userId}`}
                   {m.user?.email && (
-                    <span className="ml-2 text-xs text-gray-400">
+                    <span className="ml-2 text-xs text-on-muted">
                       {m.user.email}
                     </span>
                   )}
                 </span>
                 <ButtonBase
-                  className="text-xs text-gray-400 hover:text-red-500"
+                  className="text-xs text-on-muted hover:text-destructive"
                   onClick={() => removeMember.mutate(m.userId)}
                   disabled={removeMember.isPending}
                 >

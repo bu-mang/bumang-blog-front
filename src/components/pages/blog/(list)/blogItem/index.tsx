@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 import { useTranslations } from "next-intl";
 import CustomNotification from "@/components/common/customNotification";
 import { Skeleton } from "@/components/ui/skeleton";
+import { typography } from "@/components/ui/typography";
 import MaskedPostTitle from "@/components/pages/blog/MaskedPostTitle";
 import DraftStatusBadge from "@/components/pages/blog/DraftStatusBadge";
 import BlogListItem from "./blogListItem";
@@ -102,11 +103,13 @@ const BlogItem = ({
         onClick={handleNavigate}
         className="group/episode flex h-full items-center gap-1 rounded-md pl-1 pr-2 text-sm font-normal transition-colors duration-150 hover:bg-foreground/10 focus-visible:bg-foreground/10 active:bg-foreground/15 motion-reduce:transition-none md:gap-2"
       >
-        <span className="w-4 shrink-0 text-right text-xs font-normal tabular-nums text-[#757579] dark:text-[#92929c]">
+        <span
+          className={`w-4 shrink-0 text-right tabular-nums ${typography.postMeta}`}
+        >
           {episode}
         </span>
         <span
-          className="min-w-0 flex-1 truncate text-foreground/75 transition-colors duration-150 group-hover/episode:text-foreground group-focus-visible/episode:text-foreground motion-reduce:transition-none"
+          className="min-w-0 flex-1 truncate text-primary/75 transition-colors duration-150 group-hover/episode:text-primary group-focus-visible/episode:text-primary motion-reduce:transition-none"
           title={showTitle ? title : undefined}
         >
           {displayTitle}
@@ -173,7 +176,7 @@ export function BlogItemFallback({ itemViewType }: BlogItemFallbackProps) {
           </div>
 
           {/* TITLE */}
-          <div className="mb-1 mt-2.5 flex items-center gap-1 group-hover:text-gray-500">
+          <div className="mb-1 mt-2.5 flex items-center gap-1 group-hover:text-secondary">
             <Skeleton className="h-6 w-full" />
 
             <Skeleton className="h-6 w-6" />

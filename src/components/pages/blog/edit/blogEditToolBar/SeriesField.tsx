@@ -131,7 +131,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
     setExpanded(false);
   };
   return (
-    <div className="min-w-0 text-sm text-foreground" data-vaul-no-drag="">
+    <div className="min-w-0 text-sm text-primary" data-vaul-no-drag="">
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -148,7 +148,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
         >
           <strong className="shrink-0">{ko ? "시리즈" : "Series"}</strong>
           <span
-            className="min-w-0 truncate text-muted-foreground"
+            className="min-w-0 truncate text-tertiary"
             title={name || slug || undefined}
           >
             {name.trim() || slug || (ko ? "선택 안 함" : "None")}
@@ -156,7 +156,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
           {slug && (
             <span
               aria-live="polite"
-              className="shrink-0 tabular-nums text-muted-foreground"
+              className="shrink-0 tabular-nums text-tertiary"
             >
               {order.indexOf(postId) + 1}/{order.length}
               {ko && "편"}
@@ -214,7 +214,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
               </button>
             )}
             {!names.size && !term && (
-              <p role="status" className="pt-2 text-muted-foreground">
+              <p role="status" className="pt-2 text-tertiary">
                 {ko
                   ? "등록된 시리즈가 없습니다. 새 슬러그를 입력하세요."
                   : "No series yet. Enter a new slug to get started."}
@@ -248,7 +248,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
               }}
             />
             {term && valid && !matches.length && term !== slug && (
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-tertiary">
                 {ko
                   ? "아래에서 선택하거나 Enter로 확정하세요."
                   : "Select below or press Enter to confirm."}
@@ -292,7 +292,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
         {open &&
           !searching &&
           (stale ? (
-            <p role="alert" className="mt-2 text-red-700 dark:text-red-300">
+            <p role="alert" className="mt-2 text-destructive">
               {ko
                 ? "다른 곳에서 회차가 바뀌었습니다. 변경 취소 후 다시 정렬하세요."
                 : "The order changed elsewhere. Reset and reorder."}
@@ -302,7 +302,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
               <>
                 <div className="flex flex-wrap items-center gap-1">
                   <span
-                    className="mr-auto max-w-full truncate text-xs text-muted-foreground"
+                    className="mr-auto max-w-full truncate text-xs text-tertiary"
                     title={slug}
                   >
                     {slug}
@@ -373,7 +373,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
                   <p
                     role="alert"
                     id={panelId + "-error"}
-                    className="mt-1 text-xs text-red-700 dark:text-red-300"
+                    className="mt-1 text-xs text-destructive"
                   >
                     {ko
                       ? "시리즈명을 1~120자로 입력하세요."
@@ -390,7 +390,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
                   )
                 )}
                 {order.length > 1 && (
-                  <p className="my-2 text-xs text-muted-foreground">
+                  <p className="my-2 text-xs text-tertiary">
                     {ko
                       ? "드래그하거나 화살표를 눌러 순서를 변경하세요."
                       : "Drag or use the arrows to reorder."}
@@ -438,7 +438,7 @@ export function SeriesField({ postId, title, value, onChange }: Props) {
                       >
                         <GripVertical
                           aria-hidden
-                          className="w-4 shrink-0 cursor-grab text-muted-foreground"
+                          className="w-4 shrink-0 cursor-grab text-tertiary"
                         />
                         <span>{i + 1}</span>
                         <span className="min-w-0 flex-1 truncate" title={text}>

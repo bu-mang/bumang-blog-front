@@ -8,11 +8,11 @@ interface BackToListProps {
 export default function BackToList({ backToListLabel, href }: BackToListProps) {
   return (
     <div className="mt-20 flex w-full flex-col items-center justify-center border-t py-10">
-      <span className="text-2xl font-medium text-gray-400">
+      <span className="text-2xl font-medium text-secondary">
         Thanks for Reading
       </span>
       <Link
-        className="group relative z-10 col-span-4 flex translate-y-4 items-center gap-2 text-gray-200 transition-all hover:text-gray-500"
+        className="group relative z-10 col-span-4 flex translate-y-4 items-center gap-2 text-tertiary transition-all hover:text-primary"
         href={href}
       >
         <ArrowLeft size={14} className="group-hover:animate-arrow-back" />

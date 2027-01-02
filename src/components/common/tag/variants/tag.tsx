@@ -85,20 +85,20 @@ const Tag = ({
   };
 
   const tagClass = cn(
-    "flex gap-2 items-center h-fit bg-gray-1 dark:bg-gray-700 text-gray-200 transition-all truncate shadow-sm",
+    "flex gap-2 items-center h-fit bg-muted text-on-muted transition-all truncate shadow-sm",
     {
       // SIZE
       ["rounded-lg px-2 py-1 text-sm"]: size === "lg",
       ["rounded-3xs px-1 py-0.5 text-2xs"]: size === "sm",
 
       // BACKGROUND
-      ["bg-gray-700 text-white hover:bg-gray-500"]:
+      ["bg-primary text-primary-foreground hover:bg-primary/90"]:
         isActivated && !!hasBackground,
-      ["text-gray-900"]: isActivated && !hasBackground,
+      ["text-primary"]: isActivated && !hasBackground,
 
       // ISACTIVE
       ["bg-transparent"]: !hasBackground,
-      ["hover:bg-gray-5"]: !!hasBackground,
+      ["hover:text-primary"]: hasBackground && !isActivated,
     },
     className,
   );

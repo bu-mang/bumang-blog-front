@@ -24,7 +24,7 @@ export default function TechStackItem({
   return (
     <div className={cn("flex flex-col", positionClass)}>
       <span className="font-semibold">{useTranslation ? t(title) : title}</span>
-      <span className="text-gray-300">
+      <span className="text-secondary">
         {useTranslation ? t(description) : description}
       </span>
     </div>

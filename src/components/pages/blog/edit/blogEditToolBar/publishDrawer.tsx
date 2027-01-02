@@ -478,9 +478,9 @@ export function PublishSettings() {
                       type="button"
                       aria-pressed={serverDrafts.status === value}
                       className={cn(
-                        "min-h-10 rounded-lg px-1 text-sm text-muted-foreground hover:text-foreground",
+                        "min-h-10 rounded-lg px-1 text-sm text-on-muted hover:text-primary",
                         serverDrafts.status === value &&
-                          "bg-background font-medium text-foreground shadow-sm",
+                          "bg-background font-medium text-primary shadow-sm",
                       )}
                       onClick={() => setDraftStatus(value)}
                     >
@@ -493,7 +493,7 @@ export function PublishSettings() {
                   ),
                 )}
               </div>
-              <p className="text-xs leading-5 text-muted-foreground">
+              <p className="text-xs leading-5 text-tertiary">
                 {ko
                   ? "독자에게는 ‘작성 중’과 ‘발행 대기’만 표시돼요. 상태를 바꿔도 발행 여부와 읽기 권한은 그대로예요."
                   : "Readers only see Draft and Ready labels. Changing this status leaves publication and access unchanged."}
@@ -517,7 +517,7 @@ export function PublishSettings() {
                       unoptimized
                     />
                   ) : (
-                    <span className="p-1 text-center text-xs text-muted-foreground">
+                    <span className="p-1 text-center text-xs text-tertiary">
                       {t("noImage")}
                     </span>
                   )}
@@ -558,7 +558,7 @@ export function PublishSettings() {
                     </Button>
                     <span
                       aria-live="polite"
-                      className="whitespace-nowrap text-xs tabular-nums text-muted-foreground"
+                      className="whitespace-nowrap text-xs tabular-nums text-tertiary"
                     >
                       {thumbnailIndex + 1}/{thumbnails.length}
                     </span>
@@ -580,7 +580,7 @@ export function PublishSettings() {
                 )}
               </div>
               <div className="min-w-0 flex-1 break-words max-[420px]:w-full">
-                <p className="mb-1 truncate text-xs text-muted-foreground">
+                <p className="mb-1 truncate text-xs text-tertiary">
                   {selectedGroup?.label || t("noGroup")}{" "}
                   <span className="mx-1 opacity-60">/</span>{" "}
                   {selectedCategory?.label || t("noCategory")}
@@ -611,7 +611,7 @@ export function PublishSettings() {
                   <button
                     type="button"
                     disabled={isActionLoading}
-                    className="text-xs text-muted-foreground underline"
+                    className="text-xs text-tertiary underline"
                     onClick={() => {
                       setRevision({
                         ...revision,
@@ -624,7 +624,7 @@ export function PublishSettings() {
                   </button>
                 )}
                 {selectedTags.length > 0 && (
-                  <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                  <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-tertiary">
                     {selectedTags.map((tag) => (
                       <span key={tag.id}>#{tag.title}</span>
                     ))}
@@ -650,7 +650,7 @@ export function PublishSettings() {
             />
             {!processingImages && exposed.length > 0 && (
               <div className="py-4">
-                <div className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                <div className="space-y-2 rounded-xl bg-warning p-4 text-sm leading-relaxed text-warning-foreground">
                   <p>{t("visibility.exposure")}</p>
                   <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium">
                     {exposed.map((field) => (
@@ -710,7 +710,7 @@ export function PublishSettings() {
         {missing.length > 0 && (
           <p
             role="status"
-            className="mr-auto max-h-[18dvh] w-full overflow-y-auto text-sm text-red-700 dark:text-red-400 sm:w-auto sm:flex-1"
+            className="mr-auto max-h-[18dvh] w-full overflow-y-auto text-sm text-destructive sm:w-auto sm:flex-1"
           >
             {missing.join(" · ")}
           </p>

@@ -32,8 +32,8 @@ const Category = ({
       )}
       prefetch={false}
       className={cn(
-        "group flex items-center justify-between rounded-lg px-2 py-0.5 font-normal text-gray-700 transition-all dark:text-gray-100",
-        categorySlug === currentCategorySlug && "font-bold underline",
+        "group flex items-center justify-between rounded-lg px-2 py-0.5 font-normal text-secondary transition-all",
+        categorySlug === currentCategorySlug && "font-bold text-primary underline",
       )}
     >
       <span className="truncate text-sm transition-all duration-200 group-hover:underline">

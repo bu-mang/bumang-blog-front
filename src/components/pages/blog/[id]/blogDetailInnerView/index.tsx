@@ -8,6 +8,7 @@ import {
   TagWrapper,
 } from "@/components/common";
 import { PostDetailResponseDto } from "@/types/dto/blog/[id]";
+import { typography } from "@/components/ui/typography";
 import DraftStatusBadge from "@/components/pages/blog/DraftStatusBadge";
 import dynamic from "next/dynamic";
 import { format } from "date-fns";
@@ -94,7 +95,7 @@ export function BlogDetailInnerViewFallback({
         <div className="flex gap-5">
           <ButtonBase
             onClick={() => router.push(PATHNAME.HOME)}
-            className="text-gray-500 hover:text-gray-800 hover:underline"
+            className="text-secondary hover:text-primary hover:underline"
           >
             ← Back to Home
           </ButtonBase>
@@ -122,25 +123,25 @@ export function BlogDetailInnerViewFallback({
         </div>
 
         <div className="mb-12 flex items-center justify-center">
-          <div className="group flex cursor-pointer items-center justify-center gap-2 text-sm text-gray-300 transition-all hover:scale-105">
+          <div className="group flex cursor-pointer items-center justify-center gap-2 text-sm text-tertiary transition-all hover:scale-105">
             <Skeleton className="h-5 w-5" />
-            <span className="group-hover:text-gray-600">
+            <span className="group-hover:text-primary">
               <Skeleton className="h-5 w-24" />
             </span>
           </div>
 
-          <span className="mx-2 text-gray-200">•</span>
+          <span className="mx-2 text-tertiary">•</span>
 
-          <div className="group flex cursor-pointer items-center justify-center gap-2 text-sm text-gray-300 transition-all hover:scale-105">
+          <div className="group flex cursor-pointer items-center justify-center gap-2 text-sm text-tertiary transition-all hover:scale-105">
             <Skeleton className="h-5 w-5" />
-            <span className="group-hover:text-gray-600">
+            <span className="group-hover:text-primary">
               <Skeleton className="h-5 w-24" />
             </span>
           </div>
 
           <Divider className="mx-5" />
 
-          <div className="pointer-events-none flex items-center justify-center gap-2 text-sm text-gray-300">
+          <div className="pointer-events-none flex items-center justify-center gap-2 text-sm text-tertiary">
             <Skeleton className="h-5 w-5" />
             <span>
               <Skeleton className="h-5 w-24" />
@@ -355,53 +356,58 @@ export default function BlogDetailInnerView({
             )}
           </TagWrapper>
         )}
-        <div
-          className="mb-4 text-center text-2xl font-semibold md:text-5xl"
-          style={{ lineHeight: 1.4 }}
-        >
+        <div className={`mb-4 text-center ${typography.postTitle}`}>
           {visible?.title === false ? tPermission("maskedTitle") : post.title}
         </div>
 
         {/* INFORMATIONS */}
-        <div className="mb-12 flex flex-wrap items-center justify-center">
+        <div
+          className={`mb-12 flex flex-wrap items-center justify-center gap-y-2 ${typography.detailMeta}`}
+        >
           <DraftStatusBadge status={post.draftStatus} className="mx-2" />
           {showCategory && post.group && (
             <Link
               href={PATHNAME.BLOG + `?group=${post.group.slug}`}
-              className="flex items-center gap-2 text-sm text-gray-300 transition-all hover:scale-105 hover:text-gray-600"
+              className="flex items-center gap-2 transition-all hover:scale-105 hover:text-primary"
             >
               <FolderIcon size={18} />
               {post.group.label}
             </Link>
           )}
           {showCategory && post.group && post.category && (
-            <span className="mx-2 text-gray-200">•</span>
+            <span className="mx-2 text-tertiary">•</span>
           )}
           {showCategory && post.category && (
             <Link
               href={PATHNAME.BLOG + `?category=${post.category.slug}`}
-              className="flex items-center gap-2 text-sm text-gray-300 transition-all hover:scale-105 hover:text-gray-600"
+              className="flex items-center gap-2 transition-all hover:scale-105 hover:text-primary"
             >
               <AlignJustifyIcon size={18} />
               {post.category.label}
             </Link>
           )}
           {showCategory && (showDate || showViews) && (
-            <Divider className="mx-5" />
+            <Divider className="mx-5 hidden sm:block" />
           )}
-          {showDate && post.createdAt && (
-            <div className="flex items-center gap-2 text-sm text-gray-300">
-              <Calendar size={18} />
-              <span>{format(post.createdAt, "yyyy. MM. dd.")}</span>
-            </div>
-          )}
-          {showDate && showViews && (
-            <span className="mx-2 text-gray-200">•</span>
-          )}
-          {showViews && viewCount != null && (
-            <div className="flex items-center gap-2 text-sm text-gray-300">
-              <Eye size={18} />
-              <span>{formatViewCount(viewCount, tBlog("viewsUnderTen"))}</span>
+          {(showDate || showViews) && (
+            <div
+              className={`flex items-center justify-center gap-2 ${showCategory ? "basis-full sm:basis-auto" : ""}`}
+            >
+              {showDate && post.createdAt && (
+                <>
+                  <Calendar size={18} />
+                  <span>{format(post.createdAt, "yyyy. MM. dd.")}</span>
+                </>
+              )}
+              {showDate && showViews && <span aria-hidden>•</span>}
+              {showViews && viewCount != null && (
+                <>
+                  <Eye size={18} />
+                  <span>
+                    {formatViewCount(viewCount, tBlog("viewsUnderTen"))}
+                  </span>
+                </>
+              )}
             </div>
           )}
 
@@ -413,7 +419,7 @@ export default function BlogDetailInnerView({
               )}
 
               <Link
-                className="mr-5 flex items-center gap-1 text-sm text-gray-300 hover:underline"
+                className="mr-5 flex items-center gap-1 text-sm text-tertiary hover:text-primary hover:underline"
                 replace
                 href={PATHNAME.BLOG + `/edit?id=${post.id}`}
                 onClick={handleSetDraft}
@@ -423,7 +429,7 @@ export default function BlogDetailInnerView({
               </Link>
 
               <ButtonBase
-                className="flex items-center gap-1 text-sm text-gray-300 hover:underline"
+                className="flex items-center gap-1 text-sm text-tertiary hover:text-primary hover:underline"
                 onClick={handleDelete}
               >
                 <Trash2 size={18} />

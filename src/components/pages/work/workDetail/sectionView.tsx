@@ -38,7 +38,7 @@ export default function SectionView({
           <h2 className="text-2xl font-semibold lg:text-4xl">
             {content.title}
           </h2>
-          <h4 className="flex items-center gap-1 text-sm text-gray-400">
+          <h4 className="flex items-center gap-1 text-sm text-secondary">
             {content.titleDesc}
           </h4>
         </div>
@@ -49,11 +49,11 @@ export default function SectionView({
               <li key={item.subtitle}>
                 <div className="mb-3 font-semibold">{item.subtitle}</div>
 
-                <ul className="ml-2 flex flex-col gap-3 text-gray-500 lg:ml-6">
+                <ul className="ml-2 flex flex-col gap-3 lg:ml-6">
                   {item.desc.map((desc) => (
                     <li
                       key={desc}
-                      className="flex gap-1 text-sm text-gray-400 lg:text-base"
+                      className="flex gap-1 text-sm text-secondary lg:text-base"
                     >
                       <CornerDownRight
                         size={16}
@@ -71,7 +71,7 @@ export default function SectionView({
 
       <div
         className={cn(
-          "relative order-1 col-span-full aspect-auto h-56 overflow-hidden rounded-2xl bg-gray-5 shadow-md sm:h-64 lg:order-2 lg:col-span-1 lg:h-fit lg:min-h-96",
+          "relative order-1 col-span-full aspect-auto h-56 overflow-hidden rounded-2xl bg-muted shadow-md sm:h-64 lg:order-2 lg:col-span-1 lg:h-fit lg:min-h-96",
           order % 2 === 1 && "order-1 lg:order-2",
           order % 2 === 0 && "order-1 lg:order-1",
         )}

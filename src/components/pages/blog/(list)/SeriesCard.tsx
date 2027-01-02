@@ -123,7 +123,7 @@ export default function SeriesCard({
             <span
               className={cn(
                 styles.series,
-                "pointer-events-none bg-black/75 font-semibold tabular-nums",
+                "pointer-events-none bg-scrim/75 font-semibold tabular-nums",
               )}
             >
               {t("seriesPart", { number: part })}
@@ -209,7 +209,7 @@ export default function SeriesCard({
                 {...trigger}
                 className={cn(
                   styles.series,
-                  "pointer-events-auto flex min-h-6 items-center gap-1 bg-black/80 font-normal hover:bg-black",
+                  "pointer-events-auto flex min-h-6 items-center gap-1 bg-scrim/80 font-normal hover:bg-scrim",
                 )}
               >
                 <LuLayers aria-hidden />

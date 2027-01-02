@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/services/api/auth/server";
+import { typography } from "@/components/ui/typography";
 import { getCardAppearance } from "@/services/api/appearance.server";
 import AppearanceEditor from "./AppearanceEditor";
 
@@ -11,10 +12,8 @@ export default async function AppearancePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        외관 설정
-      </h1>
-      <p className="mb-8 mt-2 text-sm leading-6 text-muted-foreground">
+      <h1 className={typography.adminTitle}>외관 설정</h1>
+      <p className="mb-8 mt-2 text-sm leading-6 text-tertiary">
         글 카드의 배지와 시리즈를 펼치는 방식을 설정합니다.
       </p>
       {current ? (

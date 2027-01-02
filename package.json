@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "design:inventory": "node scripts/designInventory.mjs && node scripts/designComponents.mjs",
+    "design:check": "node scripts/designInventory.mjs --check && node scripts/designComponents.mjs --check",
+    "prebuild": "npm run design:inventory",
     "dev": "next dev --port=4000",
     "build": "next build",
     "start": "next start",

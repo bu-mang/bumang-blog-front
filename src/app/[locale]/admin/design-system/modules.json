@@ -1,0 +1,875 @@
+[
+  {
+    "path": "common/button/variants/base.tsx",
+    "count": 13,
+    "files": [
+      "src/components/common/button/variants/fill.tsx",
+      "src/components/common/comboBox.tsx",
+      "src/components/common/tag/variants/collapsedTag.tsx"
+    ]
+  },
+  {
+    "path": "ui/button.tsx",
+    "count": 11,
+    "files": [
+      "src/components/common/datePicker.tsx",
+      "src/components/common/tag/variants/collapsedTag.tsx",
+      "src/components/layout/header/tooltip.tsx"
+    ]
+  },
+  {
+    "path": "ui/skeleton.tsx",
+    "count": 9,
+    "files": [
+      "src/components/layout/interactiveBackground/backgroundLoader.tsx",
+      "src/components/pages/admin/auditLogsInner.tsx",
+      "src/components/pages/admin/groupsInner.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/DraftStatusBadge.tsx",
+    "count": 6,
+    "files": [
+      "src/components/pages/blog/(list)/blogItem/index.tsx",
+      "src/components/pages/blog/[id]/blogDetailInnerView/SeriesNavigation.tsx",
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workDetail/WorkDetailTemplate.tsx",
+    "count": 6,
+    "files": [
+      "src/app/[locale]/work/anttime-app/page.tsx",
+      "src/app/[locale]/work/anttime-swap/page.tsx",
+      "src/app/[locale]/work/blai/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/about/aboutSection.tsx",
+    "count": 5,
+    "files": [
+      "src/components/pages/about/InfoRow.tsx",
+      "src/components/pages/about/RecordItem.tsx",
+      "src/components/pages/about/TechStackSection.tsx"
+    ]
+  },
+  {
+    "path": "ui/dialog.tsx",
+    "count": 5,
+    "files": [
+      "src/components/editor/blockAudience/blockAudienceDialog.tsx",
+      "src/components/pages/blog/edit/RevisionHistory.tsx",
+      "src/components/pages/blog/edit/blogEditToolBar/draftController.tsx"
+    ]
+  },
+  {
+    "path": "common/button/variants/fill.tsx",
+    "count": 4,
+    "files": [
+      "src/components/modal/type/common.tsx",
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx",
+      "src/components/pages/blog/edit/blogEditToolBar/index.tsx"
+    ]
+  },
+  {
+    "path": "common/divider.tsx",
+    "count": 4,
+    "files": [
+      "src/components/common/countBadge.tsx",
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx",
+      "src/components/pages/blog/edit/blogEditToolBar/index.tsx"
+    ]
+  },
+  {
+    "path": "common/tag/variants/tag.tsx",
+    "count": 4,
+    "files": [
+      "src/components/common/tagComboBox.tsx",
+      "src/components/layout/sideBar/tags/tagWrapper.tsx",
+      "src/components/pages/blog/(list)/blogItem/blogListItem.tsx"
+    ]
+  },
+  {
+    "path": "common/tag/variants/tagWrapper.tsx",
+    "count": 4,
+    "files": [
+      "src/components/common/tag/variants/collapsedTag.tsx",
+      "src/components/common/tagComboBox.tsx",
+      "src/components/layout/sideBar/tags/tagWrapper.tsx"
+    ]
+  },
+  {
+    "path": "editor/blockAudience/audienceMarkerLayer.tsx",
+    "count": 3,
+    "files": [
+      "src/components/pages/blog/[id]/blogDetailInnerView/articleBody.tsx",
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx",
+      "src/components/pages/blog/edit/editInner.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/(list)/blogItem/blogItemImage.tsx",
+    "count": 3,
+    "files": [
+      "src/components/pages/blog/(list)/SeriesCard.tsx",
+      "src/components/pages/blog/(list)/blogItem/blogListItem.tsx",
+      "src/components/pages/blog/(list)/blogItem/blogThumbnailItem.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/(list)/blogItem/index.tsx",
+    "count": 3,
+    "files": [
+      "src/components/pages/blog/(list)/SeriesCard.tsx",
+      "src/components/pages/blog/(list)/index.tsx",
+      "src/components/pages/blog/[id]/blogDetailInnerView/relatedPosts.tsx"
+    ]
+  },
+  {
+    "path": "ui/input.tsx",
+    "count": 3,
+    "files": [
+      "src/components/pages/admin/groupsInner.tsx",
+      "src/components/pages/blog/edit/blogEditToolBar/draftController.tsx",
+      "src/components/pages/login/loginForm.tsx"
+    ]
+  },
+  {
+    "path": "ui/popover.tsx",
+    "count": 3,
+    "files": [
+      "src/components/common/comboBox.tsx",
+      "src/components/common/datePicker.tsx",
+      "src/components/common/tagComboBox.tsx"
+    ]
+  },
+  {
+    "path": "common/customNotification.tsx",
+    "count": 2,
+    "files": [
+      "src/components/common/tag/variants/tag.tsx",
+      "src/components/pages/blog/(list)/blogItem/index.tsx"
+    ]
+  },
+  {
+    "path": "common/readPermissionSelector.tsx",
+    "count": 2,
+    "files": [
+      "src/components/pages/blog/edit/blogEditToolBar/PostVisibilityField.tsx",
+      "src/components/pages/blog/edit/blogEditToolBar/ReaderPreview.tsx"
+    ]
+  },
+  {
+    "path": "modal/type/index.tsx",
+    "count": 2,
+    "files": [
+      "src/components/modal/type/common.tsx",
+      "src/components/modal/type/expand.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/(list)/blogItem/CardBadge.tsx",
+    "count": 2,
+    "files": [
+      "src/app/[locale]/admin/appearance/AppearanceEditor.tsx",
+      "src/components/pages/blog/(list)/blogItem/blogItemImage.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/MaskedPostTitle.tsx",
+    "count": 2,
+    "files": [
+      "src/components/pages/blog/(list)/blogItem/index.tsx",
+      "src/components/pages/blog/[id]/blogDetailInnerView/SeriesNavigation.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/SeriesSkeleton.tsx",
+    "count": 2,
+    "files": [
+      "src/components/pages/blog/(list)/SeriesCard.tsx",
+      "src/components/pages/blog/[id]/blogDetailInnerView/SeriesNavigation.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/RevisionFields.tsx",
+    "count": 2,
+    "files": [
+      "src/components/pages/blog/edit/RevisionHistory.tsx",
+      "src/components/pages/blog/edit/blogEditToolBar/publishDrawer.tsx"
+    ]
+  },
+  {
+    "path": "ui/command.tsx",
+    "count": 2,
+    "files": [
+      "src/components/common/comboBox.tsx",
+      "src/components/common/tagComboBox.tsx"
+    ]
+  },
+  {
+    "path": "ui/hover-card.tsx",
+    "count": 2,
+    "files": [
+      "src/components/common/tag/variants/collapsedTag.tsx",
+      "src/components/common/tagComboBox.tsx"
+    ]
+  },
+  {
+    "path": "ui/tooltip.tsx",
+    "count": 2,
+    "files": [
+      "src/components/layout/header/navBar.tsx",
+      "src/components/layout/header/tooltip.tsx"
+    ]
+  },
+  {
+    "path": "common/MarkdownRenderer.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workDetail/WorkDetailTemplate.tsx"
+    ]
+  },
+  {
+    "path": "common/comboBox.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/blogEditToolBar/index.tsx"
+    ]
+  },
+  {
+    "path": "common/countBadge.tsx",
+    "count": 1,
+    "files": [
+      "src/components/common/tagComboBox.tsx"
+    ]
+  },
+  {
+    "path": "common/labelWithUtil.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/(list)/index.tsx"
+    ]
+  },
+  {
+    "path": "common/pageNation.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/(list)/index.tsx"
+    ]
+  },
+  {
+    "path": "common/tag/variants/collapsedTag.tsx",
+    "count": 1,
+    "files": [
+      "src/components/common/tag/variants/tagWrapper.tsx"
+    ]
+  },
+  {
+    "path": "common/tagComboBox.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/blogEditToolBar/index.tsx"
+    ]
+  },
+  {
+    "path": "editor/blockAudience/audienceGroupPicker.tsx",
+    "count": 1,
+    "files": [
+      "src/components/editor/blockAudience/blockAudienceDialog.tsx"
+    ]
+  },
+  {
+    "path": "editor/blockAudience/blockAudienceDialog.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/editInner.tsx"
+    ]
+  },
+  {
+    "path": "editor/blockAudience/blockAudienceSideMenu.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/editInner.tsx"
+    ]
+  },
+  {
+    "path": "editor/blockAudience/blockAudienceSlashMenu.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/editInner.tsx"
+    ]
+  },
+  {
+    "path": "editor/maskFormattingToolbar.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/editInner.tsx"
+    ]
+  },
+  {
+    "path": "editor/maskedStyle.tsx",
+    "count": 1,
+    "files": [
+      "src/components/editor/blogBlockNoteSchema.ts"
+    ]
+  },
+  {
+    "path": "error/EditorErrorBoundary.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/editInner.tsx"
+    ]
+  },
+  {
+    "path": "layout/customCursor.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/interactiveBackground/handDeepInsde.tsx"
+    ]
+  },
+  {
+    "path": "layout/footer/footerBackgroundSelect.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/footer/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/footer/index.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/layout.tsx"
+    ]
+  },
+  {
+    "path": "layout/header/headerInner.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/header/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/header/index.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/layout.tsx"
+    ]
+  },
+  {
+    "path": "layout/header/navBar.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/header/headerInner.tsx"
+    ]
+  },
+  {
+    "path": "layout/header/navLogo.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/header/headerInner.tsx"
+    ]
+  },
+  {
+    "path": "layout/interactiveBackground/ascii/index.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/interactiveBackground/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/interactiveBackground/backgroundLoader.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/interactiveBackground/ascii/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/interactiveBackground/handDeepInsde.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/interactiveBackground/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/interactiveBackground/index.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/layout.tsx"
+    ]
+  },
+  {
+    "path": "layout/interactiveBackground/work.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/interactiveBackground/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/sideBar/index.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/blog/(list)/layout.tsx"
+    ]
+  },
+  {
+    "path": "layout/sideBar/menus/category.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/sideBar/menus/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/sideBar/menus/group.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/sideBar/menus/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/sideBar/menus/index.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/sideBar/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/sideBar/tabs.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/sideBar/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/sideBar/tags/index.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/sideBar/index.tsx"
+    ]
+  },
+  {
+    "path": "layout/sideBar/tags/tagWrapper.tsx",
+    "count": 1,
+    "files": [
+      "src/components/layout/sideBar/tags/index.tsx"
+    ]
+  },
+  {
+    "path": "modal/openedModals.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/layout.tsx"
+    ]
+  },
+  {
+    "path": "modal/type/common.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx"
+    ]
+  },
+  {
+    "path": "modal/type/expand.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/play/playItem.tsx"
+    ]
+  },
+  {
+    "path": "pages/about/InfoRow.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/about/aboutInner.tsx"
+    ]
+  },
+  {
+    "path": "pages/about/LoginPrompt.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/about/aboutInner.tsx"
+    ]
+  },
+  {
+    "path": "pages/about/RecordItem.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/about/aboutInner.tsx"
+    ]
+  },
+  {
+    "path": "pages/about/TechStackItem.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/about/TechStackSection.tsx"
+    ]
+  },
+  {
+    "path": "pages/about/TechStackSection.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/about/aboutInner.tsx"
+    ]
+  },
+  {
+    "path": "pages/about/aboutInner.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/about/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/admin/AdminNavigation.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/admin/layout.tsx"
+    ]
+  },
+  {
+    "path": "pages/admin/auditLogsInner.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/admin/audit-logs/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/admin/groupsInner.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/admin/groups/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/(list)/SeriesCard.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/(list)/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/(list)/blogIndex.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/(list)/blogItem/blogListItem.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/(list)/blogItem/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/(list)/blogItem/blogThumbnailItem.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/(list)/blogItem/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/(list)/index.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/blog/(list)/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/RevisionStyleReport.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/RevisionHistory.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/[id]/blogDetailInnerView/ArchivedBody.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/blog/[id]/editions/[edition]/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/[id]/blogDetailInnerView/EditionLinks.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/[id]/blogDetailInnerView/SeriesNavigation.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/[id]/blogDetailInnerView/blogComment.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/[id]/blogDetailInnerView/index.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/blog/[id]/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/[id]/blogDetailInnerView/relatedPosts.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/[id]/blogDetailInnerView/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/RevisionHistory.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/editInner.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/blogEditToolBar/EditorPanel.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/blogEditToolBar/index.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/blogEditToolBar/PostVisibilityField.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/blogEditToolBar/publishDrawer.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/blogEditToolBar/ReaderPreview.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/blogEditToolBar/publishDrawer.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/blogEditToolBar/SeriesField.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/blogEditToolBar/publishDrawer.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/blogEditToolBar/draftController.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/blogEditToolBar/EditorPanel.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/blogEditToolBar/index.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/editInner.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/blogEditToolBar/publishDrawer.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/blog/edit/blogEditToolBar/EditorPanel.tsx"
+    ]
+  },
+  {
+    "path": "pages/blog/edit/editInner.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/blog/edit/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/login/letterGlitch.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/login/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/login/loginForm.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/login/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/login/loginInfoAccordion.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/login/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/play/playItem.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/play/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workDetail/backToList.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workDetail/WorkDetailTemplate.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workDetail/backgroundWrapper.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workDetail/WorkDetailTemplate.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workDetail/relatedLinkIcons.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workDetail/relatedLinks.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workDetail/relatedLinks.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workDetail/WorkDetailTemplate.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workDetail/summary.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workDetail/WorkDetailTemplate.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workDetail/title.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workDetail/WorkDetailTemplate.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workDetail/titleBadge.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workDetail/WorkDetailTemplate.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workInner.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/work/page.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workItem.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workInner.tsx"
+    ]
+  },
+  {
+    "path": "pages/work/workTab.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/work/page.tsx"
+    ]
+  },
+  {
+    "path": "providers.tsx",
+    "count": 1,
+    "files": [
+      "src/app/[locale]/layout.tsx"
+    ]
+  },
+  {
+    "path": "ui/accordion.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/login/loginInfoAccordion.tsx"
+    ]
+  },
+  {
+    "path": "ui/badge.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/work/workDetail/WorkDetailTemplate.tsx"
+    ]
+  },
+  {
+    "path": "ui/calendar.tsx",
+    "count": 1,
+    "files": [
+      "src/components/common/datePicker.tsx"
+    ]
+  },
+  {
+    "path": "ui/label.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/admin/groupsInner.tsx"
+    ]
+  },
+  {
+    "path": "ui/pagination.tsx",
+    "count": 1,
+    "files": [
+      "src/components/common/pageNation.tsx"
+    ]
+  },
+  {
+    "path": "ui/table.tsx",
+    "count": 1,
+    "files": [
+      "src/components/pages/admin/auditLogsInner.tsx"
+    ]
+  },
+  {
+    "path": "common/datePicker.tsx",
+    "count": 0,
+    "files": []
+  },
+  {
+    "path": "layout/gridView.tsx",
+    "count": 0,
+    "files": []
+  },
+  {
+    "path": "layout/header/tooltip.tsx",
+    "count": 0,
+    "files": []
+  },
+  {
+    "path": "pages/blog/[id]/blogDetailInnerView/articleBody.tsx",
+    "count": 0,
+    "files": []
+  },
+  {
+    "path": "pages/work/workDetail/sectionLink.tsx",
+    "count": 0,
+    "files": []
+  },
+  {
+    "path": "pages/work/workDetail/sectionView.tsx",
+    "count": 0,
+    "files": []
+  },
+  {
+    "path": "ui/drawer.tsx",
+    "count": 0,
+    "files": []
+  },
+  {
+    "path": "ui/radio-group.tsx",
+    "count": 0,
+    "files": []
+  }
+]

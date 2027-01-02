@@ -2,7 +2,15 @@ import { StaticImageData } from "next/image";
 
 export type TechStackItem = {
   label: string;
-  colorClass: string;
+  category:
+    | "interface"
+    | "styling"
+    | "state"
+    | "data"
+    | "server"
+    | "testing"
+    | "network"
+    | "tools";
 };
 
 export type TeamMember = {

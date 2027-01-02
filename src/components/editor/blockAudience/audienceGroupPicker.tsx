@@ -38,14 +38,14 @@ export default function AudienceGroupPicker({
 
   if (isLoading) {
     return (
-      <div className={cn("text-sm text-gray-300", className)}>불러오는 중…</div>
+      <div className={cn("text-sm text-tertiary", className)}>불러오는 중…</div>
     );
   }
 
   const options = audienceOptions(groups, value);
   if (options.length === 0) {
     return (
-      <div className={cn("text-sm text-gray-300", className)}>
+      <div className={cn("text-sm text-tertiary", className)}>
         선택할 수 있는 그룹이 없어요. /admin/groups에서 관리할 수 있어요.
       </div>
     );
@@ -66,7 +66,7 @@ export default function AudienceGroupPicker({
               "flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors",
               selected
                 ? "border-foreground bg-foreground text-background"
-                : "border-gray-200 bg-transparent text-foreground hover:border-gray-400",
+                : "border-input bg-transparent text-primary hover:border-foreground",
             )}
             style={
               selected && g.color

@@ -156,7 +156,7 @@ export default function ExpandModal({
   if (len === 0) return <></>;
 
   const buttonClassName =
-    "fixed bottom-0 top-0 z-[110] m-auto h-fit w-fit cursor-pointer rounded-xl p-1 hover:bg-gray-100/10";
+    "fixed bottom-0 top-0 z-[110] m-auto h-fit w-fit cursor-pointer rounded-xl p-1 hover:bg-on-scrim/10";
 
   const panelW = containerW || (typeof window !== "undefined" ? window.innerWidth : 0);
 
@@ -208,8 +208,8 @@ export default function ExpandModal({
 
           {!imageOnly && (
             <div className="flex w-full flex-col items-center">
-              <span className="text-white">{title}</span>
-              <span className="text-gray-100">{content}</span>
+              <span className="text-on-scrim">{title}</span>
+              <span className="text-on-scrim-muted">{content}</span>
             </div>
           )}
         </div>
@@ -246,7 +246,7 @@ export default function ExpandModal({
           onClick={() => handleClose()}
         >
           <TfiClose
-            className="rounded-lg p-1 text-gray-200 transition-all hover:bg-gray-5/10"
+            className="rounded-lg p-1 text-on-scrim-muted transition-all hover:bg-on-scrim/10 hover:text-on-scrim"
             size={32}
           />
         </ButtonBase>
@@ -274,7 +274,7 @@ export default function ExpandModal({
           }}
           className={cn(buttonClassName, "left-[10%]")}
         >
-          <BsChevronLeft className="text-white" size={32} />
+          <BsChevronLeft className="text-on-scrim" size={32} />
         </ButtonBase>
 
         <ButtonBase
@@ -284,7 +284,7 @@ export default function ExpandModal({
           }}
           className={cn(buttonClassName, "right-[10%]")}
         >
-          <BsChevronRight className="text-white" size={32} />
+          <BsChevronRight className="text-on-scrim" size={32} />
         </ButtonBase>
       </div>
     </Modal>

@@ -69,10 +69,10 @@ export function ReaderPreview({
     <div className="space-y-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-bold">{t("readerTitle")}</h3>
-        <span className="flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+        <span className="flex items-center gap-1 text-xs font-semibold text-success-foreground">
           <span
             aria-hidden
-            className="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+            className="size-1.5 rounded-full bg-success-border"
           />
           {t("live")}
         </span>
@@ -84,12 +84,12 @@ export function ReaderPreview({
         onChange={setViewer}
       />
       {!can("listed") ? (
-        <div className="rounded-xl border px-4 py-12 text-center text-sm leading-relaxed text-muted-foreground">
-          <p className="mb-2 font-semibold text-foreground">{t("notListed")}</p>
+        <div className="rounded-xl border px-4 py-12 text-center text-sm leading-relaxed text-tertiary">
+          <p className="mb-2 font-semibold text-primary">{t("notListed")}</p>
           {t("noLink")}
         </div>
       ) : processing ? (
-        <p className="text-sm text-muted-foreground">{t("processing")}</p>
+        <p className="text-sm text-tertiary">{t("processing")}</p>
       ) : (
         <>
           <div className="overflow-hidden rounded-xl border">
@@ -110,7 +110,7 @@ export function ReaderPreview({
                 />
               </div>
             )}
-            <div className="space-y-2.5 break-words p-4 text-xs text-muted-foreground">
+            <div className="space-y-2.5 break-words p-4 text-xs text-tertiary">
               {category && (
                 <p>
                   {[selectedGroup?.label, category.label]
@@ -121,7 +121,7 @@ export function ReaderPreview({
               <h4
                 className={cn(
                   "line-clamp-3 text-base font-bold leading-snug",
-                  can("title") && "text-foreground",
+                  can("title") && "text-primary",
                 )}
               >
                 <DraftStatusBadge
@@ -138,7 +138,7 @@ export function ReaderPreview({
                   : t("lockedPreview", { level: minimum("preview") })}
               </p>
               {can("tags") && selectedTags.length > 0 && (
-                <p className="flex flex-wrap gap-x-3 gap-y-1 font-medium text-emerald-800 dark:text-emerald-300">
+                <p className="flex flex-wrap gap-x-3 gap-y-1 font-medium text-success-foreground">
                   {selectedTags.map((tag) => (
                     <span key={tag.id}>#{tag.title}</span>
                   ))}
@@ -165,9 +165,9 @@ export function ReaderPreview({
               </div>
             </div>
           </div>
-          <div className="space-y-1.5 border-t pt-4 text-xs leading-5 text-muted-foreground">
+          <div className="space-y-1.5 border-t pt-4 text-xs leading-5 text-tertiary">
             <p className="font-semibold">{t("detail")}</p>
-            <p className="line-clamp-4 break-words text-[13px] text-foreground">
+            <p className="line-clamp-4 break-words text-[13px] text-primary">
               {can("body")
                 ? bodySample || t("readable")
                 : t("lockedBody", { level: minimum("body") })}
@@ -178,7 +178,7 @@ export function ReaderPreview({
       )}
       <p
         role="status"
-        className="rounded-lg bg-emerald-50 p-3 text-xs font-medium leading-relaxed text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200"
+        className="rounded-lg bg-success p-3 text-xs font-medium leading-relaxed text-success-foreground"
       >
         {t(`readers.${viewer}`)} ·{" "}
         {!can("listed")

@@ -115,7 +115,7 @@ const PlayItem = ({
           )}
 
           {content && (
-            <div className="flex h-5 w-full items-center justify-center text-sm text-gray-300">
+            <div className="flex h-5 w-full items-center justify-center text-sm text-secondary">
               <span
                 className="truncate text-center"
                 style={{ width: containerWidth }}

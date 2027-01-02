@@ -56,9 +56,9 @@ const TagCombobox = ({
       {/* TRIGGER */}
       <PopoverTrigger asChild>
         {/* TODO: selected 있을 때 없을 때 View 바꾸기 */}
-        <div className="group flex h-10 min-w-40 cursor-pointer items-center justify-center gap-2 rounded-md transition-all hover:bg-gray-5 dark:hover:bg-gray-800">
+        <div className="group flex h-10 min-w-40 cursor-pointer items-center justify-center gap-2 rounded-md transition-all hover:bg-accent">
           <div className="flex items-center gap-1.5 text-sm">
-            <LuPlus className="text-gray-100" />
+            <LuPlus className="text-tertiary" />
             <span>{t("header.addTags.button")}</span>
           </div>
 
@@ -75,8 +75,8 @@ const TagCombobox = ({
             {/* CONTENT */}
             <HoverCardContent className="pointer-events-none w-80">
               <div className="flex flex-col gap-1">
-                <span className="text-xs text-gray-200">Selected Tags</span>
-                <TagWrapper className="min-h-8 items-center rounded-sm bg-gray-1 p-2 dark:bg-gray-600">
+                <span className="text-xs text-tertiary">Selected Tags</span>
+                <TagWrapper className="min-h-8 items-center rounded-sm bg-muted p-2">
                   {selectedTags.length > 0 &&
                     selectedTags.map((tagItem) => (
                       <Tag
@@ -106,10 +106,10 @@ const TagCombobox = ({
       <PopoverContent className="w-[320px] p-0">
         {/* SELECTED_LIST */}
         <div className="flex flex-col gap-1 border-b-[1px] p-2.5">
-          <span className="text-xs text-gray-200">
+          <span className="text-xs text-tertiary">
             {t("header.addTags.selectedTags")}
           </span>
-          <TagWrapper className="min-h-8 items-center rounded-sm bg-gray-1 p-2 dark:bg-gray-800">
+          <TagWrapper className="min-h-8 items-center rounded-sm bg-muted p-2">
             {selectedTags.length > 0 &&
               selectedTags.map((tagItem) => (
                 <Tag
@@ -135,7 +135,7 @@ const TagCombobox = ({
 
           {/* COMMAND_LIST */}
           <CommandList>
-            <CommandEmpty className="flex h-8 items-end justify-center rounded-sm text-sm text-gray-100">
+            <CommandEmpty className="flex h-8 items-end justify-center rounded-sm text-sm text-tertiary">
               {t("header.addTags.noTags")}
             </CommandEmpty>
 

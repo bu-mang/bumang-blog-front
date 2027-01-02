@@ -48,7 +48,7 @@ const LabelWithUtil = ({
         <span className="text-xl">
           {isTag && "Tag:"} {upperCaseCapital}
         </span>
-        <span className="text-sm text-gray-200">{amount}</span>
+        <span className="text-sm text-tertiary">{amount}</span>
 
         {/* 필터가 걸려 있을 때만: 전체(All)로 리셋 (현재 뷰 유지, 필터 해제) */}
         {title !== "All" && (
@@ -56,7 +56,7 @@ const LabelWithUtil = ({
             href={`/blog?view=${itemViewType}`}
             aria-label="전체 보기"
             title="전체 보기"
-            className="ml-1 flex h-8 w-8 items-center justify-center rounded-md text-gray-300 transition-all duration-300 hover:bg-gray-5 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-100"
+            className="ml-1 flex h-8 w-8 items-center justify-center rounded-md text-tertiary transition-all duration-300 hover:bg-accent hover:text-accent-foreground"
           >
             <LuUndo2 size={18} />
           </Link>
@@ -67,8 +67,8 @@ const LabelWithUtil = ({
         <Link href={updateQuery({ view: "thumbnail" })}>
           <div
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-md transition-all duration-300 hover:bg-gray-5 dark:hover:bg-gray-700",
-              itemViewType !== "list" && "bg-gray-1 dark:bg-gray-700",
+              "flex h-8 w-8 items-center justify-center rounded-md transition-all duration-300 hover:bg-accent",
+              itemViewType !== "list" && "bg-muted",
             )}
           >
             <LuLayoutGrid size={20} />
@@ -78,8 +78,8 @@ const LabelWithUtil = ({
         <Link href={updateQuery({ view: "list" })}>
           <div
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-md transition-all duration-300 hover:bg-gray-5 dark:hover:bg-gray-700",
-              itemViewType === "list" && "bg-gray-1 dark:bg-gray-700",
+              "flex h-8 w-8 items-center justify-center rounded-md transition-all duration-300 hover:bg-accent",
+              itemViewType === "list" && "bg-muted",
             )}
           >
             <LuLayoutList size={20} />

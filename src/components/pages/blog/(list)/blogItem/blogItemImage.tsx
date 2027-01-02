@@ -45,7 +45,7 @@ function Thumbnail({
     return (
       <div
         aria-hidden="true"
-        className="absolute inset-0 grid place-items-center bg-muted text-muted-foreground"
+        className="absolute inset-0 grid place-items-center bg-muted text-on-muted"
       >
         <LuImageOff className="size-6" />
       </div>
