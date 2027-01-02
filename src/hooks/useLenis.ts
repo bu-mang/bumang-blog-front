@@ -6,7 +6,9 @@ import { ScrollTrigger } from "gsap/all";
 const useLenis = () => {
   const pathname = usePathname();
   const isDisabledPath =
-    pathname === "/blog/edit" || pathname.startsWith("/play");
+    pathname === "/blog/edit" ||
+    pathname.startsWith("/play") ||
+    pathname.startsWith("/admin");
 
   useEffect(() => {
     if (isDisabledPath) {

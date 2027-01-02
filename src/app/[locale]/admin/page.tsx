@@ -1,10 +1,9 @@
-import { Metadata } from "next";
-import AdminHomeInner from "@/components/pages/admin/adminHomeInner";
+import { redirect } from "@/i18n/navigation";
 
-export const metadata: Metadata = {
-  title: "Admin",
-};
-
-export default function AdminHomePage() {
-  return <AdminHomeInner />;
+export default function AdminHomePage({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  return redirect({ href: "/admin/appearance", locale: params.locale });
 }

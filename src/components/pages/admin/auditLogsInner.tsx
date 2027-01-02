@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, ShieldAlert } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { getContentViews, getLoginAttempts } from "@/services/api/audit";
@@ -44,12 +44,11 @@ function HostView() {
   const [tab, setTab] = useState<TabKey>("login");
 
   return (
-    <div className="mx-auto max-w-6xl px-6 pb-24 pt-24">
-      <div className="mb-1 flex items-center gap-2">
-        <ShieldAlert size={22} />
-        <h1 className="text-3xl font-semibold">감사 로그</h1>
-      </div>
-      <p className="mb-6 text-sm text-gray-400">
+    <div>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        감사 로그
+      </h1>
+      <p className="mb-8 mt-2 text-sm leading-6 text-muted-foreground">
         위치는 IP 기반 추정이라 대략적입니다. 엣지는 요청을 받은 Cloudflare
         거점(ICN=서울, LAX=로스앤젤레스 등)입니다.
       </p>
@@ -160,7 +159,11 @@ function AttemptRow({ row }: { row: LoginAttempt }) {
         {formatWhen(row.createdAt)}
       </TableCell>
       <TableCell>
-        {row.success ? <Badge tone="green">성공</Badge> : <Badge tone="red">실패</Badge>}
+        {row.success ? (
+          <Badge tone="green">성공</Badge>
+        ) : (
+          <Badge tone="red">실패</Badge>
+        )}
       </TableCell>
       <TableCell className="whitespace-nowrap">{row.email}</TableCell>
       <TableCell className="whitespace-nowrap">
@@ -176,7 +179,9 @@ function AttemptRow({ row }: { row: LoginAttempt }) {
         {row.userAgent ?? "—"}
       </TableCell>
       <TableCell className="whitespace-nowrap text-gray-500">
-        {row.failureReason ? (FAILURE_LABEL[row.failureReason] ?? row.failureReason) : "—"}
+        {row.failureReason
+          ? (FAILURE_LABEL[row.failureReason] ?? row.failureReason)
+          : "—"}
       </TableCell>
     </TableRow>
   );
@@ -263,7 +268,11 @@ function ContentViewRow({ row }: { row: ContentView }) {
         {formatWhen(row.createdAt)}
       </TableCell>
       <TableCell>
-        {row.denied ? <Badge tone="red">차단</Badge> : <Badge tone="green">열람</Badge>}
+        {row.denied ? (
+          <Badge tone="red">차단</Badge>
+        ) : (
+          <Badge tone="green">열람</Badge>
+        )}
       </TableCell>
       <TableCell className="whitespace-nowrap">
         {row.userEmail ??
@@ -320,7 +329,9 @@ function Panel({
           <Skeleton className="h-64 w-full" />
         </div>
       ) : isEmpty ? (
-        <div className="p-12 text-center text-sm text-gray-400">{emptyText}</div>
+        <div className="p-12 text-center text-sm text-gray-400">
+          {emptyText}
+        </div>
       ) : (
         children
       )}
@@ -340,7 +351,7 @@ function Pagination({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div className="mt-4 flex items-center justify-between">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
       <span className="text-sm text-gray-400">
         총 {total.toLocaleString("ko-KR")}건 · {pageIndex} / {totalPages} 페이지
       </span>

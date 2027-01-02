@@ -1,6 +1,4 @@
 import { notFound } from "next/navigation";
-import { Link } from "@/i18n/navigation";
-import { ChevronLeft } from "lucide-react";
 import { getCurrentUser } from "@/services/api/auth/server";
 import { getCardAppearance } from "@/services/api/appearance.server";
 import AppearanceEditor from "./AppearanceEditor";
@@ -12,16 +10,12 @@ export default async function AppearancePage() {
   const current = await getCardAppearance();
 
   return (
-    <main className="mx-auto max-w-4xl px-5 pb-24 pt-24 sm:px-8">
-      <Link
-        href="/admin"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ChevronLeft size={15} /> 관리자
-      </Link>
-      <h1 className="mb-2 mt-4 text-2xl font-bold">외관 설정</h1>
-      <p className="mb-8 text-sm leading-6 text-muted-foreground">
-        블로그 목록과 시리즈 대표 글, 연관 글에 표시할 배지를 선택하세요.
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        외관 설정
+      </h1>
+      <p className="mb-8 mt-2 text-sm leading-6 text-muted-foreground">
+        글 카드의 배지와 시리즈를 펼치는 방식을 설정합니다.
       </p>
       {current ? (
         <AppearanceEditor initial={current} />
@@ -33,6 +27,6 @@ export default async function AppearancePage() {
           </a>
         </p>
       )}
-    </main>
+    </>
   );
 }

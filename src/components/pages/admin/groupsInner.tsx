@@ -89,11 +89,16 @@ function OwnerView() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-6 pb-24 pt-24">
-      <h1 className="mb-6 text-3xl font-semibold">User Groups</h1>
+    <div>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        유저 그룹
+      </h1>
+      <p className="mb-8 mt-2 text-sm leading-6 text-muted-foreground">
+        글을 공개할 그룹을 만들고 멤버를 관리합니다.
+      </p>
 
       {/* CREATE FORM */}
-      <section className="mb-10 rounded-lg border border-gray-100 p-5 dark:border-gray-800">
+      <section className="mb-10 rounded-xl border p-5 sm:p-7">
         <div className="mb-3 flex items-center gap-2 font-semibold">
           <Plus size={16} />새 그룹
         </div>
@@ -240,10 +245,10 @@ function GroupRow({
   };
 
   return (
-    <div className="rounded-lg border border-gray-100 p-4 dark:border-gray-800">
+    <div className="rounded-xl border p-5">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 font-semibold">
+          <div className="flex flex-wrap items-center gap-2 break-all font-semibold">
             {group.color && (
               <span
                 className="inline-block h-3 w-3 rounded-full"
@@ -317,7 +322,7 @@ function GroupRow({
                 key={m.userId}
                 className="flex items-center justify-between rounded bg-gray-50 px-2 py-1 text-sm dark:bg-gray-900"
               >
-                <span>
+                <span className="min-w-0 break-all">
                   {m.user?.nickname ?? `user#${m.userId}`}
                   {m.user?.email && (
                     <span className="ml-2 text-xs text-gray-400">
@@ -336,7 +341,7 @@ function GroupRow({
             ))}
           </ul>
         )}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Input
             disabled={!active || toggle.isPending}
             placeholder="추가할 userId"
