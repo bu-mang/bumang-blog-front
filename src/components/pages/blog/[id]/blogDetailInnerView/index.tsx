@@ -340,7 +340,7 @@ export default function BlogDetailInnerView({
               className="bg-secondary object-cover object-top"
               priority
               fill
-              sizes="100vw"
+              sizes="(min-width: 1024px) 53vw, (min-width: 768px) 88vw, 96vw"
             />
           </div>
         )}

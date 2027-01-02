@@ -4,9 +4,12 @@ import { LuImageOff } from "react-icons/lu";
 import CardBadge from "./CardBadge";
 import type { BlogCardProps } from "./index";
 
+// 피드는 모바일 2열, md부터 사이드바를 뺀 3열이다. 시리즈 장식도 같은 폭으로 요청한다.
+export const FEED_IMAGE_SIZES = "(max-width: 767px) 48vw, 21vw";
+
 type ImageProps = Pick<
   BlogCardProps,
-  "index" | "thumbnailUrl" | "groupSlug" | "hideThumbnail"
+  "index" | "thumbnailUrl" | "groupSlug" | "hideThumbnail" | "size"
 > & {
   grid?: boolean;
 };
@@ -35,6 +38,7 @@ function Thumbnail({
   groupSlug,
   hideThumbnail,
   grid,
+  size,
 }: ImageProps) {
   // 이미지 자체가 없는 경우와 구분한다. 비공개 썸네일에는 그룹별 기본 이미지도 쓰지 않는다.
   if (hideThumbnail) {
@@ -57,9 +61,11 @@ function Thumbnail({
           : "object-cover"
       }
       sizes={
-        grid
-          ? "(max-width: 768px) 300px, 400px"
-          : "(max-width: 768px) 300px, 240px"
+        !grid
+          ? "(max-width: 767px) clamp(120px, 32vw, 240px), min(22vw, 240px)"
+          : size === "lg"
+            ? "(max-width: 767px) 96vw, 29vw"
+            : FEED_IMAGE_SIZES
       }
       priority={index <= 6}
       fill

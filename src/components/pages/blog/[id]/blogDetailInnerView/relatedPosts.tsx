@@ -143,7 +143,12 @@ function RelatedAndAdjacentPostInner({ id }: RelatedPostInnerProps) {
         {relatedPosts.length > 0 ? (
           relatedPosts.map((item, index) => (
             <div className="group col-span-full md:col-span-3" key={item.id}>
-              <BlogItem {...item} index={index} itemViewType="thumbnail" />
+              <BlogItem
+                {...item}
+                index={index}
+                itemViewType="thumbnail"
+                size="lg"
+              />
             </div>
           ))
         ) : (

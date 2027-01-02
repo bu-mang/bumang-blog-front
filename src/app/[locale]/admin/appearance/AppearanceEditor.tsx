@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { Check, RotateCcw } from "lucide-react";
 
-import { infrastructure } from "@/assets/thumbnails/asBlogItem";
+import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
 import CardBadge from "@/components/pages/blog/(list)/blogItem/CardBadge";
 import {
   badgePositions,
@@ -167,7 +167,7 @@ export default function AppearanceEditor({
           >
             <div className="relative aspect-video overflow-hidden">
               <Image
-                src={infrastructure}
+                src={getThumbnailByGroup("devops", "blogItem")}
                 alt=""
                 fill
                 sizes="300px"

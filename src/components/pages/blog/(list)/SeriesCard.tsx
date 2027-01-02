@@ -11,6 +11,7 @@ import type { SeriesLayout } from "@/constants/blogSeries";
 import { getThumbnailByGroup } from "@/utils/getThumnailByGroup";
 import { cn } from "@/utils/cn";
 import BlogItem from "./blogItem";
+import { FEED_IMAGE_SIZES } from "./blogItem/blogItemImage";
 import styles from "./blogItem/CardBadge.module.css";
 
 interface Props {
@@ -167,10 +168,15 @@ export default function SeriesCard({
                   <Image
                     src={
                       cover.thumbnailUrl ||
-                      getThumbnailByGroup(cover.groupSlug, "blogItem")
+                      getThumbnailByGroup(
+                        cover.visibility?.category === false
+                          ? null
+                          : cover.groupSlug,
+                        "blogItem",
+                      )
                     }
                     alt=""
-                    sizes="(max-width: 768px) 300px, 400px"
+                    sizes={FEED_IMAGE_SIZES}
                     fill
                     className={cn(
                       "scale-125 object-cover blur-md",

@@ -1,7 +1,10 @@
+export { default as ai } from "./ai.webp";
 export { default as backend } from "./backend.webp";
-export { default as frontend } from "./frontend.webp";
+export { default as blog } from "./blog.webp";
 export { default as computerScience } from "./computerScience.webp";
-export { default as interactive } from "./interactive.webp";
+export { default as database } from "./database.webp";
+export { default as devops } from "./devops.webp";
+export { default as frontend } from "./frontend.webp";
+export { default as gameDev } from "./gameDev.webp";
 export { default as life } from "./life.webp";
-export { default as projects } from "./projects.webp";
-export { default as infrastructure } from "./infrastructure.webp";
+export { default as programmingLanguage } from "./programmingLanguage.webp";

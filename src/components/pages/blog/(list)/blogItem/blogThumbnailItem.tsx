@@ -50,6 +50,7 @@ export default function BlogThumbnailItem({
             thumbnailUrl={thumbnailUrl}
             groupSlug={groupSlug}
             hideThumbnail={hideThumbnail}
+            size={size}
             grid
           />
           {thumbnailBadge}
