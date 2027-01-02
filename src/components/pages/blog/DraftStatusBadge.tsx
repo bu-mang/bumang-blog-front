@@ -19,7 +19,7 @@ export default function DraftStatusBadge({
       className={cn(
         "inline-flex shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-2xs font-semibold leading-4",
         status === "DRAFT" &&
-          "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
+          "bg-gray-5 text-gray-400 dark:bg-gray-700 dark:text-gray-100",
         status === "READY" &&
           "bg-sky-100 text-sky-900 dark:bg-sky-400/15 dark:text-sky-200",
         className,
